@@ -112,5 +112,15 @@ for TARGET in "${LINT_TARGETS[@]}"; do
     fi
 done
 
+# Lockfile: run when a manifest, the workspace file or a submodule pointer changes
+if git diff --cached --name-only | grep -qE '^(external/(datacapy|s3-adaptor)|pnpm-lock\.yaml|pnpm-workspace\.yaml|(.*/)?package\.json)$'; then
+    if ! bash scripts/lockfile-check.sh; then
+        echo ""
+        echo "Lockfile check failed (docs/lockfiles.md). To bypass: git commit --no-verify"
+        echo ""
+        exit 1
+    fi
+fi
+
 # Continue with commit
 exit 0

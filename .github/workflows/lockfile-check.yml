@@ -1,0 +1,30 @@
+name: Lockfile check
+
+# Backstop for scripts/lockfile-check.sh: the local hooks can be bypassed with --no-verify,
+# and a merge on GitHub runs no hooks. See docs/lockfiles.md.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # The version comes from "packageManager" in package.json
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check pnpm-lock.yaml
+        run: scripts/lockfile-check.sh --head

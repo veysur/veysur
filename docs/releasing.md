@@ -48,11 +48,13 @@ Then record the new pointers in `veysur` and refresh the lockfile:
 
 ```bash
 git add external/datacapy external/s3-adaptor
-pnpm install
+./scripts/lockfile-refresh.sh
 git add pnpm-lock.yaml
 git commit -m "chore(deps): bump submodules"
 git push
 ```
+
+Why both are needed: [lockfiles.md](./lockfiles.md).
 
 ## 2. Dry run
 

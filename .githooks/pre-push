@@ -1,8 +1,8 @@
 #!/bin/bash
 # cspell:ignore unpushed
 #
-# Pre-push hook: verify all submodule commits exist on their remotes
-# before pushing the parent repo.
+# Pre-push hook: verify all submodule commits exist on their remotes and the
+# lockfile is current before pushing the parent repo.
 #
 # Prevents the "not our ref" error on fresh clones caused by pushing
 # a submodule pointer update before pushing the submodule itself.
@@ -18,10 +18,8 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 FAILED=0
 
-while IFS= read -r line; do
-    # Only check submodule entries (mode 160000)
-    submodule_path=$(echo "$line" | awk '{print $2}')
-done
+# The refs being pushed, one per line
+REFS=$(cat)
 
 # Get list of submodules and their pinned commits
 while IFS= read -r submodule_path; do
@@ -55,8 +53,13 @@ while IFS= read -r submodule_path; do
     fi
 done < <(git submodule foreach --quiet 'echo $displaypath')
 
+# The pushed commit must have a lockfile that matches its manifests (docs/lockfiles.md)
+if ! printf '%s\n' "$REFS" | bash scripts/lockfile-check.sh --pre-push; then
+    FAILED=1
+fi
+
 if [ "$FAILED" -ne 0 ]; then
-    echo "To bypass this check (not recommended):"
+    echo "To bypass these checks (not recommended):"
     echo "  git push --no-verify"
     echo ""
     exit 1

@@ -50,5 +50,7 @@ pnpm build && pnpm typecheck && pnpm lint && pnpm test
 - **Repo guards** run in the pre-commit hook and can be run directly: `scripts/check-no-private-repo-refs.sh`,
   `check-no-cloud-detail-in-docs.sh`, `check-survey-aliases.sh`, `check-survey-element-casts.sh`, `check-install-docs.sh`.
 
-There is no CI workflow yet; run the commands above before opening a pull request. See
+- **Lockfile**: after changing a dependency run `scripts/lockfile-refresh.sh`; see [lockfiles.md](./lockfiles.md).
+
+CI does not run the build and unit tests on every pull request; run the commands above before opening one. See
 [CONTRIBUTING.md](../CONTRIBUTING.md) for the contribution process and CLA.

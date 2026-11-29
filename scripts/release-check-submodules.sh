@@ -46,7 +46,7 @@ for dir in "${SUBMODULES[@]}"; do
       echo "  cd $dir && git switch master && git pull"
       echo "  ./scripts/release.sh"
       echo "  ./scripts/publish.sh --dry-run && ./scripts/publish.sh"
-      echo "  cd - && git add $dir && pnpm install && git add pnpm-lock.yaml"
+      echo "  cd - && git add $dir && ./scripts/lockfile-refresh.sh && git add pnpm-lock.yaml"
       echo "  git commit -m 'chore(external): update $name' && git push"
     } >&2
   elif [[ -n "$at_origin" ]]; then
