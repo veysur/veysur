@@ -30,6 +30,11 @@ A pnpm workspace monorepo. As packages land here, expect this shape:
 All packages use the pnpm workspace protocol (`workspace:*`) for
 inter-package dependencies.
 
+The submodule libraries are workspace members, so a dependency change there also
+changes this repository's lockfile. Commit in the library first, then run
+`./scripts/lockfile-refresh.sh` and commit the pointer with `pnpm-lock.yaml`. See
+[docs/lockfiles.md](./docs/lockfiles.md).
+
 ## Development
 
 Once packages land, the usual commands apply per package:

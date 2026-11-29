@@ -81,7 +81,8 @@ pointers need to reflect `datacapy`/`s3-adaptor`'s latest tagged commit:
    ./scripts/release.sh`. Bumps, commits, tags `s3-adaptor@<version>`, pushes. Then
    `./scripts/publish.sh --dry-run` and `./scripts/publish.sh` to publish to npm.
 3. In `veysur`'s own root, `git add external/datacapy external/s3-adaptor` to pick up the new
-   submodule pointers if either was released, then `pnpm install` to refresh the lockfile.
+   submodule pointers if either was released, then `./scripts/lockfile-refresh.sh` to refresh the
+   lockfile ([lockfiles.md](./lockfiles.md)).
 4. **`veysur`** (if it has pending changesets): `./scripts/release.sh`. Bumps all five
    packages together, syncs the root `package.json` version, commits, tags `vX.Y.Z`, pushes.
 
@@ -94,7 +95,7 @@ its last step. Run it (one per tag) to cut the actual GitHub release from that p
 1. Pre-flight: clean tree, on `master` and in sync with `origin/master`, `gh` signed in,
    `datacapy` and `s3-adaptor` released and pinned (`scripts/release-check-submodules.sh`),
    a warning for `feat`/`fix` commits with no changeset (`scripts/release-check-changesets.sh`), and
-   `pnpm-lock.yaml` current (`pnpm install --frozen-lockfile --lockfile-only`).
+   `pnpm-lock.yaml` current (`scripts/lockfile-check.sh --head`, see [lockfiles.md](./lockfiles.md)).
 2. It runs `.github/workflows/release-check.yml`, which builds the `api` and `nginx` images
    without pushing anything, and waits. A failure stops the release before any commit or tag.
 3. Version bump, changelog, commit, tag `vX.Y.Z`, push.
