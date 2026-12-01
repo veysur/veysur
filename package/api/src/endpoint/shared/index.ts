@@ -2,7 +2,6 @@ export { authEmailPasswordConfig } from 'model/service/ServiceAuthEmailPassword.
 export { botProtectionConfig } from 'model/service/ServiceBotProtection.endpoints'
 export { authHandoffConfig } from 'model/service/ServiceAuthHandoff.endpoints'
 export { contactConfig } from 'model/service/ServiceContact.endpoints'
-export { eventLogConfig } from 'model/service/ServiceEventLog.endpoints'
 export { authConfig } from 'model/service/ServiceAuth.endpoints'
 export { passwordConfig } from 'model/service/ServicePassword.endpoints'
 export { pingConfig } from 'model/service/ServicePing.endpoints'

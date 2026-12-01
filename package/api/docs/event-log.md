@@ -109,26 +109,10 @@ If a project's backoff queue exceeds `MAX_BACKLOG_QUEUE_SIZE`, the overflow move
 | Redis down | WAL writes skipped silently; memory-only operation; events flush direct to DB |
 | Both DB and Redis down | `log()` returns 503; no events accepted |
 
-## REST API
+## Writing events
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| `POST` | `/event-log` | authedAdmin | Log an event |
-
-### POST /event-log
-
-**Headers:** `x-project-id: <projectId>` (omit for system-wide events)
-
-**Body:**
-```json
-{
-  "action": "survey.created",
-  "userId": "abc123",
-  "metadata": { "surveyId": "xyz" }
-}
-```
-
-**Response:** `{ "id": "generated-event-id" }`
+Services call `ServiceEventLog.log()`. There is no endpoint for it: the method takes the project and
+user on trust, so a client calling it could write events for anyone.
 
 ## Dead-Letter Queue
 
@@ -162,5 +146,4 @@ The project-scoped `event_log` table is created automatically when a project dat
 - [ServiceEventLog.ts](../src/model/service/ServiceEventLog.ts): Core service: buffers, flush logic, backoff, DLQ, health
 - [RepoEventLog.ts](../src/model/repo/core/RepoEventLog.ts): Project-scoped repo (`dataSource: 'project'`)
 - [RepoEventLogSystem.ts](../src/model/repo/RepoEventLogSystem.ts): System-wide repo (`dataSource: 'account'`)
-- [endpoint/shared/event-log.ts](../src/endpoint/shared/event-log.ts): Ingest endpoint
 - [config/default.ts](../src/config/default.ts): `app.eventLog` config block
