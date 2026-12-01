@@ -1,6 +1,8 @@
 import { Repo, ServerErrorBadRequest, RepoIndexBuilder as repib } from '@datacapy/server'
 import { TaskLock } from '../constructor'
 
+const MYSQL_DUPLICATE_KEY_ERROR = 'ER_DUP_ENTRY'
+
 /**
  * Repository for TaskLock entities
  * Manages distributed locks for task concurrency control
@@ -39,10 +41,11 @@ export class RepoTaskLock extends Repo<TaskLock> {
     const existingLock = await this.findOne({ lockKey })
 
     if (existingLock) {
-      // If lock is expired, we can take it over
+      // If lock is expired, we can take it over. The expiry is part of the
+      // filter, so of several executions racing for it only one matches.
       if (existingLock.expiresAt <= now) {
-        await this.updateOne(
-          { lockKey },
+        const { count } = await this.updateOne(
+          { lockKey, expiresAt: { $lte: now } },
           {
             $set: {
               executionId,
@@ -52,7 +55,7 @@ export class RepoTaskLock extends Repo<TaskLock> {
             },
           },
         )
-        return true
+        return count > 0
       }
 
       // If lock is held by the same execution, extend it
@@ -97,7 +100,7 @@ export class RepoTaskLock extends Repo<TaskLock> {
       return true
     } catch (error) {
       // If insert fails due to unique constraint, another execution got it first
-      if ((error as { code?: number }).code === 11000) {
+      if ((error as { code?: string }).code === MYSQL_DUPLICATE_KEY_ERROR) {
         return false
       }
       throw error
