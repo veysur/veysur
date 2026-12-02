@@ -5,6 +5,6 @@ Sentry.init({
   environment: process.env.NODE_ENV ?? 'development',
   release: process.env.npm_package_version,
   tracesSampleRate: 0,
-  sendDefaultPii: true,
+  sendDefaultPii: false,
   enabled: !!process.env.BUGSINK_DSN,
 })
