@@ -227,7 +227,7 @@ export class SurveyValidation {
 
     // Validate content format/sanitization (the real server-side security
     // boundary for question/group/welcome/thank-you/legal-notice/data-policy
-    // text - see docs/plan/considering/content-markdown.md)
+    // text)
     const contentFormatResult = this.validateContentFormat(
       survey,
       settingSurvey,
@@ -350,8 +350,7 @@ export class SurveyValidation {
    * welcome/thank-you messages, legal notice and data policy text) matches
    * the survey's effective content format (`plain`/`html`/`markdown`) and
    * contains no markup the sanitizer would strip. This is the actual
-   * server-side security boundary against stored XSS - see
-   * docs/plan/considering/content-markdown.md.
+   * server-side security boundary against stored XSS.
    *
    * No silent auto-stripping: any mismatch hard-blocks publish rather than
    * mutating content the admin believes is stored verbatim.

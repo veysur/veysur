@@ -5,7 +5,6 @@ import { Task } from 'veysur-common/server'
 /**
  * Seed the async export job queue processing task. Idempotent - skips if a
  * task with this (task, action) pair already exists. See
- * docs/plan/formulate-a-phased-plan-typed-rain.md and
  * docs/mail-queue-pacing.md (the pattern this task follows).
  */
 export default class SeedDataTransferProcessTask
