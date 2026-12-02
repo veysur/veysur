@@ -494,6 +494,10 @@ export class ServiceSurvey extends Service {
         surveyId,
         projectId,
       })
+      await serviceFileDeletion.bulkDeleteForResponses({
+        surveyId,
+        projectId,
+      })
     } catch (error) {
       this.logger.warn(
         `Failed to delete S3 files for survey ${surveyId}: ${error.message}`,

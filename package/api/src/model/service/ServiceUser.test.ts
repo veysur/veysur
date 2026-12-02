@@ -22,6 +22,7 @@ type PrivateOverrides = {
 
 function makeService(overrides: {
   repoUser: Record<string, jest.Mock>
+  repoEmail?: Record<string, jest.Mock>
   services?: Record<string, unknown>
 }) {
   const service = new ServiceUser()
@@ -30,7 +31,9 @@ function makeService(overrides: {
   const mockEventLog = { log: jest.fn().mockResolvedValue(undefined) }
 
   withPrivates.getRepo = ((name: string) =>
-    ({ user: overrides.repoUser })[name]) as PrivateOverrides['getRepo']
+    ({ user: overrides.repoUser, email: overrides.repoEmail })[
+      name
+    ]) as PrivateOverrides['getRepo']
   withPrivates.getService = ((name: string) =>
     (overrides.services ?? {})[name]) as PrivateOverrides['getService']
   withPrivates.modelManager = { services: { eventLog: mockEventLog } }
@@ -65,7 +68,8 @@ describe('ServiceUser.anonymizeAll()', () => {
       find: jest.fn().mockResolvedValue([dueUser]),
       updateOne: jest.fn().mockResolvedValue(undefined),
     }
-    const { service, mockEventLog } = makeService({ repoUser })
+    const repoEmail = { deleteMany: jest.fn().mockResolvedValue(undefined) }
+    const { service, mockEventLog } = makeService({ repoUser, repoEmail })
 
     const result = await service.anonymizeAll({ olderThan: 'P1M' })
 
@@ -87,6 +91,50 @@ describe('ServiceUser.anonymizeAll()', () => {
       expect.objectContaining({ action: 'user.anonymized' }),
     )
     expect(result).toEqual({ anonymized: 1 })
+  })
+})
+
+describe('ServiceUser.anonymizeAll() email rows', () => {
+  const dueUser = {
+    _id: 'user_old',
+    email: 'old@example.com',
+    deletedAt: new Date('2020-01-01'),
+  }
+
+  it('deletes the email rows of the user before anonymising them', async () => {
+    const repoUser = {
+      find: jest.fn().mockResolvedValue([dueUser]),
+      updateOne: jest.fn().mockResolvedValue(undefined),
+    }
+    const repoEmail = { deleteMany: jest.fn().mockResolvedValue(undefined) }
+    const { service } = makeService({ repoUser, repoEmail })
+
+    await service.anonymizeAll({ olderThan: 'P1M' })
+
+    expect(repoEmail.deleteMany).toHaveBeenCalledWith({
+      $or: [{ userId: 'user_old' }, { to: 'old@example.com' }],
+    })
+    expect(repoEmail.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
+      repoUser.updateOne.mock.invocationCallOrder[0],
+    )
+  })
+
+  it('keeps the user as not yet anonymised when the email rows cannot be deleted', async () => {
+    const repoUser = {
+      find: jest.fn().mockResolvedValue([dueUser]),
+      updateOne: jest.fn().mockResolvedValue(undefined),
+    }
+    const repoEmail = {
+      deleteMany: jest.fn().mockRejectedValue(new Error('MySQL is down')),
+    }
+    const { service, mockEventLog } = makeService({ repoUser, repoEmail })
+
+    await expect(service.anonymizeAll({ olderThan: 'P1M' })).resolves.toEqual({
+      anonymized: 0,
+    })
+
+    expect(repoUser.updateOne).not.toHaveBeenCalled()
+    expect(mockEventLog.log).not.toHaveBeenCalled()
   })
 })
 

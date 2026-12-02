@@ -141,8 +141,11 @@ export class ServiceSurveySnapshot extends Service {
     // Collect file IDs from each snapshot (populated inside the transaction, used after commit)
     const snapshotFileMap = new Map<string, string[]>()
     const allFileIdsSet = new Set<string>()
+    const deletedResponseIds: string[] = []
 
     await repoSurveySnapshotPartial.transaction(context, async (context) => {
+      // A deadlock retry re-runs this body, so drop what a rolled-back attempt collected.
+      deletedResponseIds.length = 0
       // Verify all snapshots exist and belong to the project
       const snapshots = await repoSurveySnapshotPartial.find(
         {
@@ -184,13 +187,12 @@ export class ServiceSurveySnapshot extends Service {
         { context },
       )
 
-      await repoSurveyResponse.deleteMany(
-        {
-          snapshotId: { $in: snapshotIds },
-          surveyId,
-        },
-        { context },
-      )
+      const responseQuery = { snapshotId: { $in: snapshotIds }, surveyId }
+      const responses = await repoSurveyResponse.find(responseQuery, {
+        context,
+      })
+      deletedResponseIds.push(...responses.map((r) => String(r._id)))
+      await repoSurveyResponse.deleteMany(responseQuery, { context })
 
       await repoSurveySnapshot.deleteMany(
         {
@@ -255,6 +257,18 @@ export class ServiceSurveySnapshot extends Service {
           this.logger.warn(`Could not delete file ${fileId}: ${error.message}`)
         }
       }
+    }
+
+    try {
+      await serviceFileDeletion.bulkDeleteForResponses({
+        projectId,
+        surveyId,
+        responseIds: deletedResponseIds,
+      })
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete response files for survey ${surveyId}: ${error.message}`,
+      )
     }
 
     await this.modelManager.services.surveyParticipantCache.invalidateSurvey(

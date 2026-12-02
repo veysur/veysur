@@ -403,6 +403,7 @@ describe('ServicePublication.deleteMany', () => {
   let mockEmbedRefresh: jest.Mock
   let mockEmbedRemoveSnapshots: jest.Mock
   let mockEventLog: { log: jest.Mock }
+  let mockBulkDeleteForResponses: jest.Mock
   let repoPublication: {
     find: jest.Mock
     count: jest.Mock
@@ -448,6 +449,7 @@ describe('ServicePublication.deleteMany', () => {
     repoPublication.transaction = mockRepoTransaction(repoPublication)
 
     const repoSurveyResponse = {
+      find: jest.fn().mockResolvedValue([{ _id: 'response-1' }]),
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
     const repoSurveySnapshotPartial = {
@@ -482,10 +484,14 @@ describe('ServicePublication.deleteMany', () => {
     }) as typeof service.getRepo)
 
     mockEventLog = { log: jest.fn().mockResolvedValue(undefined) }
+    mockBulkDeleteForResponses = jest.fn().mockResolvedValue(undefined)
     mockEmbedRefresh = jest.fn().mockResolvedValue(undefined)
     mockEmbedRemoveSnapshots = jest.fn().mockResolvedValue(undefined)
     jest.spyOn(service, 'getService').mockImplementation(((name: string) => {
-      const map: Record<string, unknown> = { eventLog: mockEventLog }
+      const map: Record<string, unknown> = {
+        eventLog: mockEventLog,
+        fileDeletion: { bulkDeleteForResponses: mockBulkDeleteForResponses },
+      }
       return map[name] ?? {}
     }) as typeof service.getService)
 
@@ -598,6 +604,19 @@ describe('ServicePublication.deleteMany', () => {
       'project-1',
       'survey-1',
     )
+  })
+
+  test('soft-deletes the files of the deleted responses after the commit', async () => {
+    repoPublication.count.mockResolvedValue(1)
+    repoPublication.find.mockResolvedValue([makePublication()])
+
+    await service.deleteMany(deleteArgs(['publication-1']))
+
+    expect(mockBulkDeleteForResponses).toHaveBeenCalledWith({
+      projectId: 'project-1',
+      surveyId: 'survey-1',
+      responseIds: ['response-1'],
+    })
   })
 
   test('removes the embed artefacts of snapshots that become orphaned', async () => {
