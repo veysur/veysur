@@ -8,6 +8,90 @@ describe('ServiceFileDeletion', () => {
     process.env.DEPLOYMENT_MODE = originalDeploymentMode
   })
 
+  describe('bulkDeleteForResponses', () => {
+    const setup = (count: number) => {
+      const service = new ServiceFileDeletion()
+      const repoFile = {
+        count: jest.fn().mockResolvedValue(count),
+        updateMany: jest.fn().mockResolvedValue(undefined),
+      }
+      jest
+        .spyOn(service, 'getRepo')
+        .mockImplementation((() => repoFile) as typeof service.getRepo)
+      const storageChanged = jest
+        .spyOn(
+          service as unknown as {
+            onProjectStorageChanged: (id: string) => Promise<void>
+          },
+          'onProjectStorageChanged',
+        )
+        .mockResolvedValue(undefined)
+      return { service, repoFile, storageChanged }
+    }
+
+    it('soft-deletes only the response files of the given responses', async () => {
+      const { service, repoFile, storageChanged } = setup(2)
+
+      const result = await service.bulkDeleteForResponses({
+        surveyId: 's1',
+        responseIds: ['r1', 'r2'],
+        projectId: 'p1',
+      })
+
+      expect(repoFile.updateMany).toHaveBeenCalledWith(
+        {
+          surveyId: 's1',
+          fileContext: 'response',
+          deletedAt: null,
+          responseId: { $in: ['r1', 'r2'] },
+        },
+        { $set: { deletedAt: expect.any(Date), updatedAt: expect.any(Date) } },
+        expect.any(Object),
+      )
+      expect(result.deletedFiles).toBe(2)
+      expect(storageChanged).toHaveBeenCalledWith('p1')
+    })
+
+    it('covers every response file of the survey when no ids are given', async () => {
+      const { service, repoFile } = setup(1)
+
+      await service.bulkDeleteForResponses({ surveyId: 's1', projectId: 'p1' })
+
+      expect(repoFile.updateMany).toHaveBeenCalledWith(
+        { surveyId: 's1', fileContext: 'response', deletedAt: null },
+        expect.any(Object),
+        expect.any(Object),
+      )
+    })
+
+    it('does nothing for an empty list of responses', async () => {
+      const { service, repoFile } = setup(5)
+
+      const result = await service.bulkDeleteForResponses({
+        surveyId: 's1',
+        responseIds: [],
+        projectId: 'p1',
+      })
+
+      expect(repoFile.count).not.toHaveBeenCalled()
+      expect(repoFile.updateMany).not.toHaveBeenCalled()
+      expect(result.deletedFiles).toBe(0)
+    })
+
+    it('skips the update and the storage notice when no file matches', async () => {
+      const { service, repoFile, storageChanged } = setup(0)
+
+      await service.bulkDeleteForResponses({
+        surveyId: 's1',
+        responseIds: ['r1'],
+        projectId: 'p1',
+      })
+
+      expect(repoFile.updateMany).not.toHaveBeenCalled()
+      expect(storageChanged).not.toHaveBeenCalled()
+    })
+  })
+
   describe('hardDeleteAll', () => {
     // Regression test: this previously called `this.getRepo('project').find({})`
     // unconditionally, which throws in self-hosted — there is no `project` repo in

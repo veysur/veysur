@@ -217,12 +217,14 @@ describe('ServiceSurvey.delete embed artefacts', () => {
       ),
     }
     const removeSurvey = jest.fn().mockResolvedValue(undefined)
+    const bulkDeleteForResponses = jest.fn().mockResolvedValue(undefined)
     const eventLog = { log: jest.fn().mockResolvedValue(undefined) }
     jest
       .spyOn(service, 'getRepo')
       .mockImplementation((() => repo) as typeof service.getRepo)
     jest.spyOn(service, 'getService').mockImplementation((() => ({
       bulkDeleteForSurvey: jest.fn().mockResolvedValue(undefined),
+      bulkDeleteForResponses,
     })) as typeof service.getService)
     Object.defineProperty(service, 'modelManager', {
       value: {
@@ -242,6 +244,10 @@ describe('ServiceSurvey.delete embed artefacts', () => {
       aclContext: { jwt: { _id: 'u1' } },
     })
 
+    expect(bulkDeleteForResponses).toHaveBeenCalledWith({
+      surveyId: 's1',
+      projectId: 'p1',
+    })
     expect(removeSurvey).toHaveBeenCalledWith({
       surveyId: 's1',
       projectId: 'p1',

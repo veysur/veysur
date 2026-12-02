@@ -55,7 +55,7 @@ Files progress through these states during their lifecycle:
 
 **Bulk operations** (for surveys/responses):
 - `bulkDeleteForSurvey()` - Marks all survey files as deleted
-- `bulkDeleteForResponse()` - Marks all response files as deleted
+- `bulkDeleteForResponses()` - Marks the files uploaded to the given responses (or every response file of a survey) as deleted. Called after the responses are deleted: by `ServiceSurveyResponse.delete`, publication delete, snapshot delete and survey delete. A failure is logged and does not undo the response delete.
 - Does NOT check references (by design)
 
 ### Hard Delete

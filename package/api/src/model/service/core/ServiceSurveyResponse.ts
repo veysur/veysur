@@ -15,6 +15,7 @@ import {
   ServiceProject,
 } from 'model'
 import { AclContext } from 'model/entity/AclContext'
+import { ServiceFileDeletion } from './ServiceFile/ServiceFileDeletion'
 import type { tagsEndpoint as e } from '@datacapy/server'
 
 /** @endpoints surveyResponse */
@@ -344,26 +345,28 @@ export class ServiceSurveyResponse extends Service {
       ? responseId.split(',').map((id: string) => id.trim())
       : [responseId]
 
-    if (ids.length === 1) {
-      await repo.deleteOne(
-        {
-          _id: ids[0],
-          surveyId,
-        },
-        { context },
-      )
-      return { deletedCount: 1 }
-    }
-
-    const query = {
-      _id: { $in: ids },
-      surveyId,
-    }
-
+    const query =
+      ids.length === 1
+        ? { _id: ids[0], surveyId }
+        : { _id: { $in: ids }, surveyId }
     const toDelete = await repo.find(query, { context })
-    const deletedCount = toDelete.length
     await repo.deleteMany(query, { context })
-    return { deletedCount }
+
+    try {
+      await this.getService<ServiceFileDeletion>(
+        'fileDeletion',
+      ).bulkDeleteForResponses({
+        projectId,
+        surveyId,
+        responseIds: toDelete.map((response) => String(response._id)),
+      })
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete response files for survey ${surveyId}: ${error.message}`,
+      )
+    }
+
+    return { deletedCount: toDelete.length }
   }
 
   async getForParticipant({ aclContext }) {

@@ -29,6 +29,7 @@ describe('ServiceSurveySnapshot.deleteMany embed artefacts', () => {
       .mockImplementation((() => repo) as typeof service.getRepo)
     jest.spyOn(service, 'getService').mockImplementation((() => ({
       delete: jest.fn(),
+      bulkDeleteForResponses: jest.fn().mockResolvedValue(undefined),
     })) as typeof service.getService)
     Object.defineProperty(service, 'modelManager', {
       value: {

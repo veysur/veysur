@@ -46,6 +46,7 @@ import {
   SurveyParticipantAttributeLanguageSnapshot,
 } from '../../constructor'
 import ServiceSurveySnapshot from './ServiceSurveySnapshot'
+import { ServiceFileDeletion } from './ServiceFile/ServiceFileDeletion'
 import { AclContext } from 'model/entity/AclContext'
 import type { tagsEndpoint as e } from '@datacapy/server'
 
@@ -938,10 +939,12 @@ export class ServicePublication extends Service {
 
     let activePublication: SurveyPublication | null = null
     const orphanedSnapshotIds: string[] = []
+    const deletedResponseIds: string[] = []
 
     await repoPublication.transaction(context, async (context) => {
       // A deadlock retry re-runs this body, so drop what a rolled-back attempt collected.
       orphanedSnapshotIds.length = 0
+      deletedResponseIds.length = 0
 
       // Verify all publications exist and belong to the project
       const publications = await repoPublication.find(
@@ -967,13 +970,15 @@ export class ServicePublication extends Service {
       ]
 
       // Delete responses associated with these publications
-      await repoSurveyResponse.deleteMany(
-        {
-          publicationId: { $in: publicationIds },
-          surveyId,
-        },
-        { context },
-      )
+      const responseQuery = {
+        publicationId: { $in: publicationIds },
+        surveyId,
+      }
+      const responses = await repoSurveyResponse.find(responseQuery, {
+        context,
+      })
+      deletedResponseIds.push(...responses.map((r) => String(r._id)))
+      await repoSurveyResponse.deleteMany(responseQuery, { context })
 
       // Delete the publications
       await repoPublication.deleteMany(
@@ -1036,6 +1041,20 @@ export class ServicePublication extends Service {
         action: 'survey.unpublished',
         metadata: { surveyId },
       })
+    }
+
+    try {
+      await this.getService<ServiceFileDeletion>(
+        'fileDeletion',
+      ).bulkDeleteForResponses({
+        projectId,
+        surveyId,
+        responseIds: deletedResponseIds,
+      })
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete response files for survey ${surveyId}: ${error.message}`,
+      )
     }
 
     await this.modelManager.services.surveyParticipantCache.invalidateSurvey(

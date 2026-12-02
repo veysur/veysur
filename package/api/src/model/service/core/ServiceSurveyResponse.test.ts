@@ -12,6 +12,7 @@ describe('ServiceSurveyResponse', () => {
     deleteMany: jest.Mock
   }
   let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockBulkDeleteForResponses: jest.Mock
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -29,6 +30,13 @@ describe('ServiceSurveyResponse', () => {
     }
 
     mockRepoSurveySnapshot = { findOne: jest.fn().mockResolvedValue(null) }
+    mockBulkDeleteForResponses = jest.fn().mockResolvedValue(undefined)
+    jest.spyOn(service, 'getService').mockImplementation(((name: string) => {
+      const map: Record<string, unknown> = {
+        fileDeletion: { bulkDeleteForResponses: mockBulkDeleteForResponses },
+      }
+      return map[name] ?? {}
+    }) as typeof service.getService)
 
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
@@ -219,20 +227,60 @@ describe('ServiceSurveyResponse', () => {
 
   describe('delete', () => {
     test('single id deletes one record scoped by surveyId', async () => {
+      mockRepoSurveyResponse.find.mockResolvedValue([{ _id: 'resp_1' }])
+
       const result = await service.delete({
         responseId: 'resp_1',
         surveyId: 'survey_1',
         projectId: 'proj_1',
       })
 
-      expect(mockRepoSurveyResponse.deleteOne).toHaveBeenCalledWith(
-        expect.objectContaining({
-          _id: 'resp_1',
-          surveyId: 'survey_1',
-        }),
+      expect(mockRepoSurveyResponse.deleteMany).toHaveBeenCalledWith(
+        { _id: 'resp_1', surveyId: 'survey_1' },
         expect.any(Object),
       )
       expect(result).toEqual({ deletedCount: 1 })
+    })
+
+    test('soft-deletes the files uploaded to the deleted responses', async () => {
+      mockRepoSurveyResponse.find.mockResolvedValue([
+        { _id: 'resp_1' },
+        { _id: 'resp_2' },
+      ])
+
+      await service.delete({
+        responseId: 'resp_1,resp_2',
+        surveyId: 'survey_1',
+        projectId: 'proj_1',
+      })
+
+      expect(mockBulkDeleteForResponses).toHaveBeenCalledWith({
+        projectId: 'proj_1',
+        surveyId: 'survey_1',
+        responseIds: ['resp_1', 'resp_2'],
+      })
+      expect(
+        mockRepoSurveyResponse.deleteMany.mock.invocationCallOrder[0],
+      ).toBeLessThan(mockBulkDeleteForResponses.mock.invocationCallOrder[0])
+    })
+
+    test('still deletes the responses when the file cleanup fails', async () => {
+      mockRepoSurveyResponse.find.mockResolvedValue([{ _id: 'resp_1' }])
+      mockBulkDeleteForResponses.mockRejectedValue(new Error('storage down'))
+      const warn = jest.fn()
+      Object.defineProperty(service, 'logger', {
+        value: { warn },
+        writable: true,
+      })
+
+      await expect(
+        service.delete({
+          responseId: 'resp_1',
+          surveyId: 'survey_1',
+          projectId: 'proj_1',
+        }),
+      ).resolves.toEqual({ deletedCount: 1 })
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('storage down'))
     })
 
     test('comma-separated ids trigger a bulk delete and return the actual matched count', async () => {

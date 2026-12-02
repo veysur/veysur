@@ -212,33 +212,43 @@ export class ServiceFileDeletion extends Service {
   }
 
   /**
-   * Soft delete all files for a response
+   * Soft delete the files uploaded to responses. Pass `responseIds` for those
+   * responses, or leave it out for every response file of the survey. The storage
+   * objects go with the daily hard delete, as for any soft-deleted file. Call it
+   * once the responses themselves are gone, so a rolled-back delete never loses files.
    */
-  async bulkDeleteForResponse({
+  async bulkDeleteForResponses({
     surveyId,
-    responseId,
+    responseIds,
     projectId,
   }: {
     surveyId: string
-    responseId: string
+    responseIds?: string[]
     projectId: string
   }): Promise<BulkDeleteResult> {
+    const deletedAt = new Date()
+    if (responseIds && responseIds.length === 0) {
+      return { success: true, deletedFiles: 0, softDeleted: true, deletedAt }
+    }
+
     const context = contextForProject(projectId)
     const repoFile = this.getRepo<RepoFile>('file')
+    const query = {
+      surveyId,
+      fileContext: 'response' as const,
+      deletedAt: null,
+      ...(responseIds && { responseId: { $in: responseIds } }),
+    }
 
-    const fileCount = await repoFile.count(
-      { surveyId, responseId, fileContext: 'response', deletedAt: null },
-      { context },
-    )
-
-    const deletedAt = new Date()
-    await repoFile.updateMany(
-      { surveyId, responseId, fileContext: 'response', deletedAt: null },
-      { $set: { deletedAt: deletedAt, updatedAt: deletedAt } },
-      { context },
-    )
-
-    await this.onProjectStorageChanged(projectId)
+    const fileCount = await repoFile.count(query, { context })
+    if (fileCount > 0) {
+      await repoFile.updateMany(
+        query,
+        { $set: { deletedAt: deletedAt, updatedAt: deletedAt } },
+        { context },
+      )
+      await this.onProjectStorageChanged(projectId)
+    }
 
     return {
       success: true,

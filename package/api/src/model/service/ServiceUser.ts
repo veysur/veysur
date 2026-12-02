@@ -14,6 +14,7 @@ import {
   validatePassword,
 } from 'veysur-common'
 import {
+  RepoEmail,
   RepoUser,
   ServiceEmail,
   ServiceProject,
@@ -386,10 +387,17 @@ export class ServiceUser extends Service {
       { deletedAt: { $ne: null, $lt: cutoffDate }, anonymizedAt: null },
       { includeDeleted: true },
     )
+    const repoEmail = this.getRepo<RepoEmail>('email')
 
     let anonymized = 0
     for (const user of dueUsers) {
       try {
+        // Before the address is overwritten, which is how rows sent to it are found.
+        // If this fails the user is not anonymised, so the next run retries.
+        await repoEmail.deleteMany({
+          $or: [{ userId: String(user._id) }, { to: user.email }],
+        })
+
         await repoUser.updateOne(
           { _id: user._id },
           {
