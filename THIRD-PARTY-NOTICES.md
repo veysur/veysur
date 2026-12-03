@@ -44,11 +44,11 @@ edit it by hand.
 | @codemirror/theme-one-dark@6.1.3 | MIT | https://github.com/codemirror/theme-one-dark | Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | @codemirror/view@6.43.13 | MIT | git+https://code.haverbeke.berlin/codemirror/view | Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | @corvu/utils@0.4.2 | MIT | https://github.com/corvudev/corvu | Copyright (c) 2023-2024 Jasmin Noetzli |
-| @datacapy/id@0.1.0 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
-| @datacapy/migrate@0.1.0 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
-| @datacapy/om@0.1.0 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
-| @datacapy/schema@0.1.0 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
-| @datacapy/server@0.1.0 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
+| @datacapy/id@0.1.1 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
+| @datacapy/migrate@0.1.7 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
+| @datacapy/om@2.0.2 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
+| @datacapy/schema@2.2.0 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
+| @datacapy/server@2.0.1 | BSD-3-Clause | https://github.com/datacapy/datacapy | Copyright (c) 2016, Kevin Foster |
 | @date-fns/tz@1.5.0 | MIT | https://github.com/date-fns/date-fns | Copyright © 2024 Sasha Koss |
 | @dnd-kit/accessibility@3.1.1 | MIT | https://github.com/clauderic/dnd-kit | Copyright (c) 2021, Claudéric Demers |
 | @dnd-kit/core@6.3.1 | MIT | https://github.com/clauderic/dnd-kit | Copyright (c) 2021, Claudéric Demers |
@@ -58,9 +58,11 @@ edit it by hand.
 | @floating-ui/dom@1.8.0 | MIT | https://github.com/floating-ui/floating-ui | Copyright (c) 2021-present Floating UI contributors |
 | @floating-ui/react-dom@2.1.9 | MIT | https://github.com/floating-ui/floating-ui | Copyright (c) 2021-present Floating UI contributors |
 | @floating-ui/utils@0.2.12 | MIT | https://github.com/floating-ui/floating-ui | Copyright (c) 2021-present Floating UI contributors |
+| @hono/node-server@2.1.11 | MIT | https://github.com/honojs/node-server | Copyright (c) 2022 - present, Yusuke Wada and Hono contributors |
 | @internationalized/number@3.6.8 | Apache-2.0 | https://github.com/adobe/react-spectrum | (c) You must retain, in the Source form of any Derivative Works |
 | @ioredis/commands@1.10.0 | MIT | https://github.com/ioredis/commands | Copyright (c) 2022 Zihua Li |
 | @isaacs/cliui@8.0.2 | ISC | https://github.com/yargs/cliui | Copyright (c) 2015, Contributors |
+| @isaacs/nonrecursive-glob-match@1.1.0 | BlueOak-1.0.0 |  |  |
 | @kobalte/core@0.13.14 | MIT | https://github.com/kobaltedev/kobalte | Copyright (c) 2024 jer3m01 <jer3m01@jer3m01.com> |
 | @kobalte/utils@0.9.2 | MIT | https://github.com/kobaltedev/kobalte | Copyright (c) 2022 Fabien Marie-Louise |
 | @lezer/common@1.5.3 | MIT | git+https://code.haverbeke.berlin/lezer/common | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
@@ -223,7 +225,7 @@ edit it by hand.
 | @types/markdown-it@14.2.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
 | @types/mdurl@1.0.5 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
 | @types/mdurl@2.0.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
-| @types/node@26.6.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
+| @types/node@26.6.11 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
 | @types/qrcode.react@3.0.0 | MIT |  | Copyright (c) Microsoft Corporation. |
 | @types/react-dom@19.3.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
 | @types/react@19.3.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | Copyright (c) Microsoft Corporation. |
@@ -251,9 +253,10 @@ edit it by hand.
 | atomic-sleep@1.0.0 | MIT | https://github.com/davidmarkclements/atomic-sleep | Copyright (c) 2020 David Mark Clements |
 | available-typed-arrays@1.0.7 | MIT | https://github.com/inspect-js/available-typed-arrays | Copyright (c) 2020 Inspect JS |
 | aws-ssl-profiles@1.1.2 | MIT | https://github.com/mysqljs/aws-ssl-profiles | Copyright (c) 2024 Andrey Sidorov, Douglas Wilson, Weslley Araújo and contributors. |
-| axios@1.18.0 | MIT | https://github.com/axios/axios |  |
+| axios@1.20.0 | MIT | https://github.com/axios/axios |  |
 | b4a@1.9.0 | Apache-2.0 | https://github.com/holepunchto/b4a | (c) You must retain, in the Source form of any Derivative Works |
 | balanced-match@1.0.2 | MIT | https://github.com/juliangruber/balanced-match | Copyright (c) 2013 Julian Gruber &lt;julian@juliangruber.com&gt; |
+| balanced-match@4.0.4 | MIT | https://github.com/juliangruber/balanced-match |  |
 | bare-events@2.9.2 | Apache-2.0 | https://github.com/holepunchto/bare-events | (c) You must retain, in the Source form of any Derivative Works |
 | bare-fs@4.8.2 | Apache-2.0 | https://github.com/holepunchto/bare-fs | (c) You must retain, in the Source form of any Derivative Works |
 | bare-path@3.1.2 | Apache-2.0 | https://github.com/holepunchto/bare-path | (c) You must retain, in the Source form of any Derivative Works |
@@ -262,10 +265,10 @@ edit it by hand.
 | base64-js@0.0.8 | MIT | https://github.com/beatgammit/base64-js | Copyright (c) 2014 |
 | base64-js@1.5.1 | MIT | https://github.com/beatgammit/base64-js | Copyright (c) 2014 Jameson Little |
 | bcryptjs@3.0.3 | BSD-3-Clause | https://github.com/dcodeIO/bcrypt.js | Copyright (c) 2012 Nevins Bartolomeo <nevins.bartolomeo@gmail.com> |
-| body-parser@2.3.0 | MIT | https://github.com/expressjs/body-parser | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> |
+| body-parser@2.4.0 | MIT | https://github.com/expressjs/body-parser | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> |
 | bowser@2.14.1 | MIT | https://github.com/bowser-js/bowser | Copyright 2015, Dustin Diaz (the "Original Author") |
 | brace-expansion@1.1.21 | MIT | https://github.com/juliangruber/brace-expansion | Copyright (c) 2013 Julian Gruber <julian@juliangruber.com> |
-| brace-expansion@2.1.7 | MIT | https://github.com/juliangruber/brace-expansion | Copyright (c) 2013 Julian Gruber <julian@juliangruber.com> |
+| brace-expansion@5.0.12 | MIT | https://github.com/juliangruber/brace-expansion |  |
 | brotli@1.3.3 | MIT | https://github.com/devongovett/brotli.js |  |
 | browserify-zlib@0.2.0 | MIT | https://github.com/devongovett/browserify-zlib | Copyright (c) 2014-2015 Devon Govett <devongovett@gmail.com> |
 | bson-objectid@2.0.4 | Apache-2.0 | https://github.com/williamkapke/bson-objectid | (c) You must retain, in the Source form of any Derivative Works |
@@ -290,6 +293,7 @@ edit it by hand.
 | concat-map@0.0.1 | MIT | https://github.com/substack/node-concat-map |  |
 | config-chain@1.1.13 | MIT | https://github.com/dominictarr/config-chain | Copyright (c) 2011 Dominic Tarr |
 | content-disposition@1.1.0 | MIT | https://github.com/jshttp/content-disposition | Copyright (c) 2014-2017 Douglas Christopher Wilson |
+| content-disposition@2.0.1 | MIT | https://github.com/jshttp/content-disposition | Copyright (c) 2014-2017 Douglas Christopher Wilson |
 | content-type@1.0.5 | MIT | https://github.com/jshttp/content-type | Copyright (c) 2015 Douglas Christopher Wilson |
 | content-type@2.1.0 | MIT | https://github.com/jshttp/content-type | Copyright (c) 2015 Douglas Christopher Wilson |
 | cookie-signature@1.2.2 | MIT | https://github.com/visionmedia/node-cookie-signature | Copyright (c) 2012–2024 LearnBoost <tj@learnboost.com> and other contributors; |
@@ -298,7 +302,7 @@ edit it by hand.
 | copy-anything@4.1.4 | MIT | https://github.com/mesqueeb/copy-anything | Copyright (c) 2018 Luca Ban - Mesqueeb |
 | cors@2.8.6 | MIT | https://github.com/expressjs/cors | Copyright (c) 2013 Troy Goode <troygoode@gmail.com> |
 | crelt@1.0.7 | MIT | git+https://code.haverbeke.berlin/marijn/crelt | Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin> |
-| cross-spawn@7.0.6 | MIT | https://github.com/moxystudio/node-cross-spawn | Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio> |
+| cross-spawn@7.1.2 | MIT | https://github.com/moxystudio/node-cross-spawn | Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio> |
 | crypto-js@4.2.0 | MIT | https://github.com/brix/crypto-js | Copyright (c) 2009-2013 Jeff Mott |
 | csstype@3.2.3 | MIT | https://github.com/frenic/csstype | Copyright (c) 2017-2018 Fredrik Nicol |
 | d3-array@3.2.4 | ISC | https://github.com/d3/d3-array | Copyright 2010-2023 Mike Bostock |
@@ -314,11 +318,11 @@ edit it by hand.
 | d3-timer@3.0.1 | ISC | https://github.com/d3/d3-timer | Copyright 2010-2021 Mike Bostock |
 | date-fns-jalali@4.1.0-0 | MIT | https://github.com/date-fns-jalali/date-fns-jalali | Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org |
 | date-fns@4.4.0 | MIT | https://github.com/date-fns/date-fns | Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org |
+| dayjs@1.11.23 | MIT | https://github.com/iamkun/dayjs | Copyright (c) 2018-present, iamkun |
 | debug@4.3.7 | MIT | https://github.com/debug-js/debug | Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca> |
 | debug@4.4.3 | MIT | https://github.com/debug-js/debug | Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca> |
 | decimal.js-light@2.5.1 | MIT | https://github.com/MikeMcl/decimal.js-light | Copyright (c) 2020 Michael Mclaughlin |
 | deepmerge-ts@8.0.2 | BSD-3-Clause | https://github.com/RebeccaStevens/deepmerge-ts | Copyright (c) 2021, Rebecca Stevens |
-| deepmerge@4.3.1 | MIT | https://github.com/TehShrike/deepmerge | Copyright (c) 2012 James Halliday, Josh Duff, and other contributors |
 | define-data-property@1.1.4 | MIT | https://github.com/ljharb/define-data-property | Copyright (c) 2023 Jordan Harband |
 | delayed-stream@1.0.0 | MIT | https://github.com/felixge/node-delayed-stream | Copyright (c) 2011 Debuggable Limited <felix@debuggable.com> |
 | denque@2.1.0 | Apache-2.0 | https://github.com/invertase/denque | (c) You must retain, in the Source form of any Derivative Works |
@@ -328,10 +332,14 @@ edit it by hand.
 | dfa@1.2.0 | MIT | https://github.com/devongovett/dfa |  |
 | dom-helpers@5.2.1 | MIT | https://github.com/react-bootstrap/dom-helpers | Copyright (c) 2015 Jason Quense |
 | dom-serializer@2.0.0 | MIT | https://github.com/cheeriojs/dom-serializer | Copyright (c) 2014 The cheeriojs contributors |
+| dom-serializer@3.1.1 | MIT | https://github.com/cheeriojs/dom-serializer | Copyright © 2022 The Cheerio contributors |
 | domelementtype@2.3.0 | BSD-2-Clause | https://github.com/fb55/domelementtype | Copyright (c) Felix Böhm |
+| domelementtype@3.0.0 | BSD-2-Clause | https://github.com/fb55/domelementtype | Copyright (c) Felix Böhm |
 | domhandler@5.0.3 | BSD-2-Clause | https://github.com/fb55/domhandler | Copyright (c) Felix Böhm |
-| dompurify@3.4.16 | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify | (c) You must retain, in the Source form of any Derivative Works |
+| domhandler@6.0.1 | BSD-2-Clause | https://github.com/fb55/domhandler | Copyright (c) Felix Böhm |
+| dompurify@3.4.17 | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify | (c) You must retain, in the Source form of any Derivative Works |
 | domutils@3.2.2 | BSD-2-Clause | https://github.com/fb55/domutils | Copyright (c) Felix Böhm |
+| domutils@4.0.2 | BSD-2-Clause | https://github.com/fb55/domutils | Copyright (c) Felix Böhm |
 | dunder-proto@1.0.1 | MIT | https://github.com/es-shims/dunder-proto | Copyright (c) 2024 ECMAScript Shims |
 | eastasianwidth@0.2.0 | MIT | https://github.com/komagata/eastasianwidth |  |
 | ecdsa-sig-formatter@1.0.11 | Apache-2.0 | https://github.com/Brightspace/node-ecdsa-sig-formatter | (c) You must retain, in the Source form of any Derivative Works |
@@ -343,12 +351,13 @@ edit it by hand.
 | encoding-japanese@2.4.0 | MIT | https://github.com/polygonplanet/encoding.js | Copyright (c) 2012-present polygonplanet |
 | engine.io-client@6.6.7 | MIT | https://github.com/socketio/socket.io | Copyright (c) 2014-present Guillermo Rauch and Socket.IO contributors |
 | engine.io-parser@5.2.3 | MIT | https://github.com/socketio/socket.io | Copyright (c) 2014-present Guillermo Rauch and Socket.IO contributors |
-| engine.io@6.6.11 | MIT | https://github.com/socketio/socket.io | Copyright (c) 2014-present Guillermo Rauch and Socket.IO contributors |
+| engine.io@6.6.13 | MIT | https://github.com/socketio/socket.io | Copyright (c) 2014-present Guillermo Rauch and Socket.IO contributors |
 | entities@4.5.0 | BSD-2-Clause | https://github.com/fb55/entities | Copyright (c) Felix Böhm |
 | entities@7.0.1 | BSD-2-Clause | https://github.com/fb55/entities | Copyright (c) Felix Böhm |
+| entities@8.1.0 | BSD-2-Clause | https://github.com/fb55/entities | Copyright (c) Felix Böhm |
 | es-define-property@1.0.1 | MIT | https://github.com/ljharb/es-define-property | Copyright (c) 2024 Jordan Harband |
 | es-errors@1.3.0 | MIT | https://github.com/ljharb/es-errors | Copyright (c) 2024 Jordan Harband |
-| es-module-lexer@3.0.2 | MIT | https://github.com/guybedford/es-module-lexer | Copyright (C) 2018-2022 Guy Bedford |
+| es-module-lexer@3.0.5 | MIT | https://github.com/guybedford/es-module-lexer | Copyright (C) 2018-2022 Guy Bedford |
 | es-object-atoms@1.1.2 | MIT | https://github.com/ljharb/es-object-atoms | Copyright (c) 2024 Jordan Harband |
 | es-set-tostringtag@2.1.0 | MIT | https://github.com/es-shims/es-set-tostringtag | Copyright (c) 2022 ECMAScript Shims |
 | escape-html@1.0.3 | MIT | https://github.com/component/escape-html | Copyright (c) 2012-2013 TJ Holowaychuk |
@@ -358,13 +367,14 @@ edit it by hand.
 | events-universal@1.0.1 | Apache-2.0 | https://github.com/holepunchto/events-universal | (c) You must retain, in the Source form of any Derivative Works |
 | events@3.3.0 | MIT | https://github.com/Gozala/events |  |
 | express@5.2.1 | MIT | https://github.com/expressjs/express | Copyright (c) 2009-2014 TJ Holowaychuk <tj@vision-media.ca> |
+| express@5.3.0 | MIT | https://github.com/expressjs/express | Copyright (c) 2009-2014 TJ Holowaychuk <tj@vision-media.ca> |
 | fast-deep-equal@3.1.3 | MIT | https://github.com/epoberezkin/fast-deep-equal | Copyright (c) 2017 Evgeny Poberezkin |
 | fast-equals@5.4.3 | MIT | https://github.com/planttheidea/fast-equals | Copyright (c) 2025 Tony Quetano |
 | fast-fifo@1.3.2 | MIT | https://github.com/mafintosh/fast-fifo | Copyright (c) 2019 Mathias Buus |
-| fast-xml-builder@1.3.1 | MIT | https://github.com/NaturalIntelligence/fast-xml-builder | Copyright (c) 2026 Natural Intelligence |
-| fast-xml-parser@5.11.2 | MIT | https://github.com/NaturalIntelligence/fast-xml-parser | Copyright (c) 2017 Amit Kumar Gupta |
+| fast-xml-builder@1.3.2 | MIT | https://github.com/NaturalIntelligence/fast-xml-builder | Copyright (c) 2026 Natural Intelligence |
+| fast-xml-parser@5.12.1 | MIT | https://github.com/NaturalIntelligence/fast-xml-parser | Copyright (c) 2017 Amit Kumar Gupta |
 | finalhandler@2.1.1 | MIT | https://github.com/pillarjs/finalhandler | Copyright (c) 2014-2022 Douglas Christopher Wilson <doug@somethingdoug.com> |
-| follow-redirects@1.16.0 | MIT | https://github.com/follow-redirects/follow-redirects | Copyright 2014–present Olivier Lalonde <olalonde@gmail.com>, James Talmage <james@talmage.io>, Ruben Verborgh |
+| follow-redirects@1.16.1 | MIT | https://github.com/follow-redirects/follow-redirects | Copyright 2014–present Olivier Lalonde <olalonde@gmail.com>, James Talmage <james@talmage.io>, Ruben Verborgh |
 | fontkit@2.0.4 | MIT | https://github.com/foliojs/fontkit |  |
 | for-each@0.3.5 | MIT | https://github.com/Raynos/for-each | Copyright (c) 2012 Raynos. |
 | foreground-child@3.3.1 | ISC | https://github.com/tapjs/foreground-child | Copyright (c) 2015-2023 Isaac Z. Schlueter and Contributors |
@@ -381,16 +391,17 @@ edit it by hand.
 | glob@10.5.0 | ISC | https://github.com/isaacs/node-glob | Copyright (c) 2009-2023 Isaac Z. Schlueter and Contributors |
 | goober@2.1.19 | MIT | https://github.com/cristianbote/goober | Copyright (c) 2019 Cristian Bote |
 | gopd@1.2.0 | MIT | https://github.com/ljharb/gopd | Copyright (c) 2022 Jordan Harband |
-| handlebars@4.7.9 | MIT | https://github.com/handlebars-lang/handlebars.js | Copyright (C) 2011-2019 by Yehuda Katz |
+| handlebars@4.7.10 | MIT | https://github.com/handlebars-lang/handlebars.js | Copyright (C) 2011-2019 by Yehuda Katz |
 | has-property-descriptors@1.0.2 | MIT | https://github.com/inspect-js/has-property-descriptors | Copyright (c) 2022 Inspect JS |
 | has-symbols@1.1.0 | MIT | https://github.com/inspect-js/has-symbols | Copyright (c) 2016 Jordan Harband |
 | has-tostringtag@1.0.2 | MIT | https://github.com/inspect-js/has-tostringtag | Copyright (c) 2021 Inspect JS |
 | hasown@2.0.4 | MIT | https://github.com/inspect-js/hasOwn | Copyright (c) Jordan Harband and contributors |
 | he@1.2.0 | MIT | https://github.com/mathiasbynens/he |  |
+| hono@4.13.23 | MIT | https://github.com/honojs/hono | Copyright (c) 2021 - present, Yusuke Wada and Hono contributors |
 | html-parse-stringify@4.0.1 | MIT | https://github.com/i18next/html-parse-stringify | Copyright (c) 2025 Henrik Joreteg <henrik@joreteg.com> |
 | html-to-text@10.0.1 | MIT | https://github.com/html-to-text/node-html-to-text |  |
 | htmlparser2@10.1.0 | MIT | https://github.com/fb55/htmlparser2 | Copyright 2010, 2011, Chris Winberry <chris@winberry.net>. All rights reserved. |
-| htmlparser2@8.0.2 | MIT | https://github.com/fb55/htmlparser2 | Copyright 2010, 2011, Chris Winberry <chris@winberry.net>. All rights reserved. |
+| htmlparser2@12.0.0 | MIT | https://github.com/fb55/htmlparser2 | Copyright 2010, 2011, Chris Winberry <chris@winberry.net>. All rights reserved. |
 | http-errors@2.0.1 | MIT | https://github.com/jshttp/http-errors | Copyright (c) 2014 Jonathan Ong me@jongleberry.com |
 | https-proxy-agent@5.0.1 | MIT | https://github.com/TooTallNate/node-https-proxy-agent | Copyright (c) 2013 Nathan Rajlich &lt;nathan@tootallnate.net&gt; |
 | i18next-http-backend@4.0.2 | MIT | https://github.com/i18next/i18next-http-backend | Copyright (c) 2020-present i18next |
@@ -405,7 +416,7 @@ edit it by hand.
 | ini@1.3.8 | ISC | https://github.com/isaacs/ini | Copyright (c) Isaac Z. Schlueter and Contributors |
 | internmap@2.0.3 | ISC | https://github.com/mbostock/internmap | Copyright 2021 Mike Bostock |
 | ioredis@5.11.1 | MIT | https://github.com/luin/ioredis | Copyright (c) 2015-2022 Zihua Li |
-| ip-address@10.7.2 | MIT | https://github.com/beaugunderson/ip-address | Copyright (C) 2011 by Beau Gunderson |
+| ip-address@10.7.4 | MIT | https://github.com/beaugunderson/ip-address | Copyright (C) 2011 by Beau Gunderson |
 | ipaddr.js@1.9.1 | MIT | https://github.com/whitequark/ipaddr.js | Copyright (C) 2011-2017 whitequark <whitequark@whitequark.org> |
 | ipaddr.js@2.5.0 | MIT | https://github.com/whitequark/ipaddr.js | Copyright (C) 2011-2017 whitequark <whitequark@whitequark.org> |
 | is-arguments@1.2.0 | MIT | https://github.com/inspect-js/is-arguments | Copyright (c) 2014 Jordan Harband |
@@ -417,7 +428,7 @@ edit it by hand.
 | is-property@1.0.2 | MIT | https://github.com/mikolalysenko/is-property | Copyright (c) 2013 Mikola Lysenko |
 | is-regex@1.2.1 | MIT | https://github.com/inspect-js/is-regex | Copyright (c) 2014 Jordan Harband |
 | is-typed-array@1.1.15 | MIT | https://github.com/inspect-js/is-typed-array | Copyright (c) 2015 Jordan Harband |
-| is-unsafe@2.0.2 | MIT | https://github.com/NaturalIntelligence/is-unsafe | Copyright (c) 2026 Natural Intelligence |
+| is-unsafe@2.0.3 | MIT | https://github.com/NaturalIntelligence/is-unsafe | Copyright (c) 2026 Natural Intelligence |
 | isexe@2.0.0 | ISC | https://github.com/isaacs/isexe | Copyright (c) Isaac Z. Schlueter and Contributors |
 | jackspeak@3.4.3 | BlueOak-1.0.0 | https://github.com/isaacs/jackspeak |  |
 | js-beautify@1.15.4 | MIT | https://github.com/beautifier/js-beautify | Copyright (c) 2007-2018 Einar Lielmanis, Liam Newman, and contributors. |
@@ -428,9 +439,12 @@ edit it by hand.
 | jsonwebtoken@9.0.3 | MIT | https://github.com/auth0/node-jsonwebtoken | Copyright (c) 2015 Auth0, Inc. <support@auth0.com> (http://auth0.com) |
 | jwa@2.0.1 | MIT | https://github.com/brianloveswords/node-jwa | Copyright (c) 2013 Brian J. Brennan |
 | jws@4.0.1 | MIT | https://github.com/brianloveswords/node-jws | Copyright (c) 2013 Brian J. Brennan |
+| launder@1.7.2 | MIT | https://github.com/apostrophecms/apostrophe | Copyright (c) 2021 Apostrophe Technologies, Inc. |
 | leac@0.7.0 | MIT | https://github.com/mxxii/leac | Copyright (c) 2021-2025 KillyMXI <killy@mxii.eu.org> |
+| leaflet@1.9.4 | BSD-2-Clause | https://github.com/Leaflet/Leaflet | Copyright (c) 2010-2023, Volodymyr Agafonkin |
 | libbase64@1.3.1 | MIT | https://github.com/nodemailer/libbase64 | Copyright (c) 2014-2017 Andris Reinman |
 | libmime@5.4.6 | MIT | https://github.com/nodemailer/libmime | Copyright (c) 2014-2016 Andris Reinman |
+| libphonenumber-js@1.13.15 | MIT | git+https://gitlab.com/catamphetamine/libphonenumber-js | Copyright (c) 2016 @catamphetamine <purecatamphetamine@gmail.com> |
 | libqp@2.1.2 | MIT | https://github.com/nodemailer/libqp | Copyright (c) 2014-2022 Andris Reinman |
 | linebreak@1.1.0 | MIT | https://github.com/devongovett/linebreaker | Copyright (c) 2014-present Devon Govett |
 | linkify-it@5.0.2 | MIT | https://github.com/markdown-it/linkify-it | Copyright (c) 2015 Vitaly Puzrin. |
@@ -450,7 +464,7 @@ edit it by hand.
 | lucide-react@1.48.0 | ISC | https://github.com/lucide-icons/lucide | Copyright (c) 2026 Lucide Icons and Contributors |
 | mailparser@3.9.31 | MIT | https://github.com/nodemailer/mailparser | Copyright (c) 2020 - 2025 Andris Reinman |
 | markdown-it-task-lists@2.1.1 | ISC | https://github.com/revin/markdown-it-task-lists | Copyright (c) 2016, Revin Guillen |
-| markdown-it@14.3.2 | MIT | https://github.com/markdown-it/markdown-it | Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin. |
+| markdown-it@14.3.3 | MIT | https://github.com/markdown-it/markdown-it | Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin. |
 | math-intrinsics@1.1.0 | MIT | https://github.com/es-shims/math-intrinsics | Copyright (c) 2024 ECMAScript Shims |
 | mdurl@2.1.0 | MIT | https://github.com/markdown-it/mdurl | Copyright (c) 2015 Vitaly Puzrin, Alex Kocharin. |
 | media-typer@1.1.1 | MIT | https://github.com/jshttp/media-typer | Copyright (c) 2014-2017 Douglas Christopher Wilson |
@@ -461,26 +475,25 @@ edit it by hand.
 | mime-db@1.54.0 | MIT | https://github.com/jshttp/mime-db | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> |
 | mime-types@2.1.35 | MIT | https://github.com/jshttp/mime-types | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> |
 | mime-types@3.0.2 | MIT | https://github.com/jshttp/mime-types | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> |
+| minimatch@11.0.9 | BlueOak-1.0.0 | https://github.com/isaacs/minimatch |  |
 | minimatch@3.1.5 | ISC | https://github.com/isaacs/minimatch | Copyright (c) Isaac Z. Schlueter and Contributors |
-| minimatch@9.0.9 | ISC | https://github.com/isaacs/minimatch | Copyright (c) 2011-2023 Isaac Z. Schlueter and Contributors |
 | minimist@1.2.8 | MIT | https://github.com/minimistjs/minimist |  |
 | minipass@7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass |  |
 | module-details-from-path@1.0.4 | MIT | https://github.com/watson/module-details-from-path | Copyright (c) 2016-2025 Thomas Watson Steen |
 | moment-timezone@0.6.4 | MIT | https://github.com/moment/moment-timezone | Copyright (c) JS Foundation and other contributors |
 | moment@2.31.0 | MIT | https://github.com/moment/moment | Copyright (c) OpenJS Foundation and other contributors |
 | mongodb-connection-string-url@7.0.2 | Apache-2.0 | https://github.com/mongodb-js/mongodb-connection-string-url | (c) You must retain, in the Source form of any Derivative Works |
-| mongodb@7.7.0 | Apache-2.0 | https://github.com/mongodb/node-mongodb-native | (c) You must retain, in the Source form of any Derivative Works |
+| mongodb@7.9.1 | Apache-2.0 | https://github.com/mongodb/node-mongodb-native | (c) You must retain, in the Source form of any Derivative Works |
 | ms@2.1.3 | MIT | https://github.com/vercel/ms | Copyright (c) 2020 Vercel, Inc. |
-| mysql2@3.24.5 | MIT | https://github.com/sidorares/node-mysql2 | Copyright (c) 2016 Andrey Sidorov (sidorares@yandex.ru) and contributors |
+| mysql2@3.24.6 | MIT | https://github.com/sidorares/node-mysql2 | Copyright (c) 2016 Andrey Sidorov (sidorares@yandex.ru) and contributors |
 | named-placeholders@1.1.6 | MIT | https://github.com/mysqljs/named-placeholders | Copyright (c) 2014 Andrey Sidorov |
-| nanoid@3.3.19 | MIT | https://github.com/ai/nanoid | Copyright 2017 Andrey Sitnik <andrey@sitnik.ru> |
+| nanoid@3.3.20 | MIT | https://github.com/ai/nanoid | Copyright 2017 Andrey Sitnik <andrey@sitnik.ru> |
 | negotiator@0.6.3 | MIT | https://github.com/jshttp/negotiator | Copyright (c) 2012-2014 Federico Romero |
 | negotiator@1.1.0 | MIT | https://github.com/jshttp/negotiator | Copyright (c) 2012-2014 Federico Romero |
 | neo-async@2.6.2 | MIT | https://github.com/suguru03/neo-async | Copyright (c) 2014-2018 Suguru Motegi |
 | next-themes@0.4.6 | MIT | https://github.com/pacocoursey/next-themes | Copyright (c) 2022 Paco Coursey |
 | node-dir@0.1.17 | MIT | https://github.com/fshost/node-dir | Copyright (c) 2012 Nathan Cartwright <fshost@yahoo.com> |
 | nodemailer@10.0.12 | MIT-0 | https://github.com/nodemailer/nodemailer | Copyright (c) 2011-2023 Andris Reinman |
-| nodemailer@9.1.1 | MIT-0 | https://github.com/nodemailer/nodemailer | Copyright (c) 2011-2023 Andris Reinman |
 | nopt@7.2.1 | ISC | https://github.com/npm/nopt | Copyright (c) Isaac Z. Schlueter and Contributors |
 | notepack.io@3.0.1 | MIT | https://github.com/darrachequesne/notepack | Copyright (c) 2014 Ion Drive Software Ltd. |
 | object-assign@4.1.1 | MIT | https://github.com/sindresorhus/object-assign | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) |
@@ -510,7 +523,7 @@ edit it by hand.
 | pino@10.3.1 | MIT | https://github.com/pinojs/pino | Copyright (c) 2016-2025 Matteo Collina, David Mark Clements and the Pino contributors listed at <https://github.com/pinojs/pino#the-team> and in the README file. |
 | png-js@1.1.0 | MIT* | https://github.com/devongovett/png.js | Copyright (c) 2017 Devon Govett |
 | possible-typed-array-names@1.1.0 | MIT | https://github.com/ljharb/possible-typed-array-names | Copyright (c) 2024 Jordan Harband |
-| postcss@8.5.28 | MIT | https://github.com/postcss/postcss | Copyright 2013 Andrey Sitnik <andrey@sitnik.es> |
+| postcss@8.5.30 | MIT | https://github.com/postcss/postcss | Copyright 2013 Andrey Sitnik <andrey@sitnik.es> |
 | process-warning@5.1.0 | MIT | https://github.com/fastify/process-warning | Copyright (c) 2020-present The Fastify team <https://github.com/fastify/fastify#team> |
 | process@0.11.10 | MIT | https://github.com/shtylman/node-process | Copyright (c) 2013 Roman Shtylman <shtylman@gmail.com> |
 | prop-types@15.8.1 | MIT | https://github.com/facebook/prop-types | Copyright (c) 2013-present, Facebook, Inc. |
@@ -534,7 +547,7 @@ edit it by hand.
 | punycode.js@2.3.1 | MIT | https://github.com/mathiasbynens/punycode.js |  |
 | punycode@2.3.1 | MIT | https://github.com/mathiasbynens/punycode.js |  |
 | qrcode.react@4.2.0 | ISC | https://github.com/zpao/qrcode.react | Copyright (c) 2015, Paul O’Shannessy |
-| qs@6.16.0 | BSD-3-Clause | https://github.com/ljharb/qs | Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors) |
+| qs@6.17.1 | BSD-3-Clause | https://github.com/ljharb/qs | Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors) |
 | quick-format-unescaped@4.0.4 | MIT | https://github.com/davidmarkclements/quick-format | Copyright (c) 2016-2019 David Mark Clements |
 | range-parser@1.3.0 | MIT | https://github.com/jshttp/range-parser | Copyright (c) 2012-2014 TJ Holowaychuk <tj@vision-media.ca> |
 | raw-body@3.0.2 | MIT | https://github.com/stream-utils/raw-body | Copyright (c) 2013-2014 Jonathan Ong <me@jongleberry.com> |
@@ -547,8 +560,8 @@ edit it by hand.
 | react-is@18.3.1 | MIT | https://github.com/facebook/react | Copyright (c) Facebook, Inc. and its affiliates. |
 | react-remove-scroll-bar@2.3.8 | MIT | https://github.com/theKashey/react-remove-scroll-bar |  |
 | react-remove-scroll@2.7.2 | MIT | https://github.com/theKashey/react-remove-scroll | Copyright (c) 2017 Anton Korzunov |
-| react-router-dom@7.18.4 | MIT | https://github.com/remix-run/react-router | Copyright (c) React Training LLC 2015-2019 |
-| react-router@7.18.4 | MIT | https://github.com/remix-run/react-router | Copyright (c) React Training LLC 2015-2019 |
+| react-router-dom@7.18.7 | MIT | https://github.com/remix-run/react-router | Copyright (c) React Training LLC 2015-2019 |
+| react-router@7.18.7 | MIT | https://github.com/remix-run/react-router | Copyright (c) React Training LLC 2015-2019 |
 | react-smooth@4.0.4 | MIT | https://github.com/recharts/react-smooth | Copyright (c) 2016 recharts |
 | react-style-singleton@2.2.3 | MIT | https://github.com/theKashey/react-style-singleton | Copyright (c) 2017 Anton Korzunov |
 | react-transition-group@4.4.5 | BSD-3-Clause | https://github.com/reactjs/react-transition-group | Copyright (c) 2018, React Community |
@@ -564,20 +577,22 @@ edit it by hand.
 | remove-accents@0.5.0 | MIT | https://github.com/tyxla/remove-accents | Copyright (c) 2015 Marin Atanasov |
 | require-in-the-middle@8.0.1 | MIT | https://github.com/nodejs/require-in-the-middle | Copyright (c) 2016-2019, Thomas Watson Steen |
 | restructure@3.0.2 | MIT | https://github.com/devongovett/restructure | Copyright (c) 2015-present Devon Govett |
+| ret@0.5.1 | MIT | https://github.com/fent/ret.js | Copyright (C) 2011 by fent |
 | rope-sequence@1.3.4 | MIT | https://github.com/marijnh/rope-sequence | Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> |
 | router@2.2.0 | MIT | https://github.com/pillarjs/router | Copyright (c) 2013 Roman Shtylman |
-| s3-adaptor@0.2.0 | BSD-3-Clause | https://github.com/kevin-foster-uk/s3-adaptor | Copyright (c) 2026, Kevin Foster |
+| s3-adaptor@0.3.0 | BSD-3-Clause | https://github.com/kevin-foster-uk/s3-adaptor | Copyright (c) 2026, Kevin Foster |
 | safe-buffer@5.2.1 | MIT | https://github.com/feross/safe-buffer | Copyright (c) Feross Aboukhadijeh |
 | safe-regex-test@1.1.0 | MIT | https://github.com/ljharb/safe-regex-test | Copyright (c) 2022 Jordan Harband |
+| safe-regex2@5.1.2 | MIT | https://github.com/fastify/safe-regex2 | Copyright (c) 2019-present The Fastify team <https://github.com/fastify/fastify#team> |
 | safe-stable-stringify@2.5.0 | MIT | https://github.com/BridgeAR/safe-stable-stringify | Copyright (c) Ruben Bridgewater |
 | safer-buffer@2.1.2 | MIT | https://github.com/ChALkeR/safer-buffer | Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com> |
-| sanitize-html@2.13.0 | MIT | https://github.com/apostrophecms/sanitize-html | Copyright (c) 2013, 2014, 2015 P'unk Avenue LLC |
+| sanitize-html@2.18.1 | MIT | https://github.com/apostrophecms/apostrophe | Copyright (c) 2013, 2014, 2015 P'unk Avenue LLC |
 | scheduler@0.28.0 | MIT | https://github.com/react/react | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | selderee@0.12.0 | MIT | https://github.com/mxxii/selderee | Copyright (c) 2021-2026 KillyMXI <killy@mxii.eu.org> |
 | semver@7.8.5 | ISC | https://github.com/npm/node-semver | Copyright (c) Isaac Z. Schlueter and Contributors |
 | send@1.2.1 | MIT | https://github.com/pillarjs/send | Copyright (c) 2012 TJ Holowaychuk |
 | seroval-plugins@1.5.6 | MIT | https://github.com/lxsmnsyc/seroval |  |
-| seroval@1.5.6 | MIT | https://github.com/lxsmnsyc/seroval |  |
+| seroval@1.7.0 | MIT | https://github.com/lxsmnsyc/seroval |  |
 | serve-static@2.2.1 | MIT | https://github.com/expressjs/serve-static | Copyright (c) 2010 Sencha Inc. |
 | set-cookie-parser@2.7.2 | MIT | https://github.com/nfriedly/set-cookie-parser | Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/) |
 | set-function-length@1.2.2 | MIT | https://github.com/ljharb/set-function-length | Copyright (c) Jordan Harband and contributors |
@@ -601,7 +616,7 @@ edit it by hand.
 | solid-transition-group@0.2.3 | MIT | https://github.com/solidjs/solid-transition-group | Copyright (c) 2020-2021 Ryan Carniato |
 | sonic-boom@4.2.1 | MIT | https://github.com/pinojs/sonic-boom | Copyright (c) 2017 Matteo Collina |
 | sonner@2.0.8 | MIT | https://github.com/emilkowalski/sonner | Copyright (c) 2023 Emil Kowalski |
-| source-map-js@1.2.1 | BSD-3-Clause | https://github.com/7rulnik/source-map-js | Copyright (c) 2009-2011, Mozilla Foundation and contributors |
+| source-map-js@1.3.0 | BSD-3-Clause | https://github.com/7rulnik/source-map-js | Copyright (c) 2009-2011, Mozilla Foundation and contributors |
 | source-map@0.6.1 | BSD-3-Clause | https://github.com/mozilla/source-map | Copyright (c) 2009-2011, Mozilla Foundation and contributors |
 | sparse-bitfield@3.0.3 | MIT | https://github.com/mafintosh/sparse-bitfield | Copyright (c) 2016 Mathias Buus |
 | split2@4.2.0 | ISC | https://github.com/mcollina/split2 | Copyright (c) 2014-2018, Matteo Collina <hello@matteocollina.com> |
@@ -615,7 +630,7 @@ edit it by hand.
 | string-width@5.1.2 | MIT | https://github.com/sindresorhus/string-width | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) |
 | strip-ansi@6.0.1 | MIT | https://github.com/chalk/strip-ansi | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com) |
 | strip-ansi@7.2.0 | MIT | https://github.com/chalk/strip-ansi | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) |
-| strnum@2.4.2 | MIT | https://github.com/NaturalIntelligence/strnum | Copyright (c) 2021 Natural Intelligence |
+| strnum@2.5.1 | MIT | https://github.com/NaturalIntelligence/strnum | Copyright (c) 2021 Natural Intelligence |
 | style-mod@4.1.4 | MIT | git+https://code.haverbeke.berlin/marijn/style-mod | Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | superjson@2.2.6 | MIT | https://github.com/blitz-js/superjson | Copyright (c) 2020 Simon Knott and superjson contributors |
 | tailwind-merge@3.7.0 | MIT | https://github.com/dcastil/tailwind-merge | Copyright (c) 2021 Dany Castillo |
@@ -632,7 +647,6 @@ edit it by hand.
 | tslib@2.8.1 | 0BSD | https://github.com/Microsoft/tslib | Copyright (c) Microsoft Corporation. |
 | tw-animate-css@1.4.0 | MIT | https://github.com/Wombosvideo/tw-animate-css | Copyright (c) 2025 Wombosvideo |
 | type-is@2.1.0 | MIT | https://github.com/jshttp/type-is | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> |
-| typescript@5.9.3 | Apache-2.0 | https://github.com/microsoft/TypeScript |  |
 | typescript@6.0.3 | Apache-2.0 | https://github.com/microsoft/TypeScript |  |
 | uc.micro@2.1.0 | MIT | https://github.com/markdown-it/uc.micro |  |
 | uglify-js@3.19.3 | BSD-2-Clause | https://github.com/mishoo/UglifyJS | Copyright 2012-2024 (c) Mihai Bazon <mihai.bazon@gmail.com> |
@@ -658,7 +672,7 @@ edit it by hand.
 | wrap-ansi@7.0.0 | MIT | https://github.com/chalk/wrap-ansi | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) |
 | wrap-ansi@8.1.0 | MIT | https://github.com/chalk/wrap-ansi | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) |
 | wrappy@1.0.2 | ISC | https://github.com/npm/wrappy | Copyright (c) Isaac Z. Schlueter and Contributors |
-| ws@8.21.3 | MIT | https://github.com/websockets/ws | Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> |
+| ws@8.23.1 | MIT | https://github.com/websockets/ws | Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> |
 | xml-naming@0.3.0 | MIT | https://github.com/NaturalIntelligence/xml-naming | Copyright (c) 2026 Natural Intelligence |
 | xmlhttprequest-ssl@2.1.2 | MIT | https://github.com/mjwwit/node-XMLHttpRequest | Copyright (c) 2010 passive.ly LLC |
 | zustand@5.0.15 | MIT | https://github.com/pmndrs/zustand | Copyright (c) 2019 Paul Henschel |
