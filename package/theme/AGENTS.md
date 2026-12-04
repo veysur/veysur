@@ -12,8 +12,8 @@ Shared CSS design token package. A single source of truth for shadcn/Tailwind co
 
 - Core: `--dim-brightness`, `--radius`
 - Colours: `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`
-- Chrome surfaces: `--header`, `--header-foreground`, `--footer`, `--footer-foreground` (both default to `--card`), the page header and footer bar in app and website
-- Brand: `--primary-base`, `--primary`, `--primary-foreground-base`, `--primary-foreground`, `--primary`, `--brand-gradient`
+- Chrome surfaces: `--header`, `--header-foreground`, `--footer`, `--footer-foreground` (mode-following: white in light, ink-dark in dark), the page header and footer bar in app and website
+- Brand: `--primary-base`, `--primary`, `--primary-foreground-base`, `--primary-foreground`, `--link`, `--brand-gradient`
 - Palette: `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`
 - Semantic: `--destructive-base`, `--destructive`, `--destructive-foreground`, `--success-base`, `--success`, `--success-foreground`
 - Chrome: `--border`, `--input`, `--ring-base`, `--ring`
@@ -32,18 +32,20 @@ Package-specific variables stay in their own CSS files:
 
 | Package | File | App-specific tokens |
 |---------|------|---------------------|
-| `package/app` | `src/styles/*.css` | Alert/toast palette (`alerts.css`); sidebar, chart, code, scrollbar, `--editor-active-bg` (`tokens-app.css`) |
+| `package/app` | `src/styles/*.css` | Alert/toast palette (`alerts.css`); sidebar, chart, code, scrollbar, `--editor-canvas`, `--editor-active-bg` (`tokens-app.css`) |
 | `package/website` | `src/styles/global.css` | `--highlights-icon-bg`, `--highlights-text`, `--highlights-text-muted`, `.btn-*` component classes |
 | `package/blogsite` | `src/styles/global.css` | `.post-content` typography and the `main::before` full-bleed override (no custom properties of its own) |
 | `package/docsite` | `src/styles/custom.css` | Starlight-specific overrides (`--sl-color-*`) |
 
 ## Updating tokens
 
+[`DESIGN.md`](./DESIGN.md) records the design intent. A change to a token's value or role updates `DESIGN.md` and `TOKENS.md` in the same commit.
+
 Edit `src/tokens.css` directly, no build step required. Consuming packages pick up changes automatically on their next build or dev server restart.
 
 ## Brand colour
 
-The primary brand colour is defined once in `src/brand.css` as `--brand-l` / `--brand-c` / `--brand-hue` (currently `oklch(43.039% 0.11754 137.924)`), exposed as `--brand-primary`.
+The primary brand colour is defined once in `src/brand.css` as `--brand-l` / `--brand-c` / `--brand-hue` (currently `oklch(50.5% 0.134 138)`), exposed as `--brand-primary`.
 
 - `tokens.css` `@import`s `brand.css` and derives `--primary-base` from `--brand-primary`, so app / website / blog pick up a change automatically.
 - `package/docsite/src/styles/custom.css` `@import`s `veysur-theme/brand.css` directly (Starlight uses its own `--sl-*` token system and does not consume `tokens.css`) and builds its accent ramp from `--brand-primary` / `--brand-hue`.

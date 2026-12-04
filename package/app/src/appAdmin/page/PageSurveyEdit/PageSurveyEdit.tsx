@@ -11,6 +11,7 @@ import {
   SidebarRight,
 } from 'appAdmin/component/SurveyEditor'
 import { SurveyEditorNavContainer } from 'appAdmin/component/SurveyEditor/SurveyEditorNavContainer'
+import { SurveyEditorSheet } from 'appAdmin/component/SurveyEditor/SurveyEditorSheet'
 import { usePageTitle } from 'hook'
 
 export const PageSurveyEdit: React.FC = () => {
@@ -61,15 +62,12 @@ export const PageSurveyEdit: React.FC = () => {
           />
         )}
       >
-        <div
+        <SurveyEditorSheet
           id="survey-container"
-          className="flex-1 overflow-auto overflow-x-hidden"
           onClick={handleEmptySpaceClick}
         >
-          <div className="mx-auto w-full max-w-4xl box-border min-h-full">
-            <SurveyEditor />
-          </div>
-        </div>
+          <SurveyEditor />
+        </SurveyEditorSheet>
       </SurveyEditorNavContainer>
       <div className="fixed bottom-4 left-4 z-50">
         <SurveySaveStatus />

@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ThemedLogo } from 'component/ThemedLogo'
 
 interface NavbarBrandProps {
   linkPath?: string
@@ -29,15 +30,8 @@ export function NavbarBrand({
   children,
   right,
 }: NavbarBrandProps) {
-  // The header background is permanently ink-dark in both light and dark
-  // mode, so the logo always renders the light-wordmark (-dark.svg) variant
-  // here, unlike surfaces that follow the page's colour scheme.
   const logoImages = (
-    <img
-      src="/image/veysur-logo-dark.svg"
-      alt="VeySur"
-      className="h-9 -translate-y-1.5 sm:h-12 sm:-translate-y-2 w-auto"
-    />
+    <ThemedLogo className="h-9 -translate-y-1.5 sm:h-12 sm:-translate-y-2 w-auto" />
   )
 
   return (

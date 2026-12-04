@@ -3,6 +3,7 @@ import React from 'react'
 import { Skeleton } from 'component/shadcn/skeleton'
 import { SurveyEditorNavContainer } from 'appAdmin/component/SurveyEditor/SurveyEditorNavContainer'
 import { SurveyEditorPlaceholder } from 'appAdmin/component/SurveyEditor'
+import { SurveyEditorSheet } from 'appAdmin/component/SurveyEditor/SurveyEditorSheet'
 
 const SkeletonHeaderBar: React.FC = () => (
   <div className="z-40 bg-sidebar border-b py-2">
@@ -21,11 +22,9 @@ const SkeletonHeaderBar: React.FC = () => (
 export const PageSurveyEditSkeleton: React.FC = () => (
   <div className="h-screen overflow-hidden max-w-full">
     <SurveyEditorNavContainer headerBar={() => <SkeletonHeaderBar />}>
-      <div className="flex-1 overflow-auto overflow-x-hidden">
-        <div className="mx-auto w-full max-w-4xl box-border">
-          <SurveyEditorPlaceholder />
-        </div>
-      </div>
+      <SurveyEditorSheet>
+        <SurveyEditorPlaceholder />
+      </SurveyEditorSheet>
     </SurveyEditorNavContainer>
   </div>
 )

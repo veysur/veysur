@@ -1,12 +1,14 @@
 # Design token usage guide
 
+For the goal and principles behind the values, see [DESIGN.md](./DESIGN.md).
+
 How the shared `veysur-theme` semantic tokens are meant to be used. The values
 themselves live in `src/tokens.css` and `src/brand.css`; this file explains the
 **role** of each token so contributors pick the right one instead of reaching for a
 raw palette colour or an opacity hack.
 
 Scope: the shared tokens only. App-local tokens (`sidebar`, `chart`, `code`,
-`alert-*`, `editor-hover`, `editor-focus`, `editor-active`) and the marketing vars (`hero-glow`, `highlights-*`)
+`alert-*`, `editor-canvas`, `editor-hover`, `editor-focus`, `editor-active`) and the marketing vars (`hero-glow`, `highlights-*`)
 are noted where relevant but documented in `AGENTS.md` and the consuming packages.
 
 ## Layering
@@ -59,17 +61,14 @@ real example.
 
 - Utilities: `bg-header`, `text-header-foreground`, `bg-footer`, `text-footer-foreground`.
 - Use for: the top nav bar and page footer only.
-- These are **not** an alias of `--card`. Header/footer chrome is permanently
-  ink-dark in both light and dark mode (the same value as `--ink` in light
-  mode; darker still than `--card` in dark mode), a deliberate visual
-  signature, not a mode-following surface. `--footer` aliases `--header`.
-- Any component rendered inside header/footer chrome must use
-  `text-header-foreground` / `text-footer-foreground` for its text, never
-  `text-foreground` / `text-muted-foreground`, those track the *page's*
-  mode, not the chrome's, and will go low-contrast against it. Likewise the
-  VeySur logo must render its light-wordmark (`-dark.svg`) variant
-  unconditionally on these surfaces, not gated on `.dark`, see
-  `NavbarBrand.tsx` for the reference pattern.
+- Both follow the colour scheme: white in light mode, ink-dark (darker than
+  `--card`) in dark mode. `--footer` aliases `--header`. A `border-border` rule
+  separates them from the page.
+- Any component rendered inside header/footer chrome uses
+  `text-header-foreground` / `text-footer-foreground` for its text.
+- The VeySur logo must swap with the mode: use `ThemedLogo`
+  (`package/app/src/component/ThemedLogo.tsx`), or the same `dark:hidden` /
+  `hidden dark:block` pair in website and blog.
 
 ### `ink` / `ink-foreground`
 
@@ -100,10 +99,11 @@ real example.
   tooltip surface, spinners (`border-primary`), and the border on a selected or
   featured card.
 - `--primary-base` is the undimmed brand value (`var(--brand-primary)`). `--primary`
-  equals it in light mode and is dimmed in dark mode. Links and primary-text buttons
-  opt back out of the dimming via
-  `.dark a, .dark [data-slot='button'].text-primary { --primary: var(--primary-base) }`
-  (`package/app/src/index.css:13`).
+  equals it in light mode and is dimmed in dark mode. In the app, anchors opt back
+  out of the dimming via `.dark a` (`package/app/src/index.css`).
+- Green **text** uses `--link`: the brand value in light mode, a lighter green in
+  dark mode so it stays readable. `text-primary` and `hover:text-primary` pick it up
+  automatically (`tokens.css`); hand-written CSS for links uses `var(--link)`.
 - Opacity idioms in use: `hover:bg-primary/90` (button hover), `bg-primary/5`
   (subtle featured-surface wash), `bg-primary/10` with `text-primary` (icon or
   avatar chip).
@@ -191,7 +191,7 @@ The most-used token. Two distinct jobs:
 - Use for: form-control borders (`border border-input`). In dark mode also a
   translucent field fill (`dark:bg-input/23` to `/30`) and the "off" state of a switch
   track.
-- Note: neutral warm-88, a touch darker than `--border` for visible definition
+- Note: neutral warm-88, darker than `--border` for visible definition
   on interactive controls. Was green-tinted (`oklch(0.62 0.08 155)`, matching
   `--success-base`) in light mode until it read as a permanent focus/error
   ring on every input, fixed. Effectively `package/app` only.
@@ -221,6 +221,7 @@ The most-used token. Two distinct jobs:
 | Default page text | `text-foreground` |
 | Secondary / label / helper text | `text-muted-foreground` |
 | A raised content panel | `bg-card` |
+| Behind the survey sheet in the editor | `bg-editor-canvas` (app only) |
 | A subtle inset panel or track | `bg-muted` |
 | A floating menu / popover panel | `bg-popover` |
 | Hover state on a menu or list item | `bg-accent` |

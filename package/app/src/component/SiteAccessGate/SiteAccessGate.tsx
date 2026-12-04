@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react'
 
 import { GoldenCentered } from 'component/GoldenCentered'
 import { Card, CardContent } from 'component/shadcn/card'
+import { ThemedLogo } from 'component/ThemedLogo'
 
 const REQUIRED_SALT = process.env.PUBLIC_SITE_ACCESS_SALT ?? ''
 const REQUIRED_HASH = process.env.PUBLIC_SITE_ACCESS_HASH ?? ''
@@ -93,16 +94,7 @@ export const SiteAccessGate: React.FC<Props> = ({ children }) => {
       >
         <Card>
           <CardContent className="flex flex-col items-center text-center py-10 px-8">
-            <img
-              src="/image/veysur-logo-light.svg"
-              alt="VeySur"
-              className="h-12 w-auto dark:hidden mb-6"
-            />
-            <img
-              src="/image/veysur-logo-dark.svg"
-              alt="VeySur"
-              className="h-12 w-auto hidden dark:block mb-6"
-            />
+            <ThemedLogo className="h-12 w-auto mb-6" />
             <div className="inline-flex items-center justify-center rounded-full bg-muted p-4 mb-4">
               <Lock className="h-10 w-10 text-muted-foreground" />
             </div>

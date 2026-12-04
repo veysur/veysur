@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react'
 import { Button } from 'component/shadcn/button'
 import { CookieSettingsButton } from 'component/CookieConsent'
 import { AppVersion } from 'component/AppVersion'
+import { ThemedLogo } from 'component/ThemedLogo'
 
 const year = new Date().getFullYear()
 const appDomain = process.env.PUBLIC_APP_DOMAIN || 'veysur.com'
@@ -53,13 +54,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               isNavbarLogoVisible ? 'max-sm:hidden opacity-0' : 'opacity-100'
             }`}
           >
-            {/* bg-footer is permanently ink-dark in both modes, so this
-                always renders the light-wordmark (-dark.svg) variant. */}
-            <img
-              src="/image/veysur-logo-dark.svg"
-              alt="VeySur"
-              className="h-12 w-auto"
-            />
+            <ThemedLogo className="h-12 w-auto" />
             <span className="text-footer-foreground/70 text-sm">
               Plan Promote Progress
             </span>

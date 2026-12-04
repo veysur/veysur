@@ -2,7 +2,7 @@
 
 Part of the [VeySur monorepo](https://github.com/veysur/veysur).
 
-Shared CSS design token package for the VeySur monorepo. Provides a single source of truth for shadcn/Tailwind colour tokens used by `package/app` and `package/website`.
+Shared CSS design token package for the VeySur monorepo. Provides a single source of truth for shadcn/Tailwind colour tokens used by `package/app`, `package/website` and `package/blogsite` (`package/docsite` imports the palette and brand colour only). See [DESIGN.md](./DESIGN.md) for design intent and [TOKENS.md](./TOKENS.md) for token usage.
 
 ## Usage
 
