@@ -5,9 +5,9 @@
      does not consume tokens.css, so it imports this file on its own).
    Import this after @import 'tailwindcss'. */
 :root {
-  --brand-l: 43.039%;
-  --brand-c: 0.11754;
-  --brand-hue: 137.924;
+  --brand-l: 50.5%;
+  --brand-c: 0.134;
+  --brand-hue: 138;
   --brand-primary: oklch(var(--brand-l) var(--brand-c) var(--brand-hue));
 
   /* Ink neutral-accent primitives — the design system's deliberate "second

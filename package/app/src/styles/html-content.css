@@ -99,7 +99,7 @@
      style them with unless we do it here - mirrors the editor's default
      `text-primary underline` fallback. */
   .html-content a {
-    color: var(--primary);
+    color: var(--link);
     text-decoration: underline;
   }
 

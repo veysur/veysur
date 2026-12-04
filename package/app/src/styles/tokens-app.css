@@ -31,13 +31,13 @@
   --chart-3: oklch(0.556 0.014 88);
   --chart-4: oklch(0.439 0.014 88);
   --chart-5: oklch(0.371 0.014 88);
-  --sidebar: oklch(0.94 0.01 88);
+  --sidebar: oklch(0.998 0.001 88);
   --sidebar-foreground: oklch(0.17 0.012 88);
   --sidebar-primary: oklch(0.19 0.012 88);
   --sidebar-primary-foreground: oklch(0.97 0.004 88);
-  --sidebar-accent: oklch(0.88 0.012 88); /* Selected item */
+  --sidebar-accent: oklch(0.945 0.006 88); /* Selected item */
   --sidebar-accent-foreground: oklch(0.17 0.012 88);
-  --sidebar-border: oklch(0.86 0.014 88);
+  --sidebar-border: oklch(0.9 0.006 88);
   --sidebar-ring: oklch(0.72 0.012 88);
   --code: oklch(0.985 0.004 88);
   --code-foreground: oklch(0.7 0.012 88);
@@ -47,7 +47,10 @@
   --code-border: oklch(0.87 0.014 88);
   --scrollbar-thumb: oklch(0.8 0.012 88);
 
-  --editor-focus-bg: color-mix(in oklch, var(--primary) 3%, transparent);
+  /* Behind the survey sheet in the editor. */
+  --editor-canvas: oklch(0.955 0.005 88);
+
+  --editor-focus-bg: color-mix(in oklch, var(--primary) 9%, transparent);
 
   /* Survey editor active-element highlight — shared by focus/hover states across SurveyEditor components.
      A translucent tint, so the same value reads correctly over both light and dark surfaces. */
@@ -64,24 +67,26 @@
   --chart-3: oklch(0.556 0.014 88);
   --chart-4: oklch(0.439 0.014 88);
   --chart-5: oklch(0.371 0.014 88);
-  --sidebar: oklch(0.24 0.006 88);
+  --sidebar: oklch(0.275 0.006 88);
   --sidebar-foreground: oklch(0.94 0.006 88);
   /* Mirrors the ink accent's inversion (see tokens.css --ink in .dark): a
      light chip reads as the highest-contrast "selected" state on a dark
      sidebar, rather than an unrelated green. */
   --sidebar-primary: oklch(0.94 0.006 88);
   --sidebar-primary-foreground: oklch(0.16 0.01 88);
-  --sidebar-accent: oklch(0.315 0.008 88);
+  --sidebar-accent: oklch(0.35 0.008 88);
   --sidebar-accent-foreground: oklch(0.9 0.006 88);
-  --sidebar-border: oklch(0.31 0.008 88);
-  --sidebar-ring: oklch(0.44 0.012 88);
-  --scrollbar-thumb: oklch(0.38 0.01 88);
-  --code: oklch(0.255 0.01 88);
+  --sidebar-border: oklch(0.345 0.008 88);
+  --sidebar-ring: oklch(0.475 0.012 88);
+  --scrollbar-thumb: oklch(0.415 0.01 88);
+  --code: oklch(0.29 0.01 88);
   --code-foreground: oklch(0.7 0.012 88);
-  --code-highlight: oklch(0.325 0.012 88);
+  --code-highlight: oklch(0.36 0.012 88);
   --code-number: oklch(0.72 0.012 88);
   --code-selection: oklch(0.92 0.012 88);
   --code-border: oklch(1 0 0 / 10%);
+
+  --editor-canvas: var(--background);
 
   --editor-focus-bg: color-mix(
     in oklch,
@@ -104,4 +109,5 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-editor-canvas: var(--editor-canvas);
 }

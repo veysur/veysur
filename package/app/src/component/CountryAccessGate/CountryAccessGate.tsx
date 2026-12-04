@@ -4,6 +4,7 @@ import { Globe } from 'lucide-react'
 import { GoldenCentered } from 'component/GoldenCentered'
 import { Card, CardContent } from 'component/shadcn/card'
 import { useCountryAccess } from 'hook'
+import { ThemedLogo } from 'component/ThemedLogo'
 
 interface Props {
   children: React.ReactNode
@@ -25,16 +26,7 @@ export const CountryAccessGate: React.FC<Props> = ({ children }) => {
       >
         <Card>
           <CardContent className="flex flex-col items-center text-center py-10 px-8">
-            <img
-              src="/image/veysur-logo-light.svg"
-              alt="VeySur"
-              className="h-12 w-auto dark:hidden mb-6"
-            />
-            <img
-              src="/image/veysur-logo-dark.svg"
-              alt="VeySur"
-              className="h-12 w-auto hidden dark:block mb-6"
-            />
+            <ThemedLogo className="h-12 w-auto mb-6" />
             <div className="inline-flex items-center justify-center rounded-full bg-muted p-4 mb-4">
               <Globe className="h-10 w-10 text-muted-foreground" />
             </div>

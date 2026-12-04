@@ -17,8 +17,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-.dark a,
-.dark [data-slot='button'].text-primary {
+.dark a {
   --primary: var(--primary-base);
 }
 

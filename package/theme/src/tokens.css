@@ -7,34 +7,32 @@
   /* Tailwind's shadow-* utilities all consume var(--tw-shadow-color, #0000001a)
      — setting it once here warm-tints every shadow in the app with no
      per-component edits, the same way the rest of the neutral ramp works. */
-  --tw-shadow-color: oklch(0.19 0.012 88 / 14%);
+  --tw-shadow-color: oklch(0.19 0.008 88 / 10%);
   /* Neutral ramp — warm-tinted (hue 88, matching --ink-hue in brand.css),
      never true grey. Replaces the previous chroma-0 greys. */
-  --background: oklch(0.975 0.005 88);
-  --foreground: oklch(0.17 0.012 88);
-  /* A brighter tint of --background, not pure white — a raised panel should
-     still read as part of the same warm family, not jump to a stark neutral. */
-  --card: oklch(0.997 0.002 88);
-  --card-foreground: oklch(0.17 0.012 88);
-  /* Header/footer chrome is permanently ink-dark in both light and dark mode
-     (the "bold" direction) — not an alias of --card. Consumers must render
-     the dark-wordmark logo variant unconditionally on these surfaces; see
-     NavbarBrand.tsx / AppFooter.tsx / website Navbar.astro+Footer.astro /
-     blogsite Header.astro. */
-  --header: oklch(0.19 0.012 88);
-  --header-foreground: oklch(0.97 0.004 88);
+  --background: oklch(0.985 0.003 88);
+  --foreground: oklch(0.19 0.008 88);
+  /* Raised surfaces sit just above the very light page. */
+  --card: oklch(0.998 0.001 88);
+  --card-foreground: oklch(0.19 0.008 88);
+  /* Header/footer chrome follows the mode: white here, ink-dark in .dark.
+     Logos on it must swap with the mode (app: ThemedLogo.tsx). */
+  --header: oklch(0.998 0.001 88);
+  --header-foreground: oklch(0.19 0.008 88);
   --footer: var(--header);
   --footer-foreground: var(--header-foreground);
-  --popover: oklch(0.99 0.004 88);
+  --popover: oklch(0.998 0.001 88);
   --popover-foreground: oklch(0.19 0.012 88);
   --primary-base: var(--brand-primary);
   --primary: var(--primary-base);
+  /* Green used as text. Lighter than --primary-base in .dark. */
+  --link: var(--primary-base);
   --primary-foreground-base: oklch(0.97 0.001 106.424);
   --primary-foreground: var(--primary-foreground-base);
-  --secondary: oklch(0.9 0.01 88);
-  --secondary-foreground: oklch(0.3 0.012 88);
-  --muted: oklch(0.93 0.01 88);
-  --muted-foreground: oklch(0.44 0.012 88);
+  --secondary: oklch(0.93 0.006 88);
+  --secondary-foreground: oklch(0.3 0.008 88);
+  --muted: oklch(0.95 0.005 88);
+  --muted-foreground: oklch(0.46 0.008 88);
   --accent: var(--sidebar-accent); /* structure hover */
   --accent-foreground: var(--sidebar-accent-foreground);
   /* Ink neutral-accent — the design system's deliberate second colour
@@ -51,13 +49,13 @@
   --warning-base: oklch(0.62 0.16 70);
   --warning: var(--warning-base);
   --warning-foreground: oklch(1 0 0);
-  --border: oklch(0.855 0.014 88);
+  --border: oklch(0.9 0.006 88);
   /* Was oklch(0.62 0.08 155), a real saturated green (hue 155, matching
      --success-base) inherited unchanged from the pre-retint scaffold —
      read as a permanent focus/error ring on every form control, not a
-     subtle border. Neutral warm-88, a touch darker than --border so
+     subtle border. Neutral warm-88, darker than --border so
      interactive controls stay visually distinct from plain hairlines. */
-  --input: oklch(0.78 0.014 88);
+  --input: oklch(0.82 0.008 88);
   --ring-base: oklch(
     from var(--primary) calc(l * 1.2) calc(c * 1.2) h / 0.6
   );
@@ -78,17 +76,17 @@
   /* Darker and more opaque than the light-mode value — needs to read against
      a dark card raised on a dark page, where a faint tint would vanish. */
   --tw-shadow-color: oklch(0.04 0.008 88 / 45%);
-  --background: oklch(0.22 0.006 88);
+  --background: oklch(0.255 0.006 88);
   --foreground: oklch(0.94 0.006 88);
-  --card: oklch(0.255 0.006 88);
+  --card: oklch(0.29 0.006 88);
   --card-foreground: oklch(0.94 0.006 88);
-  /* Header/footer stay ink-dark, but darker still than --card so the chrome
-     reads as a distinct band rather than blending into the page. */
-  --header: oklch(0.17 0.007 88);
+  /* Header/footer are darker than --card so the chrome reads as a distinct
+     band rather than blending into the page. */
+  --header: oklch(0.205 0.007 88);
   --header-foreground: oklch(0.96 0.006 88);
   --footer: var(--header);
   --footer-foreground: var(--header-foreground);
-  --popover: oklch(0.295 0.007 88);
+  --popover: oklch(0.33 0.007 88);
   --popover-foreground: oklch(0.94 0.006 88);
   --primary: oklch(
     from var(--primary-base) calc(l * var(--dim-brightness))
@@ -98,14 +96,14 @@
     from var(--primary-foreground-base) calc(l * var(--dim-brightness))
       calc(c * var(--dim-brightness)) h
   );
-  --secondary: oklch(0.355 0.007 88);
+  --secondary: oklch(0.39 0.007 88);
   --secondary-foreground: oklch(0.9 0.006 88);
-  --muted: oklch(0.285 0.007 88);
-  --muted-foreground: oklch(0.66 0.01 88);
+  --muted: oklch(0.32 0.007 88);
+  --muted-foreground: oklch(0.71 0.01 88);
   /* Was identical to --popover (0.27) — dropdown/select menu items render on
      bg-popover with hover:bg-accent, so an equal value made the hover state
      invisible. Lighter than --popover so it reads as a highlight. */
-  --accent: oklch(0.345 0.008 88);
+  --accent: oklch(0.38 0.008 88);
   --accent-foreground: oklch(0.9 0.006 88);
   /* Ink accent inverts: a light ink chip (dark text) reads as the highest-
      contrast neutral against a dark page, mirroring the light-mode dark chip. */
@@ -127,8 +125,8 @@
      that every card outline and form-control border read as a bright
      glowing line rather than a subtle hairline. Pulled down close to the
      surfaces they outline. */
-  --border: oklch(0.325 0.008 88);
-  --input: oklch(0.345 0.007 88);
+  --border: oklch(0.36 0.008 88);
+  --input: oklch(0.38 0.007 88);
   --ring: oklch(
     from var(--ring-base) calc(l * var(--dim-brightness))
       calc(c * var(--dim-brightness)) h
@@ -144,6 +142,16 @@
         calc(c * var(--dim-brightness)) h
     )
   );
+}
+
+.dark {
+  --link: oklch(from var(--primary-base) 0.7 c h);
+}
+
+/* Point green text at --link without changing button fills. */
+.dark .text-primary,
+.dark .hover\:text-primary:hover {
+  --primary: var(--link);
 }
 
 @theme inline {
