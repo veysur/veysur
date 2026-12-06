@@ -21,7 +21,15 @@ class MockRedis {
     this.record('createIndex', ...args)
   }
 
+  // DataSourceRedis throws on operators it does not support, so the cache may only ever
+  // issue literal _id lookups
+  private assertLiteralIdQuery(query: Record<string, unknown>) {
+    assert.deepEqual(Object.keys(query), ['_id'])
+    assert.equal(typeof query._id, 'string')
+  }
+
   async findOne(_collection: string, query: { _id: string }) {
+    this.assertLiteralIdQuery(query)
     this.record('findOne', query)
     const doc = this.store.get(query._id)
     return doc ?? null
@@ -34,6 +42,7 @@ class MockRedis {
   }
 
   async deleteOne(_collection: string, query: { _id: string }) {
+    this.assertLiteralIdQuery(query)
     this.record('deleteOne', query)
     this.store.delete(query._id)
     return { count: 1 }
