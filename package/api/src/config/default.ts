@@ -4,6 +4,7 @@ const env: NodeJS.ProcessEnv = process && process.env ? process.env : {}
 import { S3_DEFAULT_BUCKET, S3_PRIVATE_BUCKET } from 'veysur-common'
 import { setDomainSubdomain } from '../common/domainUtils'
 import { getEdition, isSelfHosted } from './edition'
+import { mysqlSslOptions } from './mysqlSsl'
 import { ServerConfig } from './types'
 import { parseEncryptionKeys } from './encryptionKeys'
 
@@ -464,6 +465,9 @@ const mysqlAccountConfig = {
   ...(MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
     ? { allowPublicKeyRetrieval: true }
     : {}),
+  // TLS with a verified server certificate (MYSQL_SSL_CA) makes the key retrieval above
+  // unnecessary and encrypts the connection. Unset means plain TCP.
+  ...mysqlSslOptions(env),
 }
 
 const cacheDbDataSource =
