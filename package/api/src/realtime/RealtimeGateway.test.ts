@@ -131,15 +131,17 @@ describe('RealtimeGateway', () => {
   })
 
   it('disconnects when the token expires, and auth:refresh extends it', async () => {
-    const expiring = open(await buildToken({}, 1))
-    const refreshed = open(await buildToken({}, 1))
+    // Token lifetimes are whole seconds, so give the refresh a full second of headroom, and
+    // listen for the disconnect before connecting so a fast expiry cannot be missed
+    const expiring = open(await buildToken({}, 2))
+    const expired = new Promise((resolve) => expiring.on('disconnect', resolve))
+    const refreshed = open(await buildToken({}, 2))
     await Promise.all(
       [expiring, refreshed].map(
         (client) =>
           new Promise<void>((resolve) => client.on('connect', resolve)),
       ),
     )
-    const expired = new Promise((resolve) => expiring.on('disconnect', resolve))
     await refreshed.emitWithAck('auth:refresh', {
       token: await buildToken({}, 600),
     })
