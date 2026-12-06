@@ -76,35 +76,30 @@
   /* Darker and more opaque than the light-mode value — needs to read against
      a dark card raised on a dark page, where a faint tint would vanish. */
   --tw-shadow-color: oklch(0.04 0.008 88 / 45%);
-  --background: oklch(0.255 0.006 88);
-  --foreground: oklch(0.94 0.006 88);
-  --card: oklch(0.29 0.006 88);
-  --card-foreground: oklch(0.94 0.006 88);
+  --background: oklch(0.2 0.006 88);
+  --foreground: oklch(0.96 0.006 88);
+  --card: oklch(0.255 0.006 88);
+  --card-foreground: oklch(0.96 0.006 88);
   /* Header/footer are darker than --card so the chrome reads as a distinct
      band rather than blending into the page. */
-  --header: oklch(0.205 0.007 88);
-  --header-foreground: oklch(0.96 0.006 88);
+  --header: oklch(0.16 0.007 88);
+  --header-foreground: oklch(0.97 0.006 88);
   --footer: var(--header);
   --footer-foreground: var(--header-foreground);
-  --popover: oklch(0.33 0.007 88);
-  --popover-foreground: oklch(0.94 0.006 88);
-  --primary: oklch(
-    from var(--primary-base) calc(l * var(--dim-brightness))
-      calc(c * var(--dim-brightness)) h
-  );
-  --primary-foreground: oklch(
-    from var(--primary-foreground-base) calc(l * var(--dim-brightness))
-      calc(c * var(--dim-brightness)) h
-  );
-  --secondary: oklch(0.39 0.007 88);
-  --secondary-foreground: oklch(0.9 0.006 88);
-  --muted: oklch(0.32 0.007 88);
-  --muted-foreground: oklch(0.71 0.01 88);
+  --popover: oklch(0.3 0.007 88);
+  --popover-foreground: oklch(0.96 0.006 88);
+  /* Brighter than the light-mode green so buttons stand out from the card. */
+  --primary: oklch(from var(--primary-base) calc(l * 1.05) calc(c * 1.05) h);
+  --primary-foreground: oklch(0.99 0.002 106);
+  --secondary: oklch(0.34 0.007 88);
+  --secondary-foreground: oklch(0.92 0.006 88);
+  --muted: oklch(0.29 0.007 88);
+  --muted-foreground: oklch(0.78 0.01 88);
   /* Was identical to --popover (0.27) — dropdown/select menu items render on
      bg-popover with hover:bg-accent, so an equal value made the hover state
      invisible. Lighter than --popover so it reads as a highlight. */
-  --accent: oklch(0.38 0.008 88);
-  --accent-foreground: oklch(0.9 0.006 88);
+  --accent: oklch(0.35 0.008 88);
+  --accent-foreground: oklch(0.92 0.006 88);
   /* Ink accent inverts: a light ink chip (dark text) reads as the highest-
      contrast neutral against a dark page, mirroring the light-mode dark chip. */
   --ink: var(--ink-light);
@@ -125,8 +120,8 @@
      that every card outline and form-control border read as a bright
      glowing line rather than a subtle hairline. Pulled down close to the
      surfaces they outline. */
-  --border: oklch(0.36 0.008 88);
-  --input: oklch(0.38 0.007 88);
+  --border: oklch(0.38 0.008 88);
+  --input: oklch(0.45 0.008 88);
   --ring: oklch(
     from var(--ring-base) calc(l * var(--dim-brightness))
       calc(c * var(--dim-brightness)) h
@@ -145,7 +140,7 @@
 }
 
 .dark {
-  --link: oklch(from var(--primary-base) 0.7 c h);
+  --link: oklch(from var(--primary-base) 0.78 c h);
 }
 
 /* Point green text at --link without changing button fills. */
