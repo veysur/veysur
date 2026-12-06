@@ -27,9 +27,11 @@ Import order (see `AGENTS.md` for the rule):
    `border-x` exist as utilities.
 5. `veysur-theme/base.css` provides the `*` / `html` / `body` reset.
 
-**Dark mode** is a `.dark` class on `<html>`. Many dark values are not fresh
-colours but the light value dimmed: `oklch(from <base> calc(l * var(--dim-brightness))
-calc(c * var(--dim-brightness)) h)` with `--dim-brightness: 0.9`.
+**Dark mode** is a `.dark` class on `<html>`. Neutrals are fresh values; the semantic
+colours (`--success`, `--warning`, the ring) are the light value dimmed:
+`oklch(from <base> calc(l * var(--dim-brightness)) calc(c * var(--dim-brightness)) h)`
+with `--dim-brightness: 0.9`. `--primary` is the opposite: brightened 5% so buttons stand
+out from the card.
 
 **`package/docsite` does not use `tokens.css`.** Starlight has its own token system;
 `docsite/src/styles/custom.css` re-aliases a subset (`--background`, `--foreground`,
@@ -99,8 +101,8 @@ real example.
   tooltip surface, spinners (`border-primary`), and the border on a selected or
   featured card.
 - `--primary-base` is the undimmed brand value (`var(--brand-primary)`). `--primary`
-  equals it in light mode and is dimmed in dark mode. In the app, anchors opt back
-  out of the dimming via `.dark a` (`package/app/src/index.css`).
+  equals it in light mode and is 5% brighter in dark mode. In the app, anchors opt back
+  out via `.dark a` (`package/app/src/index.css`).
 - Green **text** uses `--link`: the brand value in light mode, a lighter green in
   dark mode so it stays readable. `text-primary` and `hover:text-primary` pick it up
   automatically (`tokens.css`); hand-written CSS for links uses `var(--link)`.

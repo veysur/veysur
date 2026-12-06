@@ -33,9 +33,10 @@ The canvas tint is local to the editor, so other pages and the sites stay light.
 
 ## Dark mode
 
-Same layering and hue as before, with every surface lifted a small step (page 0.255,
-cards 0.29, header 0.205) so it reads less heavy. Muted text is lifted with them. Buttons share the brand green; green text and links
-use a lighter one (`--link`).
+A deep ground with clearly raised cards: header 0.16, page 0.20, cards 0.255, popovers
+0.30 (oklch lightness). Borders (0.38) and input edges (0.45) are visible without glowing,
+body text is 0.96 and muted text 0.78 (all above 4.5:1 on cards). Buttons use the brand
+green brightened 5%; green text and links use a lighter one (`--link`, 0.78).
 
 ## Rejected options
 
