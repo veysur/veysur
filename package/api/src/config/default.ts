@@ -121,6 +121,7 @@ const {
   MYSQL_DATABASE,
   MYSQL_ENSURE_DATABASE,
   MYSQL_CONNECTION_LIMIT,
+  MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL,
   // Redis
   REDIS_ENABLED,
   REDIS_HOST,
@@ -455,6 +456,13 @@ const mysqlAccountConfig = {
   // Unset keeps mysql2's pool default of 10 per API process.
   ...(MYSQL_CONNECTION_LIMIT
     ? { connectionLimit: Number(MYSQL_CONNECTION_LIMIT) }
+    : {}),
+  // MySQL 8.4 asks for the account password in the clear, or for its RSA key, when its
+  // authentication cache is cold (after every server restart). mysql2 refuses the key
+  // over a connection without TLS unless this is set. Only enable it on a private
+  // network between the API and MySQL, such as the Compose stack.
+  ...(MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
+    ? { allowPublicKeyRetrieval: true }
     : {}),
 }
 

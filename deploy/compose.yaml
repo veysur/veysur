@@ -20,6 +20,9 @@ x-api-environment: &api-environment
   MYSQL_DATABASE_IP_LOCATION: ${MYSQL_DATABASE_IP_LOCATION:-veysurIpLocation}
   MYSQL_USER: ${MYSQL_USER:-veysur}
   MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+  # MySQL stays on the private Compose network. After a MySQL restart its auth cache is
+  # cold and mysql2 3.26 cannot log in over plain TCP without this.
+  MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
 
   REDIS_ENABLED: "true"
   REDIS_HOST: redis
