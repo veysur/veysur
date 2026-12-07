@@ -8,7 +8,7 @@ themselves live in `src/tokens.css` and `src/brand.css`; this file explains the
 raw palette colour or an opacity hack.
 
 Scope: the shared tokens only. App-local tokens (`sidebar`, `chart`, `code`,
-`alert-*`, `editor-canvas`, `editor-hover`, `editor-focus`, `editor-active`) and the marketing vars (`hero-glow`, `highlights-*`)
+`alert-*`, `editor-hover`, `editor-focus`, `editor-active`) and the marketing vars (`hero-glow`, `highlights-*`)
 are noted where relevant but documented in `AGENTS.md` and the consuming packages.
 
 ## Layering
@@ -223,7 +223,6 @@ The most-used token. Two distinct jobs:
 | Default page text | `text-foreground` |
 | Secondary / label / helper text | `text-muted-foreground` |
 | A raised content panel | `bg-card` |
-| Behind the survey sheet in the editor | `bg-editor-canvas` (app only) |
 | A subtle inset panel or track | `bg-muted` |
 | A floating menu / popover panel | `bg-popover` |
 | Hover state on a menu or list item | `bg-accent` |
