@@ -171,12 +171,18 @@ export const SurveyEditorContent: React.FC = () => {
 
   return (
     <>
-      <div className="flex justify-between items-center mt-6 mx-4 md:mx-14 pr-4">
+      <div
+        className="flex justify-between items-center mt-2 mx-4 md:mx-14 pr-4"
+        data-testid="survey-editor-top-row"
+      >
         <div className="flex-grow" />
         <SurveyLanguageSelector />
       </div>
 
-      <div className="survey-content-wrapper mt-6 mb-40 mx-4 md:mx-14">
+      <div
+        className="survey-content-wrapper mt-2 mb-8 mx-4 md:mx-14"
+        data-testid="survey-content-wrapper"
+      >
         <section className="survey-main-section">
           {survey?.sections.groups() && survey.sections.groups().length > 0 ? (
             <>
@@ -266,7 +272,7 @@ export const SurveyEditorContent: React.FC = () => {
                   }}
                 />
               )}
-              <div style={{ height: '20rem' }} />
+              <div className="h-32" data-testid="survey-editor-end-spacer" />
             </>
           ) : (
             <SurveyEditorEmpty />
