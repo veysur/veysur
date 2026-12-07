@@ -32,4 +32,12 @@ describe('MoveNav', () => {
     expect(toolbar).toHaveClass('flex', 'flex-row')
     expect(toolbar).not.toHaveClass('w-9')
   })
+
+  it('widens the hit area on touch screens without growing the icon', () => {
+    render(<MoveNav onMoveUp={jest.fn()} onMoveDown={jest.fn()} />)
+
+    const button = screen.getByLabelText('Move item up')
+    expect(button).toHaveClass('size-6')
+    expect(button.className).toContain('[@media(hover:none)]:after:-inset-2.5')
+  })
 })

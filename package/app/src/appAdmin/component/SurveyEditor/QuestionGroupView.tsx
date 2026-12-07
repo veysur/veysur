@@ -21,7 +21,7 @@ import {
 import {
   useSurveyEditorFocus,
   useSurveyEditorStore,
-  useStructuralChangeGuard,
+  useElementMove,
   useConditionValidity,
   useTextExpressionVariablePicker,
   useSurveyContentFormat,
@@ -57,9 +57,6 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
   )
   const deleteQuestionGroup = useSurveyEditorStore(
     (state) => state.operations?.deleteSection,
-  )
-  const moveQuestionGroup = useSurveyEditorStore(
-    (state) => state.operations?.moveSection,
   )
   const langEditing = useSurveyEditorStore((state) => state.langEditing)
   const langDefault = useSurveyEditorStore((state) => state.langDefault)
@@ -116,22 +113,12 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
   )
 
   const {
-    guardQuestionGroupMove,
+    moveUp,
+    moveDown,
+    announcement,
     dialogState: moveDialogState,
     closeDialog: closeMoveDialog,
-  } = useStructuralChangeGuard()
-
-  const handleMoveUp = useCallback(() => {
-    guardQuestionGroupMove(group._id, index - 1, () =>
-      moveQuestionGroup?.(group._id, index - 1),
-    )
-  }, [guardQuestionGroupMove, moveQuestionGroup, group._id, index])
-
-  const handleMoveDown = useCallback(() => {
-    guardQuestionGroupMove(group._id, index + 1, () =>
-      moveQuestionGroup?.(group._id, index + 1),
-    )
-  }, [guardQuestionGroupMove, moveQuestionGroup, group._id, index])
+  } = useElementMove('group', group._id)
 
   const focused =
     surveyFocus?.entityType == SURVEY_ENTITY_TYPE_SECTION &&
@@ -169,21 +156,6 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
   const groupName = stripHtml(group.name.getLang(langEditing, langDefault))
   const shortGroupName =
     groupName.length > 25 ? `${groupName.substring(0, 25)}...` : groupName
-
-  const moveNav = (
-    <div
-      className={cn([
-        'absolute inset-y-1/2 right-0 max-md:hidden',
-        { hidden: !focused },
-      ])}
-    >
-      <MoveNav
-        className="absolute -right-14"
-        onMoveUp={index == 0 ? undefined : handleMoveUp}
-        onMoveDown={isLast ? undefined : handleMoveDown}
-      />
-    </div>
-  )
 
   return (
     <>
@@ -286,9 +258,9 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
               {focused && (
                 <MoveNav
                   layout="inline"
-                  className="md:hidden"
-                  onMoveUp={index == 0 ? undefined : handleMoveUp}
-                  onMoveDown={isLast ? undefined : handleMoveDown}
+                  itemType="group"
+                  onMoveUp={index == 0 ? undefined : moveUp}
+                  onMoveDown={isLast ? undefined : moveDown}
                 />
               )}
               <div className="w-8">
@@ -305,7 +277,6 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
             </div>
           </div>
         </div>
-        {moveNav}
       </div>
       {isConditionOpen && (
         <ConditionEditor
@@ -318,6 +289,9 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
           onOpenChange={setIsConditionOpen}
         />
       )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
       <ConfirmDialog
         open={moveDialogState.open}
         title="Moving this group affects a condition"

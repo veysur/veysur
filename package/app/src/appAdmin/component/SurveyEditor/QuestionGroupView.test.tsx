@@ -14,6 +14,13 @@ jest.mock('./hook', () => ({
     isValid: true,
     invalidReferencingConditions: [],
   }),
+  useElementMove: () => ({
+    moveUp: jest.fn(),
+    moveDown: jest.fn(),
+    announcement: '',
+    dialogState: { open: false, message: '', onConfirm: jest.fn() },
+    closeDialog: jest.fn(),
+  }),
   useStructuralChangeGuard: () => ({
     guardQuestionGroupMove: jest.fn(),
     dialogState: { open: false, message: '', onConfirm: jest.fn() },

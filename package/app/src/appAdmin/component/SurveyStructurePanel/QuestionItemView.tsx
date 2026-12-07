@@ -20,6 +20,7 @@ import {
 import { contentTypeOptions } from 'appAdmin/component/SurveyAttribute/contentAttributeConfig'
 
 import { SortableItem } from './SortableItem'
+import { StructureRowMoveNav } from './StructureRowMoveNav'
 import { toQuestionDndId } from './hook/dndId'
 import { STRUCTURE_ROW_ID_ATTRIBUTE } from './hook/useRevealFocusedRow'
 import { structureRowAria, structureRowClass } from './structureRowClass'
@@ -116,6 +117,12 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
               </span>
             </div>
           </div>
+          {focused && !isDragOverlay && (
+            <StructureRowMoveNav
+              kind={isContent ? 'content' : 'question'}
+              id={question._id}
+            />
+          )}
         </ListGroupItem>
       </SortableItem>
     )

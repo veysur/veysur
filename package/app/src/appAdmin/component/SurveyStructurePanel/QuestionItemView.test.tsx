@@ -18,6 +18,10 @@ jest.mock('appAdmin/component/SurveyEditor', () => ({
     }),
 }))
 
+jest.mock('./StructureRowMoveNav', () => ({
+  StructureRowMoveNav: () => <div data-testid="row-move-nav" />,
+}))
+
 jest.mock('./SortableItem', () => ({
   SortableItem: ({ children }: { children: React.ReactNode }) => (
     <div className="group/row">{children}</div>
@@ -99,5 +103,21 @@ describe('QuestionItemView text', () => {
     expect(text).toHaveClass('min-w-0', 'flex-1', 'truncate')
     expect(text).toHaveAttribute('title', 'Question')
     expect(text).not.toHaveClass('w-[10rem]')
+  })
+})
+
+describe('QuestionItemView move buttons', () => {
+  it('shows inline move buttons on the focused row', () => {
+    surveyFocus = { entityType: 'element', id: 'Q1' }
+    render(<QuestionItemView questionGroup={group} question={question} />)
+
+    expect(screen.getByTestId('row-move-nav')).toBeInTheDocument()
+  })
+
+  it('omits them on an unfocused row', () => {
+    surveyFocus = undefined
+    render(<QuestionItemView questionGroup={group} question={question} />)
+
+    expect(screen.queryByTestId('row-move-nav')).toBeNull()
   })
 })
