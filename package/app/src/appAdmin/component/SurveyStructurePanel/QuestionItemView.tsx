@@ -79,7 +79,11 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
             <div className="flex items-center">
               {!isDragOverlay && (
                 <GripVertical
-                  className="drag-handle h-4 w-4 mr-1"
+                  className={cn(
+                    'drag-handle h-4 w-4 mr-1 transition-opacity',
+                    'opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100',
+                    focused && 'opacity-100',
+                  )}
                   data-testid="element-drag-handle"
                 />
               )}

@@ -39,6 +39,7 @@ export const SortableItem: React.FC<SortableItemProps> = ({
       ref={setNodeRef}
       style={style}
       className={cn(
+        'group/row',
         isPlaceholder &&
           'rounded-sm border-2 border-dashed border-primary bg-primary/10 [&>*]:invisible',
       )}
