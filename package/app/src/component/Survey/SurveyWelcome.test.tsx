@@ -39,7 +39,8 @@ testI18n.use(initReactI18next).init({
           'Please read and agree to the {{item}} before continuing.',
         'welcome.warningDouble':
           'Please read and agree to the {{item1}} and {{item2}} before continuing.',
-        'welcome.warningBotCheck': 'Please wait for the security check to finish.',
+        'welcome.warningBotCheck':
+          'Please wait for the security check to finish.',
         'botProtection.label': 'Security check',
         'botProtection.checking': 'Running a security check',
         'botProtection.verified': 'Security check complete',

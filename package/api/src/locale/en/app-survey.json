@@ -73,6 +73,7 @@
   "progress.questionRangeOfTotal_other": "Questions {{start}} to {{end}} of {{total}}",
   "progress.answeredOfTotal_one": "{{answered}} of {{total}} question answered",
   "progress.answeredOfTotal_other": "{{answered}} of {{total}} questions answered",
+  "question.requiredKey": "required",
   "nav.startSurvey": "Start Survey",
   "nav.submitSurvey": "Submit Survey",
   "nav.submitCountdown": "Submit ({{seconds}}s)",

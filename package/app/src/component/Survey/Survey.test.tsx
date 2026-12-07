@@ -375,6 +375,47 @@ const createMockSurvey = (
 }
 
 describe('Survey Component', () => {
+  describe('Required key', () => {
+    const withRequired = (required: boolean) =>
+      ({
+        ...createMockSurvey({ format: 'all' }),
+        sectionIds: ['group-1'],
+        sections: [{ _id: 'group-1', name: { getLang: () => 'Group 1' } }],
+        elements: [
+          {
+            _id: 'q1',
+            sectionId: 'group-1',
+            code: 'Q1',
+            type: 'text',
+            attributes: { required },
+            text: { getLang: () => 'Question 1' },
+          },
+        ],
+      }) as unknown as SurveyEntity
+
+    test('shows the key when a question is required', () => {
+      render(
+        <Survey
+          settingSurvey={createMockDefaults()}
+          survey={withRequired(true)}
+        />,
+      )
+
+      expect(screen.getByTestId('required-key')).toBeInTheDocument()
+    })
+
+    test('omits the key when no question is required', () => {
+      render(
+        <Survey
+          settingSurvey={createMockDefaults()}
+          survey={withRequired(false)}
+        />,
+      )
+
+      expect(screen.queryByTestId('required-key')).not.toBeInTheDocument()
+    })
+  })
+
   describe('Format Settings', () => {
     test('renders all format when presentation.format is "all"', () => {
       const settingSurvey = createMockDefaults()
