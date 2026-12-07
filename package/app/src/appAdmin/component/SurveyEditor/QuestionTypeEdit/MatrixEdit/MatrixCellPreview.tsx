@@ -78,7 +78,7 @@ export const MatrixCellPreview: React.FC<MatrixCellPreviewProps> = ({
   }
   return (
     <div className="pointer-events-none">
-      <Input type="text" disabled />
+      <Input type="text" placeholder="Type your answer here" disabled />
     </div>
   )
 }

@@ -67,10 +67,8 @@ export const EditableEntityLabelCell: React.FC<
     </div>
     <div
       className={cn(
-        'flex flex-shrink-0 items-center',
-        isFocused
-          ? ''
-          : 'invisible pointer-events-none group-hover/row:visible group-hover/row:pointer-events-auto',
+        'flex-shrink-0 items-center',
+        isFocused ? 'flex' : 'hidden group-hover/row:flex',
       )}
     >
       <DialogConfirmClickable

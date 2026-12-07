@@ -128,7 +128,7 @@ export const MatrixColumnHeader: React.FC<MatrixColumnHeaderProps> = React.memo(
         ref={setNodeRef}
         style={style}
         className={cn(
-          'p-1 min-w-[320px] align-middle border-b-1 transition-colors',
+          'p-1 min-w-[200px] align-middle border-b-1 transition-colors',
           {
             'border-primary bg-editor-active': isFocused,
           },
@@ -155,10 +155,8 @@ export const MatrixColumnHeader: React.FC<MatrixColumnHeaderProps> = React.memo(
           </div>
           <div
             className={cn(
-              'flex w-24 flex-shrink-0 items-center justify-end',
-              isFocused
-                ? ''
-                : 'invisible pointer-events-none group-hover/col:visible group-hover/col:pointer-events-auto',
+              'w-24 flex-shrink-0 items-center justify-end',
+              isFocused ? 'flex' : 'hidden group-hover/col:flex',
             )}
           >
             <DialogConfirmClickable

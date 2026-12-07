@@ -95,7 +95,7 @@ export const MatrixRow: React.FC<MatrixRowProps> = React.memo(
         onClick={handleFocus}
       >
         <td
-          className={cn('p-1 min-w-[160px] border-l-2 transition-colors', {
+          className={cn('p-1 min-w-[260px] border-l-2 transition-colors', {
             'border-primary': isFocused,
             'border-transparent': !isFocused,
           })}
