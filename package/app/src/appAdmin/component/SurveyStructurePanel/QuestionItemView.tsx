@@ -63,6 +63,10 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
     const ContentIcon =
       contentTypeOptions.find((o) => o.type === question.type)?.icon ?? Type
 
+    const label =
+      stripHtml(question.text.getLang(langEditing, langDefault)) ||
+      (isContent ? 'Content' : '')
+
     return (
       <SortableItem
         id={toQuestionDndId(question._id)}
@@ -71,7 +75,7 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
       >
         <ListGroupItem
           className={structureRowClass(
-            { focused },
+            { focused, tone: 'question' },
             'flex justify-between items-center question',
           )}
           {...structureRowAria(focused)}
@@ -79,8 +83,8 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
           {...{ [STRUCTURE_ROW_ID_ATTRIBUTE]: question._id }}
           onClick={handleOnClick}
         >
-          <div className="flex items-center text-xs">
-            <div className="flex items-center">
+          <div className="flex min-w-0 flex-1 items-center text-xs">
+            <div className="flex min-w-0 flex-1 items-center">
               {!isDragOverlay && (
                 <GripVertical
                   className={cn(
@@ -104,9 +108,11 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
                   </Badge>
                 )
               )}
-              <span className="question-text truncate w-[10rem]">
-                {stripHtml(question.text.getLang(langEditing, langDefault)) ||
-                  (isContent ? 'Content' : '')}
+              <span
+                className="question-text min-w-0 flex-1 truncate"
+                title={label}
+              >
+                {label}
               </span>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import React from 'react'
+import { Type } from 'lucide-react'
 import { Survey } from 'veysur-common'
 
 import { ListGroupItem } from 'component/shadcn/list-group'
@@ -34,13 +35,16 @@ export const SurveyTitleItemView: React.FC<SurveyTitleItemViewProps> = ({
   return (
     <ListGroupItem
       className={structureRowClass(
-        { focused },
+        { focused, tone: 'bookend' },
         'flex justify-between items-center survey-title',
       )}
       {...structureRowAria(focused)}
       onClick={handleOnClick}
     >
-      <div className="flex items-center ">Title</div>
+      <div className="flex items-center gap-1.5">
+        <Type className="h-4 w-4" aria-hidden="true" />
+        <span>Title</span>
+      </div>
     </ListGroupItem>
   )
 }

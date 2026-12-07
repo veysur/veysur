@@ -1,4 +1,5 @@
 import React from 'react'
+import { MessageSquare } from 'lucide-react'
 import { Survey } from 'veysur-common'
 
 import { ListGroupItem } from 'component/shadcn/list-group'
@@ -34,13 +35,16 @@ export const SurveyWelcomeItemView: React.FC<SurveyWelcomeItemViewProps> = ({
   return (
     <ListGroupItem
       className={structureRowClass(
-        { focused },
+        { focused, tone: 'bookend' },
         'flex justify-between items-center survey-welcome',
       )}
       {...structureRowAria(focused)}
       onClick={handleOnClick}
     >
-      <div className="flex items-center ">Welcome</div>
+      <div className="flex items-center gap-1.5">
+        <MessageSquare className="h-4 w-4" aria-hidden="true" />
+        <span>Welcome</span>
+      </div>
     </ListGroupItem>
   )
 }

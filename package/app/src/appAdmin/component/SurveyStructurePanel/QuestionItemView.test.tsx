@@ -90,3 +90,14 @@ describe('QuestionItemView focused row', () => {
     expect(row).not.toHaveAttribute('aria-current')
   })
 })
+
+describe('QuestionItemView text', () => {
+  it('uses the available width and carries the full text as a tooltip', () => {
+    render(<QuestionItemView questionGroup={group} question={question} />)
+
+    const text = screen.getByText('Question')
+    expect(text).toHaveClass('min-w-0', 'flex-1', 'truncate')
+    expect(text).toHaveAttribute('title', 'Question')
+    expect(text).not.toHaveClass('w-[10rem]')
+  })
+})
