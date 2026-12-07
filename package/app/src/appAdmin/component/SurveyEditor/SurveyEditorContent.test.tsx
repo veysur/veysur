@@ -39,13 +39,15 @@ describe('SurveyEditorContent spacing', () => {
     expect(screen.getByTestId('survey-editor-top-row')).toHaveClass('mt-2')
     expect(screen.getByTestId('survey-content-wrapper')).toHaveClass(
       'mt-2',
-      'mb-8',
+      'mb-40',
     )
   })
 
-  it('ends with a modest spacer instead of 20rem', () => {
+  it('keeps the end spacer that the virtualised list overflows into', () => {
     render(<SurveyEditorContent />)
 
-    expect(screen.getByTestId('survey-editor-end-spacer')).toHaveClass('h-32')
+    expect(screen.getByTestId('survey-editor-end-spacer')).toHaveStyle({
+      height: '20rem',
+    })
   })
 })
