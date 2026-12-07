@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { List as ListIcon, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import {
   DndContext,
   closestCenter,
@@ -20,7 +20,11 @@ import { Virtuoso } from 'react-virtuoso'
 import { SurveySection } from 'veysur-common'
 
 import { ListGroup } from 'component/shadcn/list-group'
-import { Badge } from 'component/shadcn/badge'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from 'component/shadcn/tooltip'
 import { Button } from 'component/shadcn/button'
 import { Separator } from 'component/shadcn/separator'
 import {
@@ -248,38 +252,46 @@ export const SurveyStructurePanel: React.FC = () => {
 
   const totalQuestions = survey?.elements.questions()?.length || 0
   const totalGroups = survey?.sections.groups()?.length || 0
+  const detailsLabel = showQuestionDetails
+    ? 'Hide question details'
+    : 'Show question details'
 
   return (
     <div className="mb-30">
       <div className="px-2 py-3">
         <h4 className="text-sm font-semibold mb-3">Structure</h4>
         <div className="flex justify-between items-center">
-          <div className="flex gap-2">
-            <Badge variant="outline" className="text-xs">
-              {totalGroups} {totalGroups === 1 ? 'Group' : 'Groups'}
-            </Badge>
-            <Badge variant="secondary" className="text-xs">
-              <ListIcon className="mr-1 h-3 w-3" />
-              {totalQuestions} {totalQuestions === 1 ? 'Question' : 'Questions'}
-            </Badge>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowQuestionDetails(!showQuestionDetails)}
-            className="h-7 w-7 p-0"
-            title={
-              showQuestionDetails
-                ? 'Hide question details'
-                : 'Show question details'
-            }
+          <p
+            className="flex items-center gap-1 text-xs text-muted-foreground"
+            data-testid="structure-counts"
           >
-            {showQuestionDetails ? (
-              <EyeOff className="h-3.5 w-3.5" />
-            ) : (
-              <Eye className="h-3.5 w-3.5" />
-            )}
-          </Button>
+            <span>
+              {totalGroups} {totalGroups === 1 ? 'group' : 'groups'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {totalQuestions} {totalQuestions === 1 ? 'question' : 'questions'}
+            </span>
+          </p>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowQuestionDetails(!showQuestionDetails)}
+                className="h-7 w-7 p-0"
+                aria-label={detailsLabel}
+                aria-pressed={showQuestionDetails}
+              >
+                {showQuestionDetails ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{detailsLabel}</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
