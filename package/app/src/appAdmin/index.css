@@ -24,14 +24,8 @@
     content: attr(data-placeholder);
     float: left;
     height: 0;
-    pointer-events: none;
-  }
-
-  /* Inline point-scale labels: an empty slot must read lighter than a real label */
-  .point-scale-inline-edit
-    .tiptap-editor-content
-    p.is-editor-empty:first-child::before {
     opacity: 0.55;
+    pointer-events: none;
   }
 
   /* Tiptap link styles */
