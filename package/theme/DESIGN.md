@@ -15,21 +15,19 @@ recognisably green.
 
 1. No heavy dark blocks or strong beige cast in light mode.
 2. Navigation, canvas, properties and the selected element are distinct at a glance.
-3. The work is the most prominent area: a white sheet on a tinted canvas.
+3. The work is the most prominent area: the survey sits flat on the page, as it does in Preview.
 4. Green marks actions and selection, and sits comfortably with the logo.
 5. Text meets WCAG AA (4.5:1), and control states are clearly visible.
 
-## Light mode: "paper on a desk"
+## Light mode
 
 | Surface | Treatment |
 |---|---|
 | Header, footer, side panels | White, separated by hairline borders |
-| Editor | Tinted canvas (`--editor-canvas`) with the survey on a white sheet |
+| Editor | The survey sits flat on the page background, with no card, as in Preview |
 | Other pages | Very light off-white page with white cards |
 | Neutrals | Barely warm (hue 88, low chroma) |
 | Brand green | `oklch(50.5% 0.134 138)`, close to the logo tick |
-
-The canvas tint is local to the editor, so other pages and the sites stay light.
 
 ## Dark mode
 
@@ -44,4 +42,5 @@ green brightened 5%; green text and links use a lighter one (`--link`, 0.78).
 |---|---|
 | Dark header | Dominates the screen and a screenshot on a white page |
 | Open white (white canvas, faint panels) | Regions barely separate |
-| Framed panels (tinted header and panels, white canvas) | Less focus on the survey than a sheet |
+| Framed panels (tinted header and panels, white canvas) | Less focus on the survey |
+| Survey on a white sheet over a tinted canvas | Editor and Preview looked different, and the sheet's edge ended abruptly below short surveys |

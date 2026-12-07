@@ -32,7 +32,7 @@ Package-specific variables stay in their own CSS files:
 
 | Package | File | App-specific tokens |
 |---------|------|---------------------|
-| `package/app` | `src/styles/*.css` | Alert/toast palette (`alerts.css`); sidebar, chart, code, scrollbar, `--editor-canvas`, `--editor-active-bg` (`tokens-app.css`) |
+| `package/app` | `src/styles/*.css` | Alert/toast palette (`alerts.css`); sidebar, chart, code, scrollbar, `--editor-active-bg` (`tokens-app.css`) |
 | `package/website` | `src/styles/global.css` | `--highlights-icon-bg`, `--highlights-text`, `--highlights-text-muted`, `.btn-*` component classes |
 | `package/blogsite` | `src/styles/global.css` | `.post-content` typography and the `main::before` full-bleed override (no custom properties of its own) |
 | `package/docsite` | `src/styles/custom.css` | Starlight-specific overrides (`--sl-color-*`) |
