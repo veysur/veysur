@@ -180,7 +180,7 @@ export const SurveyEditorContent: React.FC = () => {
       </div>
 
       <div
-        className="survey-content-wrapper mt-2 mb-8 mx-4 md:mx-14"
+        className="survey-content-wrapper mt-2 mb-40 mx-4 md:mx-14"
         data-testid="survey-content-wrapper"
       >
         <section className="survey-main-section">
@@ -272,7 +272,10 @@ export const SurveyEditorContent: React.FC = () => {
                   }}
                 />
               )}
-              <div className="h-32" data-testid="survey-editor-end-spacer" />
+              <div
+                style={{ height: '20rem' }}
+                data-testid="survey-editor-end-spacer"
+              />
             </>
           ) : (
             <SurveyEditorEmpty />
