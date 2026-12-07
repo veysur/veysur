@@ -69,7 +69,9 @@ export const SurveyThankYouMessage: React.FC = () => {
       data-testid="survey-thankyou-container"
       className={cn(
         'transition-colors rounded-md p-4 border-l-4 border-transparent',
-        focused ? 'border-editor-focus bg-editor-focus' : 'hover:bg-editor-hover',
+        focused
+          ? 'border-editor-focus bg-editor-focus'
+          : 'hover:bg-editor-hover',
       )}
     >
       <Card className="shadow-sm bg-muted border-muted">
