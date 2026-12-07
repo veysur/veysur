@@ -51,7 +51,7 @@ export const SurveyTitleInput: React.FC = () => {
       id={SURVEY_UI_ID_TITLE}
       className={cn(
         'transition-colors rounded-md p-4 border-l-4 border-transparent',
-        focused ? 'border-primary bg-editor-focus' : 'hover:bg-editor-hover',
+        focused ? 'border-editor-focus bg-editor-focus' : 'hover:bg-editor-hover',
       )}
     >
       <div className="text-lg font-thin">

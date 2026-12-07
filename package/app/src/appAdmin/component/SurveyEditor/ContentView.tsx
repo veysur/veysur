@@ -123,7 +123,7 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
       className={cn(
         'content mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
         focused
-          ? 'border-primary bg-editor-focus max-md:pb-10'
+          ? 'border-editor-focus bg-editor-focus max-md:pb-10'
           : 'hover:bg-editor-hover',
       )}
     >

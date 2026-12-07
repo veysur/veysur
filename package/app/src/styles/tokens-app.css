@@ -15,10 +15,19 @@
   background-color: var(--editor-active-bg);
 }
 
-/* Survey element focus background. Dark mode composites primary over --card
-   so the focused element tracks the card colour. */
+/* Survey element focus: a neutral lift (surface one step off the page, hairline
+   ring, soft shadow) so it reads the same in light and dark. The brand colour
+   is carried only by the left bar, see border-editor-focus. */
 @utility bg-editor-focus {
   background-color: var(--editor-focus-bg);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--editor-focus-shadow);
+}
+
+/* Left bar of a focused editor element: --link is the brand green, lighter in dark. */
+@utility border-editor-focus {
+  border-color: var(--link);
 }
 
 /* Neutral values below are tinted hue 88, matching veysur-theme's tokens.css
@@ -50,7 +59,8 @@
   /* Behind the survey sheet in the editor. */
   --editor-canvas: oklch(0.955 0.005 88);
 
-  --editor-focus-bg: color-mix(in oklch, var(--primary) 9%, transparent);
+  --editor-focus-bg: var(--card);
+  --editor-focus-shadow: 0 1px 3px oklch(0.2 0.01 88 / 0.08);
 
   /* Survey editor active-element highlight — shared by focus/hover states across SurveyEditor components.
      A translucent tint, so the same value reads correctly over both light and dark surfaces. */
@@ -88,11 +98,8 @@
 
   --editor-canvas: var(--background);
 
-  --editor-focus-bg: color-mix(
-    in oklch,
-    var(--primary) 5%,
-    var(--card)
-  );
+  --editor-focus-bg: oklch(0.3 0.008 88);
+  --editor-focus-shadow: 0 0 #0000;
 }
 
 @theme inline {

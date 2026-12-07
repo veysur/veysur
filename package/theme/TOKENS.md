@@ -249,7 +249,7 @@ There is no single "highlight" token. Pick by intent:
 | Selected list or table row | `bg-muted` (align on `data-[state=selected]:bg-muted` from `src/component/shadcn/table.tsx`) |
 | Active nav / menu / toolbar item | `bg-accent` (or `bg-sidebar-accent` inside the sidebar) |
 | Pointer over a survey editor element | the `bg-editor-hover` utility (`package/app/src/styles/tokens-app.css`) |
-| Focused survey editor element (question, group, title) | the `bg-editor-focus` utility (same file) |
+| Focused survey editor element (question, group, title) | `bg-editor-focus` (neutral lift: card surface, hairline ring) plus `border-editor-focus` for the `--link` left bar (same file) |
 | Focused row inside a question (matrix, ranking, ...) | the `bg-editor-active` utility (same file) |
 
 Current drift to be aware of: selected rows appear as `bg-muted`, `bg-muted/70` and
