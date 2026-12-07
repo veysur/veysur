@@ -1,4 +1,5 @@
 export * from './BadgeRequired'
+export * from './RequiredKey'
 export * from './Survey'
 export * from './SurveyContent'
 export * from './SurveyFooter'

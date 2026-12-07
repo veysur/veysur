@@ -36,6 +36,7 @@ import { SurveyFormatGroup } from './SurveyFormatGroup'
 import { SurveyFormatQuestion } from './SurveyFormatQuestion'
 import type { BotCheckConfig } from 'component/BotProtection/BotProtectionProvider'
 import { SurveyWelcome } from './SurveyWelcome'
+import { RequiredKey } from './RequiredKey'
 import { SurveyThankYou } from './SurveyThankYou'
 import { SurveyIndex } from './SurveyIndex'
 import { SurveyIndexMenu } from './SurveyIndexMenu'
@@ -890,6 +891,10 @@ export const Survey: React.FC<Props> = ({
   const showSurveyNavigation =
     !isCompleted && !shouldShowWelcome() && !shouldShowQuestionIndex()
 
+  const hasRequiredQuestion = visibleElements.some(
+    (item) => isQuestionItem(item) && item.question.attributes?.required,
+  )
+
   return (
     <MapConfigContext.Provider value={mapConfig}>
       <RandomisationContext.Provider
@@ -957,6 +962,8 @@ export const Survey: React.FC<Props> = ({
                 />
               </div>
             )}
+
+            {showSurveyNavigation && hasRequiredQuestion && <RequiredKey />}
 
             <div className="survey-content-section">{renderContent()}</div>
           </div>
