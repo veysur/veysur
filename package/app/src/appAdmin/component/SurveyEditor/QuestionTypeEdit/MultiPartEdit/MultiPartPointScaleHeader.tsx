@@ -28,8 +28,8 @@ const stripHtml = (html: string): string => {
 
 /**
  * A single point-label column header in the point-scale Multi-Part grid —
- * the column-header sibling of `PointScaleLabelEdit`'s stacked rows. Point
- * count/order is fixed by the question type (see `PointScaleLabelEdit`), so
+ * the column-header sibling of `PointScaleInlineEdit`'s stacked rows. Point
+ * count/order is fixed by the question type (see `PointScaleInlineEdit`), so
  * unlike `MatrixColumnHeader` there is no drag handle, delete, or move nav.
  *
  * The point number itself isn't repeated here — each row's numbered control

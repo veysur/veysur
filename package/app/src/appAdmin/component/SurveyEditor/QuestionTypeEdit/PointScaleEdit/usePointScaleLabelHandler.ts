@@ -4,7 +4,7 @@ import { useSurveyEditorStore } from 'appAdmin/component/SurveyEditor'
 
 /**
  * Shared `updateAnswerOptionLabel` binding for point-scale answer-option
- * labels — used by both `PointScaleLabelEdit`'s stacked rows and
+ * labels — used by both `PointScaleInlineEdit`'s label slots and
  * `MultiPartPointScaleHeader`'s column headers, which otherwise differ only
  * in layout.
  */

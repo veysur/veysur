@@ -1,1 +1,1 @@
-export { PointScaleLabelEdit } from './PointScaleLabelEdit'
+export { PointScaleInlineEdit } from './PointScaleInlineEdit'
