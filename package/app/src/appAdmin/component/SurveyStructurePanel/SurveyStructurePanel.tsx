@@ -37,6 +37,7 @@ import { useSidebar } from 'component/shadcn/sidebar'
 import { QuestionGroupItemView } from './QuestionGroupItemView'
 import { QuestionGroupQuestionsList } from './QuestionGroupQuestionsList'
 import { QuestionItemView } from './QuestionItemView'
+import { StructureAddMenu } from './StructureAddMenu'
 import { SurveyTitleItemView } from './SurveyTitleItemView'
 import { SurveyWelcomeItemView } from './SurveyWelcomeItemView'
 import { SurveyThankYouItemView } from './SurveyThankYouItemView'
@@ -267,6 +268,12 @@ export const SurveyStructurePanel: React.FC = () => {
     return null
   }
 
+  const focusedGroupId =
+    surveyFocus?.entityType === SURVEY_ENTITY_TYPE_SECTION
+      ? surveyFocus.id
+      : (survey.elements.find((el) => el._id === surveyFocus?.id)?.sectionId ??
+        undefined)
+
   const totalQuestions = survey?.elements.questions()?.length || 0
   const totalGroups = survey?.sections.groups()?.length || 0
   const detailsLabel = showQuestionDetails
@@ -290,25 +297,28 @@ export const SurveyStructurePanel: React.FC = () => {
               {totalQuestions} {totalQuestions === 1 ? 'question' : 'questions'}
             </span>
           </p>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowQuestionDetails(!showQuestionDetails)}
-                className="h-7 w-7 p-0"
-                aria-label={detailsLabel}
-                aria-pressed={showQuestionDetails}
-              >
-                {showQuestionDetails ? (
-                  <EyeOff className="h-3.5 w-3.5" />
-                ) : (
-                  <Eye className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{detailsLabel}</TooltipContent>
-          </Tooltip>
+          <div className="flex items-center">
+            <StructureAddMenu sectionId={focusedGroupId} variant="header" />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowQuestionDetails(!showQuestionDetails)}
+                  className="h-7 w-7 p-0"
+                  aria-label={detailsLabel}
+                  aria-pressed={showQuestionDetails}
+                >
+                  {showQuestionDetails ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{detailsLabel}</TooltipContent>
+            </Tooltip>
+          </div>
         </div>
       </div>
 

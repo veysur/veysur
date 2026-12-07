@@ -152,14 +152,16 @@ export const SurveyEditorContent: React.FC = () => {
             isLast,
           })
         }
+        items.push({
+          type: 'add-panel',
+          sectionId: group._id,
+          prevElementId: entity._id,
+        })
       })
 
-      const lastElement = elements[elements.length - 1]
-      items.push({
-        type: 'add-panel',
-        sectionId: group._id,
-        prevElementId: lastElement?._id,
-      })
+      if (elements.length === 0) {
+        items.push({ type: 'add-panel', sectionId: group._id })
+      }
     })
 
     items.push({
@@ -250,7 +252,7 @@ export const SurveyEditorContent: React.FC = () => {
                     if (item.type === 'add-panel') {
                       return (
                         <AddElementPanel
-                          key={`add-panel-${item.sectionId}`}
+                          key={`add-panel-${item.sectionId}-${item.prevElementId ?? 'empty'}`}
                           sectionId={item.sectionId}
                           prevElementId={item.prevElementId}
                         />
