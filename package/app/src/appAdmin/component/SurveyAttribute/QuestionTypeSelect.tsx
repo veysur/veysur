@@ -1,5 +1,6 @@
 import { FieldError } from 'component/Form'
 import { useState } from 'react'
+import { ChevronsUpDown } from 'lucide-react'
 
 import { cn } from 'common/cn'
 import { Label } from 'component/shadcn/label'
@@ -44,10 +45,17 @@ export const QuestionTypeSelect: AttributeConfig['component'] = function ({
             'w-full justify-start gap-2',
             !isValid && 'border-destructive',
           )}
+          aria-haspopup="dialog"
           onClick={() => setIsModalOpen(true)}
         >
           {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
-          {selectedTypeConfig?.label ?? value}
+          <span className="flex-1 text-left">
+            {selectedTypeConfig?.label ?? value}
+          </span>
+          <ChevronsUpDown
+            className="h-4 w-4 text-muted-foreground"
+            aria-hidden="true"
+          />
         </Button>
         {!isValid && attributeErrors && (
           <FieldError className="mt-1">{attributeErrors}</FieldError>

@@ -1,4 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import {
+  ATTRIBUTE_CONDITION,
+  ATTRIBUTE_QUESTION_REQUIRED,
+  ATTRIBUTE_QUESTION_TYPE,
+} from 'veysur-common'
 
 import { AttributeSet } from './AttributeSet'
 import { AttributeConfig, AttributeSetConfig } from './attributesConfig'
@@ -28,6 +33,7 @@ function renderSet(attributes: AttributeConfig[]) {
       setConfig={setConfig}
       entity={{ _id: 'q1', attributes: { textFormat: 'email' } } as never}
       onChangeValue={jest.fn()}
+      collapsible={false}
     />,
   )
 }
@@ -53,5 +59,34 @@ describe('AttributeSet visibility', () => {
     expect(isVisible).toHaveBeenCalledWith(
       expect.objectContaining({ _id: 'q1' }),
     )
+  })
+})
+
+describe('AttributeSet sections', () => {
+  it('shows no headings when every attribute is in one section', () => {
+    renderSet([attribute('a'), attribute('b')])
+    expect(screen.getAllByTestId('attribute-section')).toHaveLength(1)
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  })
+
+  it('groups attributes under General, Answer and Logic headings', () => {
+    renderSet([
+      attribute(ATTRIBUTE_QUESTION_TYPE),
+      attribute(ATTRIBUTE_QUESTION_REQUIRED),
+      attribute(ATTRIBUTE_CONDITION),
+    ])
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual([
+      'General',
+      'Answer',
+      'Logic',
+    ])
+  })
+
+  it('drops a section whose attributes are all hidden', () => {
+    renderSet([
+      attribute(ATTRIBUTE_QUESTION_TYPE),
+      attribute(ATTRIBUTE_QUESTION_REQUIRED, () => false),
+    ])
+    expect(screen.queryByText('Answer')).not.toBeInTheDocument()
   })
 })
