@@ -140,6 +140,10 @@ export const SidebarSurvey: React.FC = () => {
                       // Tooltip's asChild trigger listens on - a plain,
                       // non-interactive span already can't be navigated to.
                       <span
+                        role="link"
+                        aria-disabled="true"
+                        aria-label={`${item.label}: ${tooltipLabel}`}
+                        tabIndex={0}
                         className={cn(
                           'flex flex-col items-center gap-1 py-2',
                           '!opacity-40 cursor-not-allowed',
