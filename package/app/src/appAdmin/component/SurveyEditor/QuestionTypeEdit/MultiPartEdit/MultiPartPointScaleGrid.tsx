@@ -97,7 +97,7 @@ const MultiPartPointScaleGridComponent: React.FC<
               ))}
             </SortableContext>
             <tr>
-              <td colSpan={pointCount + 1} className="p-1">
+              <td colSpan={pointCount + 1} className="p-1 pt-3">
                 <Button variant="outline" size="sm" onClick={handleAddPart}>
                   + Part
                 </Button>

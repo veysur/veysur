@@ -97,7 +97,7 @@ const MatrixEditComponent: React.FC<QuestionTypeProps> = ({
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
-              <th className="p-1 min-w-[160px]" />
+              <th className="p-1 min-w-[260px]" />
               <SortableContext
                 items={colIds}
                 strategy={horizontalListSortingStrategy}
@@ -193,7 +193,7 @@ const MatrixEditComponent: React.FC<QuestionTypeProps> = ({
                   ))}
             </SortableContext>
             <tr>
-              <td colSpan={colIds.length + 2} className="p-1">
+              <td colSpan={colIds.length + 2} className="p-1 pt-3">
                 <Button variant="outline" size="sm" onClick={handleAddRow}>
                   + Row
                 </Button>
