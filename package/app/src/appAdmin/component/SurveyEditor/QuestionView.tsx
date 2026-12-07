@@ -29,7 +29,7 @@ import {
 import {
   useSurveyEditorFocus,
   useSurveyEditorStore,
-  useStructuralChangeGuard,
+  useElementMove,
   useConditionValidity,
   useTextExpressionVariablePicker,
   useSurveyContentFormat,
@@ -116,12 +116,6 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
   const deleteQuestion = useSurveyEditorStore(
     (state) => state.operations?.deleteQuestion,
   )
-  const moveQuestionUp = useSurveyEditorStore(
-    (state) => state.operations?.moveQuestionUp,
-  )
-  const moveQuestionDown = useSurveyEditorStore(
-    (state) => state.operations?.moveQuestionDown,
-  )
   const swapMatrixAxisText = useSurveyEditorStore(
     (state) => state.operations?.swapMatrixAxisText,
   )
@@ -144,19 +138,12 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
   const showNoAnswer = !isRequired && presentation?.noAnswer
 
   const {
-    guardQuestionMoveUp,
-    guardQuestionMoveDown,
+    moveUp,
+    moveDown,
+    announcement,
     dialogState: moveDialogState,
     closeDialog: closeMoveDialog,
-  } = useStructuralChangeGuard()
-
-  const handleMoveUp = useCallback(() => {
-    guardQuestionMoveUp(question._id, () => moveQuestionUp?.(question._id))
-  }, [guardQuestionMoveUp, moveQuestionUp, question._id])
-
-  const handleMoveDown = useCallback(() => {
-    guardQuestionMoveDown(question._id, () => moveQuestionDown?.(question._id))
-  }, [guardQuestionMoveDown, moveQuestionDown, question._id])
+  } = useElementMove('question', question._id)
 
   const handleAddDetail = useCallback(() => {
     updateQuestionDetail?.(question._id, '', langEditing, langDefault)
@@ -239,16 +226,6 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
       ? `${questionText.substring(0, 30)}...`
       : questionText
 
-  const moveNav = (
-    <MoveNav
-      className={cn([
-        'absolute top-4 max-md:top-auto max-md:bottom-1 right-1 md:-right-14',
-      ])}
-      onMoveUp={isFirst ? undefined : handleMoveUp}
-      onMoveDown={isLast ? undefined : handleMoveDown}
-    />
-  )
-
   return (
     <div
       id={`${QUESTION_ID_PREFIX}${question._id}`}
@@ -256,7 +233,7 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
       className={cn(
         'question mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
         focused
-          ? 'border-editor-focus bg-editor-focus max-md:pb-10'
+          ? 'border-editor-focus bg-editor-focus'
           : 'hover:bg-editor-hover',
       )}
     >
@@ -348,16 +325,28 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
             )}
           </div>
 
-          <div className="flex-shrink-0 w-8">
-            <QuestionActionMenu
-              question={question}
-              alwaysVisible={focused}
-              onAddDetail={!question.detail ? handleAddDetail : undefined}
-              onSwapAxisText={handleSwapAxisText}
-              onDelete={handleDelete}
-              onDeleteDetail={question.detail ? handleDeleteDetail : undefined}
-              questionLabel={shortQuestionText}
-            />
+          <div className="flex flex-shrink-0 items-start gap-1">
+            {focused && (
+              <MoveNav
+                layout="inline"
+                itemType="question"
+                onMoveUp={isFirst ? undefined : moveUp}
+                onMoveDown={isLast ? undefined : moveDown}
+              />
+            )}
+            <div className="w-8">
+              <QuestionActionMenu
+                question={question}
+                alwaysVisible={focused}
+                onAddDetail={!question.detail ? handleAddDetail : undefined}
+                onSwapAxisText={handleSwapAxisText}
+                onDelete={handleDelete}
+                onDeleteDetail={
+                  question.detail ? handleDeleteDetail : undefined
+                }
+                questionLabel={shortQuestionText}
+              />
+            </div>
           </div>
         </div>
         <div className="mt-3">
@@ -400,7 +389,6 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
           </div>
         )}
       </div>
-      {focused && moveNav}
       {isConditionOpen && (
         <ConditionEditor
           config={conditionConfig}
@@ -412,6 +400,9 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
           onOpenChange={setIsConditionOpen}
         />
       )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
       <ConfirmDialog
         open={moveDialogState.open}
         title="Moving this question affects a condition"

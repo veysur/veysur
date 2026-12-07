@@ -21,6 +21,9 @@ interface MoveNavProps {
 
 const classnameActive = 'opacity-70 hover:opacity-100'
 const classnameDisabled = '!opacity-30'
+// Keeps the icon small while giving touch screens a 44px hit area.
+const classnameTouchTarget =
+  "relative [@media(hover:none)]:after:absolute [@media(hover:none)]:after:-inset-2.5 [@media(hover:none)]:after:content-['']"
 
 export const MoveNav: React.FC<MoveNavProps> = ({
   onMoveUp,
@@ -73,6 +76,7 @@ export const MoveNav: React.FC<MoveNavProps> = ({
               className={cn([
                 'move-nav-btn move-nav-up',
                 'size-6 m-0.5',
+                classnameTouchTarget,
                 moveUpOpacity,
               ])}
               tabIndex={!onMoveUp ? -1 : 0}
@@ -96,6 +100,7 @@ export const MoveNav: React.FC<MoveNavProps> = ({
               className={cn([
                 'move-nav-btn move-nav-down',
                 'size-6 m-0.5',
+                classnameTouchTarget,
                 moveDownOpacity,
               ])}
               tabIndex={!onMoveDown ? -1 : 0}

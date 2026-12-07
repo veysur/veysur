@@ -18,7 +18,7 @@ import { CONTENT_ID_PREFIX, SURVEY_ENTITY_TYPE_CONTENT } from './constant'
 import {
   useSurveyEditorFocus,
   useSurveyEditorStore,
-  useStructuralChangeGuard,
+  useElementMove,
 } from './hook'
 import { ContentActionMenu } from './ContentActionMenu'
 import { MoveNav } from './MoveNav'
@@ -57,27 +57,13 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
   const deleteContent = useSurveyEditorStore(
     (state) => state.operations?.deleteContent,
   )
-  const moveContentUp = useSurveyEditorStore(
-    (state) => state.operations?.moveContentUp,
-  )
-  const moveContentDown = useSurveyEditorStore(
-    (state) => state.operations?.moveContentDown,
-  )
-
   const {
-    guardQuestionMoveUp,
-    guardQuestionMoveDown,
+    moveUp,
+    moveDown,
+    announcement,
     dialogState: moveDialogState,
     closeDialog: closeMoveDialog,
-  } = useStructuralChangeGuard()
-
-  const handleMoveUp = useCallback(() => {
-    guardQuestionMoveUp(element._id, () => moveContentUp?.(element._id))
-  }, [guardQuestionMoveUp, moveContentUp, element._id])
-
-  const handleMoveDown = useCallback(() => {
-    guardQuestionMoveDown(element._id, () => moveContentDown?.(element._id))
-  }, [guardQuestionMoveDown, moveContentDown, element._id])
+  } = useElementMove('content', element._id)
 
   const handleDelete = useCallback(() => {
     deleteContent?.(element._id)
@@ -104,16 +90,6 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
       ? `${shortText.substring(0, 30)}...`
       : shortText || 'content element'
 
-  const moveNav = (
-    <MoveNav
-      className={cn([
-        'absolute top-4 max-md:top-auto max-md:bottom-1 right-1 md:-right-14',
-      ])}
-      onMoveUp={isFirst ? undefined : handleMoveUp}
-      onMoveDown={isLast ? undefined : handleMoveDown}
-    />
-  )
-
   return (
     <div
       id={`${CONTENT_ID_PREFIX}${element._id}`}
@@ -121,7 +97,7 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
       className={cn(
         'content mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
         focused
-          ? 'border-editor-focus bg-editor-focus max-md:pb-10'
+          ? 'border-editor-focus bg-editor-focus'
           : 'hover:bg-editor-hover',
       )}
     >
@@ -156,17 +132,25 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
             )}
           </div>
 
-          <div className="flex-shrink-0 w-8">
-            <ContentActionMenu
-              alwaysVisible={focused}
-              onDelete={handleDelete}
-              contentLabel={shortLabel}
-            />
+          <div className="flex flex-shrink-0 items-start gap-1">
+            {focused && (
+              <MoveNav
+                layout="inline"
+                itemType="content"
+                onMoveUp={isFirst ? undefined : moveUp}
+                onMoveDown={isLast ? undefined : moveDown}
+              />
+            )}
+            <div className="w-8">
+              <ContentActionMenu
+                alwaysVisible={focused}
+                onDelete={handleDelete}
+                contentLabel={shortLabel}
+              />
+            </div>
           </div>
         </div>
       </div>
-
-      {focused && moveNav}
 
       {isConditionOpen && (
         <ConditionEditor
@@ -179,6 +163,9 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
           onOpenChange={setIsConditionOpen}
         />
       )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
       <ConfirmDialog
         open={moveDialogState.open}
         title="Moving this element affects a condition"

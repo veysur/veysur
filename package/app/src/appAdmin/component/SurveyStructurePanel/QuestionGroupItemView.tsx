@@ -12,6 +12,7 @@ import {
 } from 'appAdmin/component/SurveyEditor'
 
 import { SortableItem } from './SortableItem'
+import { StructureRowMoveNav } from './StructureRowMoveNav'
 import { toGroupDndId } from './hook/dndId'
 import { STRUCTURE_ROW_ID_ATTRIBUTE } from './hook/useRevealFocusedRow'
 import { structureRowAria, structureRowClass } from './structureRowClass'
@@ -120,6 +121,9 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
                 )}
               </div>
               <div className="flex items-center">
+                {focused && !isDragOverlay && (
+                  <StructureRowMoveNav kind="group" id={questionGroup._id} />
+                )}
                 {hasQuestions && onToggleCollapse && (
                   <div
                     className="collapse-toggle"
