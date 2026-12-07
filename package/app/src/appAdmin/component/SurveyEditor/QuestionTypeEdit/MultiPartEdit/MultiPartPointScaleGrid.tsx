@@ -20,7 +20,7 @@ interface MultiPartPointScaleGridProps extends QuestionTypeProps {
  * WYSIWYG grid for point-scale Multi-Part questions (star/point5/point10) —
  * parts as rows, the shared fixed point labels as columns, mirroring
  * `MatrixEdit`'s table layout. Unlike Matrix, the column axis is fixed in
- * count and order (see `PointScaleLabelEdit`), so only row drag-and-drop is
+ * count and order (see `PointScaleInlineEdit`), so only row drag-and-drop is
  * needed — `MultiPartEdit`'s existing single-axis hook is reused unchanged.
  */
 const MultiPartPointScaleGridComponent: React.FC<

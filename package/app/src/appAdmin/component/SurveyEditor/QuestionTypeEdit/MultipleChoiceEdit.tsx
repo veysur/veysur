@@ -13,7 +13,7 @@ import {
 import { QuestionTypeProps } from 'component/SurveyQuestionType/QuestionTypeProps'
 
 import { MultipleChoiceTextEdit } from './MultipleChoiceTextEdit/MultipleChoiceTextEdit'
-import { PointScaleLabelEdit } from './PointScaleEdit'
+import { PointScaleInlineEdit } from './PointScaleEdit'
 
 // Lazy-loaded admin component
 let MultipleChoiceImageEdit: React.FC<QuestionTypeProps> | undefined = undefined
@@ -33,7 +33,7 @@ export const MultipleChoiceEdit: React.FC<QuestionTypeProps> = (props) => {
     case QUESTION_TYPE_STAR_RATING:
     case QUESTION_TYPE_POINT_5:
     case QUESTION_TYPE_POINT_10:
-      return <PointScaleLabelEdit {...props} />
+      return <PointScaleInlineEdit {...props} />
     case QUESTION_TYPE_IMAGE_SELECT:
       // Lazy load from appAdmin
       if (!MultipleChoiceImageEdit) {
