@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { AlertCircle, Filter, Trash2 } from 'lucide-react'
+import { AlertCircle, Filter } from 'lucide-react'
 import { cn } from 'common/cn'
 import { stripHtml } from 'common/stripHtml'
 import { ATTRIBUTE_CONDITION, SurveySection } from 'veysur-common'
@@ -10,10 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from 'component/shadcn/tooltip'
-import {
-  DialogConfirmClickable,
-  ConfirmDialog,
-} from 'component/DialogConfirmClickable'
+import { ConfirmDialog } from 'component/DialogConfirmClickable'
 
 import { ConditionEditor } from 'appAdmin/component/SurveyAttribute'
 import { createConditionConfig } from 'appAdmin/component/SurveyAttributesPanel/attribute/createAttributeConfig'
@@ -285,63 +282,26 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
               )}
             </div>
 
-            {/* Right column: delete buttons aligned */}
-            <div className="flex flex-col items-end flex-shrink-0 -mr-1">
-              <div className="flex items-center gap-1">
-                {focused && (
-                  <MoveNav
-                    layout="inline"
-                    className="md:hidden"
-                    onMoveUp={index == 0 ? undefined : handleMoveUp}
-                    onMoveDown={isLast ? undefined : handleMoveDown}
-                  />
-                )}
-                <DialogConfirmClickable
-                  variant="link-destructive"
-                  size="sm"
-                  title="Delete Group"
-                  message={`Are you sure you want to delete the group "${shortGroupName}" and all its questions?`}
-                  comment="This cannot be undone and will delete all questions in this group."
-                  actionText="Delete"
-                  confirmAction={handleDelete}
-                  data-testid="delete-group-trigger"
-                  className={cn(
-                    'transition-opacity',
-                    focused
-                      ? 'opacity-100'
-                      : 'opacity-0 group-hover:opacity-100',
-                  )}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </DialogConfirmClickable>
-                {!group.desc && (
-                  <div className="w-8">
-                    <QuestionGroupActionMenu
-                      group={group}
-                      onAddDescription={handleAddDescription}
-                    />
-                  </div>
-                )}
-              </div>
-              {group.desc && (
-                <DialogConfirmClickable
-                  variant="link-destructive"
-                  size="sm"
-                  title="Delete Group Description"
-                  message={`Are you sure you want to delete the description of group "${shortGroupName}"?`}
-                  comment="This cannot be undone and will delete all languages."
-                  actionText="Delete"
-                  confirmAction={handleDeleteDescription}
-                  className={cn(
-                    'transition-opacity',
-                    focused
-                      ? 'opacity-100'
-                      : 'opacity-0 group-hover:opacity-100',
-                  )}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </DialogConfirmClickable>
+            <div className="flex items-center gap-1 flex-shrink-0">
+              {focused && (
+                <MoveNav
+                  layout="inline"
+                  className="md:hidden"
+                  onMoveUp={index == 0 ? undefined : handleMoveUp}
+                  onMoveDown={isLast ? undefined : handleMoveDown}
+                />
               )}
+              <div className="w-8">
+                <QuestionGroupActionMenu
+                  group={group}
+                  onAddDescription={handleAddDescription}
+                  onDelete={handleDelete}
+                  onDeleteDescription={
+                    group.desc ? handleDeleteDescription : undefined
+                  }
+                  groupLabel={shortGroupName}
+                />
+              </div>
             </div>
           </div>
         </div>

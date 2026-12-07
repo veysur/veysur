@@ -1,11 +1,6 @@
 import React, { Suspense, useCallback, useMemo, useState } from 'react'
-import { AlertCircle, GitBranch, Trash2 } from 'lucide-react'
-import {
-  ATTRIBUTE_CONDITION,
-  isMatrixQuestionType,
-  Survey,
-  SurveyQuestion,
-} from 'veysur-common'
+import { AlertCircle, GitBranch } from 'lucide-react'
+import { ATTRIBUTE_CONDITION, Survey, SurveyQuestion } from 'veysur-common'
 
 import { cn } from 'common/cn'
 import { stripHtml } from 'common/stripHtml'
@@ -21,10 +16,7 @@ import {
 import { getQuestionTypeByName } from 'component/SurveyQuestionType'
 import { getQuestionTypeEditByName } from './getQuestionTypeEdit'
 import { BadgeRequired } from 'component/Survey'
-import {
-  DialogConfirmClickable,
-  ConfirmDialog,
-} from 'component/DialogConfirmClickable'
+import { ConfirmDialog } from 'component/DialogConfirmClickable'
 
 import { ConditionEditor } from 'appAdmin/component/SurveyAttribute'
 import { createConditionConfig } from 'appAdmin/component/SurveyAttributesPanel/attribute/createAttributeConfig'
@@ -356,52 +348,16 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
             )}
           </div>
 
-          {/* Right column: delete buttons aligned */}
-          <div className="flex flex-col items-end flex-shrink-0 -mr-1">
-            <div className="flex items-center gap-1">
-              <DialogConfirmClickable
-                variant="link-destructive"
-                size="sm"
-                title="Delete Question"
-                message={`Are you sure you want to delete "${shortQuestionText}"?`}
-                comment="This cannot be undone."
-                actionText="Delete Question"
-                confirmAction={handleDelete}
-                className={cn(
-                  'transition-opacity',
-                  focused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
-                )}
-              >
-                <Trash2 className="h-4 w-4" />
-              </DialogConfirmClickable>
-              {(!question.detail || isMatrixQuestionType(question.type)) && (
-                <div className="w-8">
-                  <QuestionActionMenu
-                    question={question}
-                    alwaysVisible={focused}
-                    onAddDetail={!question.detail ? handleAddDetail : undefined}
-                    onSwapAxisText={handleSwapAxisText}
-                  />
-                </div>
-              )}
-            </div>
-            {question.detail && (
-              <DialogConfirmClickable
-                variant="link-destructive"
-                size="sm"
-                title="Delete Question Details"
-                message={`Are you sure you want to delete the details of question "${shortQuestionText}"?`}
-                comment="This will delete all languages and cannot be undone."
-                actionText="Delete"
-                confirmAction={handleDeleteDetail}
-                className={cn(
-                  'transition-opacity',
-                  focused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
-                )}
-              >
-                <Trash2 className="h-4 w-4" />
-              </DialogConfirmClickable>
-            )}
+          <div className="flex-shrink-0 w-8">
+            <QuestionActionMenu
+              question={question}
+              alwaysVisible={focused}
+              onAddDetail={!question.detail ? handleAddDetail : undefined}
+              onSwapAxisText={handleSwapAxisText}
+              onDelete={handleDelete}
+              onDeleteDetail={question.detail ? handleDeleteDetail : undefined}
+              questionLabel={shortQuestionText}
+            />
           </div>
         </div>
         <div className="mt-3">

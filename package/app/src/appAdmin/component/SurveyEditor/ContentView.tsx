@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useMemo, useState } from 'react'
-import { GitBranch, Trash2 } from 'lucide-react'
+import { GitBranch } from 'lucide-react'
 import { ATTRIBUTE_CONDITION, SurveyContent } from 'veysur-common'
 
 import { cn } from 'common/cn'
@@ -10,10 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from 'component/shadcn/tooltip'
-import {
-  DialogConfirmClickable,
-  ConfirmDialog,
-} from 'component/DialogConfirmClickable'
+import { ConfirmDialog } from 'component/DialogConfirmClickable'
 import { ConditionEditor } from 'appAdmin/component/SurveyAttribute'
 import { createConditionConfig } from 'appAdmin/component/SurveyAttributesPanel/attribute/createAttributeConfig'
 
@@ -23,6 +20,7 @@ import {
   useSurveyEditorStore,
   useStructuralChangeGuard,
 } from './hook'
+import { ContentActionMenu } from './ContentActionMenu'
 import { MoveNav } from './MoveNav'
 import { getContentTypeEditByName } from './ContentTypeEdit/getContentTypeEdit'
 
@@ -158,22 +156,12 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
             )}
           </div>
 
-          <div className="flex flex-col items-end flex-shrink-0 -mr-1">
-            <DialogConfirmClickable
-              variant="link-destructive"
-              size="sm"
-              title="Delete content element"
-              message={`Are you sure you want to delete "${shortLabel}"?`}
-              comment="This cannot be undone."
-              actionText="Delete"
-              confirmAction={handleDelete}
-              className={cn(
-                'transition-opacity',
-                focused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
-              )}
-            >
-              <Trash2 className="h-4 w-4" />
-            </DialogConfirmClickable>
+          <div className="flex-shrink-0 w-8">
+            <ContentActionMenu
+              alwaysVisible={focused}
+              onDelete={handleDelete}
+              contentLabel={shortLabel}
+            />
           </div>
         </div>
       </div>

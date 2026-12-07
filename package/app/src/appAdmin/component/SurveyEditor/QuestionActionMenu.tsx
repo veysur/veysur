@@ -10,12 +10,18 @@ import {
 import { ActionMenu } from 'component/ActionMenu'
 import { DialogConfirmClickable } from 'component/DialogConfirmClickable'
 
+import { DestructiveMenuItem } from './DestructiveMenuItem'
+
 interface QuestionActionMenuProps {
   question: SurveyQuestion
   alwaysVisible?: boolean
   onDuplicate?: () => void
   onAddDetail?: () => void
   onSwapAxisText?: () => void
+  onDelete?: () => void
+  onDeleteDetail?: () => void
+  /** Shortened question text used in the confirm messages. */
+  questionLabel?: string
 }
 
 export const QuestionActionMenu: React.FC<QuestionActionMenuProps> = ({
@@ -24,6 +30,9 @@ export const QuestionActionMenu: React.FC<QuestionActionMenuProps> = ({
   onDuplicate,
   onAddDetail,
   onSwapAxisText,
+  onDelete,
+  onDeleteDetail,
+  questionLabel = '',
 }) => {
   const showSwapAxisText = onSwapAxisText && isMatrixQuestionType(question.type)
   const subquestionCount = question.subquestions?.length || 0
@@ -82,6 +91,34 @@ export const QuestionActionMenu: React.FC<QuestionActionMenuProps> = ({
           <Copy className="h-4 w-4 text-primary" />
           <span>Duplicate Question</span>
         </DropdownMenuItem>
+      )}
+
+      {(onDeleteDetail && question.detail) || onDelete ? (
+        <DropdownMenuSeparator />
+      ) : null}
+
+      {onDeleteDetail && question.detail && (
+        <DestructiveMenuItem
+          label="Delete Details"
+          title="Delete Question Details"
+          message={`Are you sure you want to delete the details of question "${questionLabel}"?`}
+          comment="This will delete all languages and cannot be undone."
+          actionText="Delete"
+          onConfirm={onDeleteDetail}
+          testId="delete-question-detail-item"
+        />
+      )}
+
+      {onDelete && (
+        <DestructiveMenuItem
+          label="Delete Question"
+          title="Delete Question"
+          message={`Are you sure you want to delete "${questionLabel}"?`}
+          comment="This cannot be undone."
+          actionText="Delete Question"
+          onConfirm={onDelete}
+          testId="delete-question-item"
+        />
       )}
     </ActionMenu>
   )
