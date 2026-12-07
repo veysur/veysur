@@ -194,7 +194,9 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
         id={`${QUESTION_GROUP_ID_PREFIX}${group._id}`}
         className={cn(
           'relative group transition-colors rounded-md px-4 mb-1 border-l-4 border-transparent',
-          focused ? 'border-editor-focus bg-editor-focus' : 'hover:bg-editor-hover',
+          focused
+            ? 'border-editor-focus bg-editor-focus'
+            : 'hover:bg-editor-hover',
         )}
       >
         <div
@@ -205,7 +207,10 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
           <div className="flex gap-1 items-start">
             {/* Left: name + description */}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center min-h-8 font-bold text-xs text-muted-foreground leading-relaxed gap-1">
+              <div
+                className="flex items-center min-h-10 font-semibold text-lg text-foreground leading-snug gap-1"
+                data-testid="question-group-heading"
+              >
                 {group.condition && (
                   <Tooltip>
                     <TooltipTrigger asChild>
