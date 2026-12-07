@@ -378,6 +378,7 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
                 <div className="w-8">
                   <QuestionActionMenu
                     question={question}
+                    alwaysVisible={focused}
                     onAddDetail={!question.detail ? handleAddDetail : undefined}
                     onSwapAxisText={handleSwapAxisText}
                   />

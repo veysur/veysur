@@ -1,5 +1,6 @@
 import React from 'react'
 import { ArrowLeftRight, Copy, Pencil } from 'lucide-react'
+import { cn } from 'common/cn'
 import { isMatrixQuestionType, SurveyQuestion } from 'veysur-common'
 
 import {
@@ -11,6 +12,7 @@ import { DialogConfirmClickable } from 'component/DialogConfirmClickable'
 
 interface QuestionActionMenuProps {
   question: SurveyQuestion
+  alwaysVisible?: boolean
   onDuplicate?: () => void
   onAddDetail?: () => void
   onSwapAxisText?: () => void
@@ -18,6 +20,7 @@ interface QuestionActionMenuProps {
 
 export const QuestionActionMenu: React.FC<QuestionActionMenuProps> = ({
   question,
+  alwaysVisible = false,
   onDuplicate,
   onAddDetail,
   onSwapAxisText,
@@ -35,7 +38,10 @@ export const QuestionActionMenu: React.FC<QuestionActionMenuProps> = ({
   return (
     <ActionMenu
       title={undefined}
-      className="question-action-menu opacity-50 hover:opacity-100"
+      className={cn(
+        'question-action-menu transition-opacity hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
+        alwaysVisible ? 'opacity-100' : 'opacity-0',
+      )}
     >
       {onAddDetail && !question?.detail && (
         <DropdownMenuItem
