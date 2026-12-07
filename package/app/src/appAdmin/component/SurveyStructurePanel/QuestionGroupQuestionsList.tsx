@@ -7,6 +7,7 @@ import { SurveySection, SurveyElementBase } from 'veysur-common'
 import { cn } from 'common/cn'
 
 import { QuestionItemView } from './QuestionItemView'
+import { StructureAddMenu } from './StructureAddMenu'
 import { toQuestionDndId, toGroupContainerDndId } from './hook/dndId'
 
 // Groups render fully once visible (only the group list itself is virtualized), so a
@@ -72,6 +73,7 @@ export const QuestionGroupQuestionsList: React.FC<QuestionGroupQuestionsListProp
             ) : (
               questions.map(renderQuestion)
             )}
+            <StructureAddMenu sectionId={questionGroup._id} variant="group" />
           </div>
         </SortableContext>
       )

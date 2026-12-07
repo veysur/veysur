@@ -82,3 +82,13 @@ describe('SurveyStructurePanel header', () => {
     ).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+describe('SurveyStructurePanel add control', () => {
+  it('offers an add control in the header', () => {
+    render(<SurveyStructurePanel />)
+
+    expect(
+      screen.getByRole('button', { name: 'Add element' }),
+    ).toBeInTheDocument()
+  })
+})
