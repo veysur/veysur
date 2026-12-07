@@ -6,9 +6,9 @@ import type { DragArrangement } from './hook/useDragAndDrop'
 
 // Droppables are measured once at drag start. A cross-group move changes the layout
 // mid-drag, so re-measure once after each such change instead of continuously.
-export const DragRemeasure: React.FC<{ arrangement: DragArrangement | null }> = ({
-  arrangement,
-}) => {
+export const DragRemeasure: React.FC<{
+  arrangement: DragArrangement | null
+}> = ({ arrangement }) => {
   const { droppableContainers, measureDroppableContainers } = useDndContext()
 
   useLayoutEffect(() => {

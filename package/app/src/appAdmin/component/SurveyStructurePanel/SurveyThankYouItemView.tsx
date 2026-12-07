@@ -2,12 +2,13 @@ import React from 'react'
 import { Survey } from 'veysur-common'
 
 import { ListGroupItem } from 'component/shadcn/list-group'
-import { cn } from 'common/cn'
 import {
   useSurveyEditorFocus,
   useSurveyEditorStore,
   SURVEY_ENTITY_TYPE_THANK_YOU,
 } from 'appAdmin/component/SurveyEditor'
+
+import { structureRowAria, structureRowClass } from './structureRowClass'
 
 export interface SurveyThankYouItemViewProps {
   survey: Survey
@@ -33,20 +34,18 @@ export const SurveyThankYouItemView: React.FC<SurveyThankYouItemViewProps> = ({
     )
   }
 
+  const focused = surveyFocus?.entityType === SURVEY_ENTITY_TYPE_THANK_YOU
+
   return (
     <ListGroupItem
-      className={cn(
-        'cursor-pointer flex justify-between items-center survey-completed border-l-4 transition-colors',
-        {
-          'border-primary':
-            surveyFocus?.entityType === SURVEY_ENTITY_TYPE_THANK_YOU,
-          'border-transparent':
-            surveyFocus?.entityType !== SURVEY_ENTITY_TYPE_THANK_YOU,
-        },
+      className={structureRowClass(
+        { focused },
+        'flex justify-between items-center survey-completed',
       )}
+      {...structureRowAria(focused)}
       onClick={handleGroupClick}
     >
-      <div className="flex items-center font-medium">Thank you</div>
+      <div className="flex items-center ">Thank you</div>
     </ListGroupItem>
   )
 }

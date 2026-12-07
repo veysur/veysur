@@ -21,6 +21,8 @@ import { contentTypeOptions } from 'appAdmin/component/SurveyAttribute/contentAt
 
 import { SortableItem } from './SortableItem'
 import { toQuestionDndId } from './hook/dndId'
+import { STRUCTURE_ROW_ID_ATTRIBUTE } from './hook/useRevealFocusedRow'
+import { structureRowAria, structureRowClass } from './structureRowClass'
 
 export interface QuestionItemViewProps {
   questionGroup: SurveySection
@@ -68,11 +70,13 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
         isDragOverlay={isDragOverlay}
       >
         <ListGroupItem
-          className={cn(
-            'cursor-pointer flex justify-between items-center question border-l-4 transition-colors',
-            focused ? 'border-primary' : 'border-transparent',
+          className={structureRowClass(
+            { focused },
+            'flex justify-between items-center question',
           )}
+          {...structureRowAria(focused)}
           data-testid="structure-question-row"
+          {...{ [STRUCTURE_ROW_ID_ATTRIBUTE]: question._id }}
           onClick={handleOnClick}
         >
           <div className="flex items-center text-xs">
