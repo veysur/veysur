@@ -2,12 +2,13 @@ import React from 'react'
 import { Survey } from 'veysur-common'
 
 import { ListGroupItem } from 'component/shadcn/list-group'
-import { cn } from 'common/cn'
 import {
   useSurveyEditorFocus,
   useSurveyEditorStore,
   SURVEY_ENTITY_TYPE_TITLE,
 } from 'appAdmin/component/SurveyEditor'
+
+import { structureRowAria, structureRowClass } from './structureRowClass'
 
 export interface SurveyTitleItemViewProps {
   survey: Survey
@@ -28,20 +29,18 @@ export const SurveyTitleItemView: React.FC<SurveyTitleItemViewProps> = ({
     scrollToEntity(SURVEY_ENTITY_TYPE_TITLE, undefined, survey, presentation)
   }
 
+  const focused = surveyFocus?.entityType === SURVEY_ENTITY_TYPE_TITLE
+
   return (
     <ListGroupItem
-      className={cn(
-        'cursor-pointer flex justify-between items-center survey-title border-0 border-l-4 transition-colors',
-        {
-          'border-primary':
-            surveyFocus?.entityType === SURVEY_ENTITY_TYPE_TITLE,
-          'border-transparent':
-            surveyFocus?.entityType !== SURVEY_ENTITY_TYPE_TITLE,
-        },
+      className={structureRowClass(
+        { focused },
+        'flex justify-between items-center survey-title',
       )}
+      {...structureRowAria(focused)}
       onClick={handleOnClick}
     >
-      <div className="flex items-center font-medium">Title</div>
+      <div className="flex items-center ">Title</div>
     </ListGroupItem>
   )
 }

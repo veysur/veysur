@@ -15,7 +15,7 @@ import {
   DragEndEvent,
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Virtuoso } from 'react-virtuoso'
+import { Virtuoso, VirtuosoHandle } from 'react-virtuoso'
 
 import { SurveySection } from 'veysur-common'
 
@@ -28,6 +28,7 @@ import {
 import { Button } from 'component/shadcn/button'
 import { Separator } from 'component/shadcn/separator'
 import {
+  useSurveyEditorFocus,
   useSurveyEditorStore,
   SURVEY_ENTITY_TYPE_SECTION,
 } from 'appAdmin/component/SurveyEditor'
@@ -40,6 +41,7 @@ import { SurveyTitleItemView } from './SurveyTitleItemView'
 import { SurveyWelcomeItemView } from './SurveyWelcomeItemView'
 import { SurveyThankYouItemView } from './SurveyThankYouItemView'
 import { useDragAndDrop } from './hook'
+import { useRevealFocusedRow } from './hook/useRevealFocusedRow'
 import { toGroupDndId } from './hook/dndId'
 import { DragRemeasure } from './DragRemeasure'
 
@@ -70,6 +72,8 @@ export const SurveyStructurePanel: React.FC = () => {
   const setCollapsedGroups = useSurveyEditorStore(
     (state) => state.setCollapsedGroups,
   )
+  const { surveyFocus } = useSurveyEditorFocus()
+  const virtuosoRef = useRef<VirtuosoHandle>(null)
   const isDraggingRef = useRef(false)
   const { setOpenMobile } = useSidebar()
   const [scrollParent, setScrollParent] = useState<HTMLElement | null>(null)
@@ -138,6 +142,19 @@ export const SurveyStructurePanel: React.FC = () => {
       ? pointerCollisions
       : closestCenter(args)
   }
+
+  const groupOrderIds =
+    arrangement?.groupOrder ?? survey?.sections.groups().map((g) => g._id) ?? []
+
+  useRevealFocusedRow({
+    surveyFocus: surveyFocus ?? null,
+    elements: survey?.elements ?? [],
+    collapsedGroups,
+    setCollapsedGroups,
+    groupOrder: groupOrderIds,
+    scrollToGroupIndex: (index) =>
+      virtuosoRef.current?.scrollToIndex({ index, align: 'center' }),
+  })
 
   if (!survey) {
     return null
@@ -320,6 +337,7 @@ export const SurveyStructurePanel: React.FC = () => {
             <div className="survey-groups">
               {scrollParent && (
                 <Virtuoso
+                  ref={virtuosoRef}
                   customScrollParent={scrollParent}
                   data={groupOrder}
                   increaseViewportBy={{ top: 200, bottom: 200 }}

@@ -5,7 +5,6 @@ import { SurveySection, SurveyElementBase } from 'veysur-common'
 import { Badge } from 'component/shadcn/badge'
 import { ListGroupItem } from 'component/shadcn/list-group'
 import { stripHtml } from 'common'
-import { cn } from 'common/cn'
 import {
   useSurveyEditorFocus,
   useSurveyEditorStore,
@@ -14,6 +13,8 @@ import {
 
 import { SortableItem } from './SortableItem'
 import { toGroupDndId } from './hook/dndId'
+import { STRUCTURE_ROW_ID_ATTRIBUTE } from './hook/useRevealFocusedRow'
+import { structureRowAria, structureRowClass } from './structureRowClass'
 
 export interface QuestionGroupItemViewProps {
   questionGroup: SurveySection
@@ -45,6 +46,10 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
       const { surveyFocus, setSurveyFocus } = useSurveyEditorFocus()
       const hasQuestions = questions.length > 0
 
+      const focused =
+        surveyFocus?.entityType == SURVEY_ENTITY_TYPE_SECTION &&
+        surveyFocus?.id == questionGroup._id
+
       const handleGroupClick = () => {
         setSurveyFocus({
           entityType: SURVEY_ENTITY_TYPE_SECTION,
@@ -68,18 +73,11 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
           isDragOverlay={isDragOverlay}
         >
           <ListGroupItem
-            className={cn(
-              'cursor-pointer pr-3 group group-item border-l-4 transition-colors',
-              {
-                'border-primary':
-                  surveyFocus?.entityType == SURVEY_ENTITY_TYPE_SECTION &&
-                  surveyFocus?.id == questionGroup._id,
-                'border-transparent':
-                  surveyFocus?.entityType != SURVEY_ENTITY_TYPE_SECTION ||
-                  surveyFocus?.id != questionGroup._id,
-                'has-questions': hasQuestions,
-              },
-            )}
+            className={structureRowClass({ focused }, 'pr-3 group group-item', {
+              'has-questions': hasQuestions,
+            })}
+            {...structureRowAria(focused)}
+            {...{ [STRUCTURE_ROW_ID_ATTRIBUTE]: questionGroup._id }}
             onClick={handleGroupClick}
           >
             <div className="flex justify-between items-center group-title">

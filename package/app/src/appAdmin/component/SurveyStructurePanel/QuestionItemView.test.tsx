@@ -67,3 +67,26 @@ describe('QuestionItemView drag handle', () => {
     expect(screen.queryByTestId('element-drag-handle')).toBeNull()
   })
 })
+
+describe('QuestionItemView focused row', () => {
+  beforeEach(() => {
+    surveyFocus = undefined
+  })
+
+  it('tints and marks the focused row as current', () => {
+    surveyFocus = { entityType: 'element', id: 'Q1' }
+    render(<QuestionItemView questionGroup={group} question={question} />)
+
+    const row = screen.getByTestId('structure-question-row')
+    expect(row).toHaveClass('bg-editor-focus', 'border-primary', 'font-medium')
+    expect(row).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('leaves an unfocused row plain', () => {
+    render(<QuestionItemView questionGroup={group} question={question} />)
+
+    const row = screen.getByTestId('structure-question-row')
+    expect(row).not.toHaveClass('bg-editor-focus')
+    expect(row).not.toHaveAttribute('aria-current')
+  })
+})
