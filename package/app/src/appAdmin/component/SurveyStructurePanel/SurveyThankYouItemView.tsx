@@ -1,4 +1,5 @@
 import React from 'react'
+import { PartyPopper } from 'lucide-react'
 import { Survey } from 'veysur-common'
 
 import { ListGroupItem } from 'component/shadcn/list-group'
@@ -39,13 +40,16 @@ export const SurveyThankYouItemView: React.FC<SurveyThankYouItemViewProps> = ({
   return (
     <ListGroupItem
       className={structureRowClass(
-        { focused },
+        { focused, tone: 'bookend' },
         'flex justify-between items-center survey-completed',
       )}
       {...structureRowAria(focused)}
       onClick={handleGroupClick}
     >
-      <div className="flex items-center ">Thank you</div>
+      <div className="flex items-center gap-1.5">
+        <PartyPopper className="h-4 w-4" aria-hidden="true" />
+        <span>Thank you</span>
+      </div>
     </ListGroupItem>
   )
 }

@@ -46,6 +46,10 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
       const { surveyFocus, setSurveyFocus } = useSurveyEditorFocus()
       const hasQuestions = questions.length > 0
 
+      const groupName = stripHtml(
+        questionGroup.name.getLang(langEditing, langDefault),
+      )
+
       const focused =
         surveyFocus?.entityType == SURVEY_ENTITY_TYPE_SECTION &&
         surveyFocus?.id == questionGroup._id
@@ -73,16 +77,20 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
           isDragOverlay={isDragOverlay}
         >
           <ListGroupItem
-            className={structureRowClass({ focused }, 'pr-3 group group-item', {
-              'has-questions': hasQuestions,
-            })}
+            className={structureRowClass(
+              { focused, tone: 'group' },
+              'pr-3 group group-item',
+              {
+                'has-questions': hasQuestions,
+              },
+            )}
             {...structureRowAria(focused)}
             {...{ [STRUCTURE_ROW_ID_ATTRIBUTE]: questionGroup._id }}
             onClick={handleGroupClick}
           >
             <div className="flex justify-between items-center group-title">
-              <div className="flex grow justify-between" role="button">
-                <div className="flex grow items-center text-xs">
+              <div className="flex min-w-0 grow justify-between" role="button">
+                <div className="flex min-w-0 grow items-center text-xs">
                   {!isDragOverlay && (
                     <Layers
                       className="drag-handle h-4 w-4 mr-1"
@@ -95,12 +103,11 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
                     </Badge>
                   )}
                   <span
-                    className="group-name truncate w-[6rem]"
+                    className="group-name min-w-0 flex-1 truncate"
                     data-testid="section-name"
+                    title={groupName}
                   >
-                    {stripHtml(
-                      questionGroup.name.getLang(langEditing, langDefault),
-                    )}
+                    {groupName}
                   </span>
                 </div>
                 {showQuestionCount && hasQuestions && (
