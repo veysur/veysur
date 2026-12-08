@@ -25,4 +25,16 @@ describe('SurveyFooter', () => {
       `${window.location.protocol}//www.veysur.com`,
     )
   })
+
+  test('renders both logo variants so the dark scheme gets the light-text wordmark', () => {
+    render(<SurveyFooter />)
+
+    const logos = screen.getAllByAltText('VeySur')
+    expect(logos.map((img) => img.getAttribute('src'))).toEqual([
+      '/image/veysur-logo-light.svg',
+      '/image/veysur-logo-dark.svg',
+    ])
+    expect(logos[0]).toHaveClass('dark:hidden')
+    expect(logos[1]).toHaveClass('hidden', 'dark:block')
+  })
 })
