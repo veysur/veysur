@@ -65,6 +65,7 @@
     oklch(from var(--primary) calc(l * 1.24) calc(c * 1.24) h),
     oklch(from var(--primary) calc(l * 0.94) calc(c * 0.94) h)
   );
+  --brand-gradient-text: var(--brand-gradient);
 }
 
 /* Dark mode. Several tokens below are not fresh colours but the light-mode value
@@ -136,6 +137,13 @@
       from var(--primary-base) calc(l * var(--dim-brightness) * 0.8)
         calc(c * var(--dim-brightness)) h
     )
+  );
+  /* Gradient *text* must stay legible on the dark background, so it derives from the
+     --link lightness (0.78) instead of dimming the fill gradient above. */
+  --brand-gradient-text: linear-gradient(
+    90deg,
+    oklch(from var(--primary-base) 0.82 c h),
+    oklch(from var(--primary-base) 0.7 c h)
   );
 }
 

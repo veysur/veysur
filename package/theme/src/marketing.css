@@ -3,12 +3,18 @@
    Import after veysur-theme/tokens.css. Each site still ships its own
    /image/survey-bg-{light,dark}.jpg asset. */
 :root {
-  --highlights-opacity: 0.12;
+  /* Muted brand colour shared by every glow layer (hero gradient and the blobs in
+     GlowSection), so none of them can read brighter than the others. Light mode needs a
+     much lower alpha than dark: saturated green on near-white shows far more. */
+  --glow-colour: oklch(from var(--primary) l calc(c * 0.5) h);
+  --highlights-opacity: 0.06;
   --hero-glow: radial-gradient(
     ellipse 90% 60% at 50% -5%,
-    oklch(from var(--primary) l calc(c * 0.5) h / var(--highlights-opacity)),
+    oklch(from var(--glow-colour) l c h / var(--highlights-opacity)),
     transparent 90%
   );
+  /* Final call-to-action band: deeper and less saturated than the button green. */
+  --cta-band: oklch(from var(--primary-base) calc(l * 0.78) calc(c * 0.8) h);
   --highlights-gradient: radial-gradient(
     ellipse at center,
     oklch(from var(--primary) l calc(c * 0.7) h / 0.068),
@@ -18,6 +24,7 @@
 
 .dark {
   --highlights-opacity: 0.034;
+  --cta-band: oklch(from var(--primary-base) 0.3 calc(c * 0.6) h);
 }
 
 @layer base {
@@ -32,7 +39,9 @@
     background-image: url('/image/survey-bg-light.jpg');
     background-repeat: repeat;
     background-size: 480px;
-    opacity: 0.06;
+    /* The JPGs are green-tinted; greyscale keeps the texture from washing the page green. */
+    filter: grayscale(1);
+    opacity: 0.035;
     pointer-events: none;
     z-index: -1;
   }
