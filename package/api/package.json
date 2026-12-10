@@ -84,7 +84,7 @@
     "@types/papaparse": "^5.5.2",
     "@types/pdfkit": "^0.17.6",
     "@types/tar-stream": "^3.1.5",
-    "eslint": "^10.11.0",
+    "eslint": "^10.16.0",
     "globals": "^17.12.0",
     "jest": "^30.5.2",
     "jest-jasmine2": "^30.5.2",

@@ -104,7 +104,7 @@
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.3",
     "@types/sanitize-html": "^2.16.2",
-    "eslint": "^10.11.0",
+    "eslint": "^10.16.0",
     "globals": "^17.12.0",
     "jest": "^30.5.2",
     "license-checker-rseidelsohn": "^5.0.1",
