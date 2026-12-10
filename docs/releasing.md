@@ -41,8 +41,13 @@ A pinned commit that is only behind `origin/master` (for example dependency bump
 ./scripts/publish.sh
 ```
 
-`datacapy` is the same, from `external/datacapy`. `publish.sh` needs `npm login` and prompts for a one-time password.
-Each `release.sh` ends by printing a `gh release create` command; run it to create that library's GitHub release.
+`datacapy` is the same, from `external/datacapy`. For either library, run `publish.sh` from a fresh clone: it runs `pnpm install`,
+which must not happen inside the submodule (it builds a second dependency tree that breaks the app build).
+
+A real publish asks for an npm granular access token (read/write on the package, "Bypass two-factor authentication" ticked), or reads `NPM_TOKEN`.
+`--dry-run` uses your `npm login` session instead.
+
+GitHub releases: `datacapy`'s `publish.sh` creates them. For `s3-adaptor`, run the `gh release create` command that its `release.sh` prints.
 
 Then record the new pointers in `veysur` and refresh the lockfile:
 
