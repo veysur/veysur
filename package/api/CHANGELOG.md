@@ -1,5 +1,23 @@
 # veysur-api
 
+## 0.15.0
+
+### Minor Changes
+
+- 0cf8d82: Add `MYSQL_SSL_CA` (and `MYSQL_SSL_REJECT_UNAUTHORIZED`) so the API can connect to MySQL over TLS with a verified server certificate. Unset keeps plain TCP.
+
+### Patch Changes
+
+- 0a5e752: Soft-delete the files uploaded to a response when the response is deleted (also when its publication, snapshot or survey is deleted), and delete a user's `email` rows when their account is anonymised.
+- ab11709: Remove the `POST /event-log` endpoint, which let any signed-in user write audit events for any project and user.
+- 4b565cd: Add `MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL` so the API can log in to MySQL 8.4 over a private network after a MySQL restart, and set it in the Compose stack.
+- 01e2ca2: Update dependencies with published security advisories (fast-xml-parser, react-router, astro, engine.io, cross-spawn, minimatch and glob).
+- ac3b384: Update `ws` and `tar` to releases that fix published security advisories.
+- aec865d: Stop the error reporter attaching request details such as client IP and headers to reports (`sendDefaultPii` is now off).
+- 498b148: Fix task locks so that only one execution wins when several race for a new or expired lock.
+- Updated dependencies [2e287f2]
+  - veysur-common@0.15.0
+
 ## 0.14.2
 
 ### Patch Changes

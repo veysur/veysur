@@ -1,5 +1,11 @@
 # veysur-common
 
+## 0.15.0
+
+### Patch Changes
+
+- 2e287f2: Higher dark mode contrast and softer marketing page effects. The footer now stacks on narrow screens and uses the right logo in dark mode. Clearer messages for subdomain format errors and for signed-out users who have just verified their email.
+
 ## 0.14.2
 
 No changes in this release.

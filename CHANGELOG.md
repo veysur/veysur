@@ -5,6 +5,26 @@ released together under a single version number (see `.changeset/README.md`). Th
 the canonical release history; the identical entry is duplicated into each package's own
 `CHANGELOG.md` by [Changesets](https://github.com/changesets/changesets).
 
+## 0.15.0
+
+### Minor Changes
+
+- a0f3ee4: Lighter light mode: white header, footer and side panels, a slightly brighter brand green, and the survey editor shows the survey on a white sheet over a tinted canvas. Dark mode surfaces are slightly lighter.
+- 2e287f2: Redesigned survey editor. Point scales are edited in place, you can add and move questions from the canvas and the Structure panel, delete has moved into the element action menus, and the right panel is grouped into settings sections. The required marker is quieter, with a key explaining it.
+- 0cf8d82: Add `MYSQL_SSL_CA` (and `MYSQL_SSL_REJECT_UNAUTHORIZED`) so the API can connect to MySQL over TLS with a verified server certificate. Unset keeps plain TCP.
+
+### Patch Changes
+
+- 2e287f2: Higher dark mode contrast and softer marketing page effects. The footer now stacks on narrow screens and uses the right logo in dark mode. Clearer messages for subdomain format errors and for signed-out users who have just verified their email.
+- 01e2ca2: Update dependencies with published security advisories (fast-xml-parser, react-router, astro, engine.io, cross-spawn, minimatch and glob).
+- 8460890: Security: update `dompurify` to 3.5.1.
+- 0a5e752: Soft-delete the files uploaded to a response when the response is deleted (also when its publication, snapshot or survey is deleted), and delete a user's `email` rows when their account is anonymised.
+- ab11709: Remove the `POST /event-log` endpoint, which let any signed-in user write audit events for any project and user.
+- 4b565cd: Add `MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL` so the API can log in to MySQL 8.4 over a private network after a MySQL restart, and set it in the Compose stack.
+- ac3b384: Update `ws` and `tar` to releases that fix published security advisories.
+- aec865d: Stop the error reporter attaching request details such as client IP and headers to reports (`sendDefaultPii` is now off).
+- 498b148: Fix task locks so that only one execution wins when several race for a new or expired lock.
+
 ## 0.14.2
 
 ### Patch Changes
