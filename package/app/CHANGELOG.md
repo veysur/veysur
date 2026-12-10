@@ -1,5 +1,22 @@
 # veysur-app
 
+## 0.15.0
+
+### Minor Changes
+
+- a0f3ee4: Lighter light mode: white header, footer and side panels, a slightly brighter brand green, and the survey editor shows the survey on a white sheet over a tinted canvas. Dark mode surfaces are slightly lighter.
+- 2e287f2: Redesigned survey editor. Point scales are edited in place, you can add and move questions from the canvas and the Structure panel, delete has moved into the element action menus, and the right panel is grouped into settings sections. The required marker is quieter, with a key explaining it.
+
+### Patch Changes
+
+- 2e287f2: Higher dark mode contrast and softer marketing page effects. The footer now stacks on narrow screens and uses the right logo in dark mode. Clearer messages for subdomain format errors and for signed-out users who have just verified their email.
+- 01e2ca2: Update dependencies with published security advisories (fast-xml-parser, react-router, astro, engine.io, cross-spawn, minimatch and glob).
+- 8460890: Security: update `dompurify` to 3.5.1.
+- Updated dependencies [2e287f2]
+- Updated dependencies [a0f3ee4]
+  - veysur-theme@0.15.0
+  - veysur-common@0.15.0
+
 ## 0.14.2
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # veysur-docsite
 
+## 0.15.0
+
+### Minor Changes
+
+- a0f3ee4: Lighter light mode: white header, footer and side panels, a slightly brighter brand green, and the survey editor shows the survey on a white sheet over a tinted canvas. Dark mode surfaces are slightly lighter.
+
+### Patch Changes
+
+- 01e2ca2: Update dependencies with published security advisories (fast-xml-parser, react-router, astro, engine.io, cross-spawn, minimatch and glob).
+- Updated dependencies [2e287f2]
+- Updated dependencies [a0f3ee4]
+  - veysur-theme@0.15.0
+
 ## 0.14.2
 
 ### Patch Changes
