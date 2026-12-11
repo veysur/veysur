@@ -103,11 +103,11 @@ describe('AddElementPanel', () => {
   })
 
   describe('empty group', () => {
-    it('shows a prominent button to add the first question', () => {
+    it('shows a prominent button to add the first element', () => {
       render(<AddElementPanel sectionId="S001" />)
 
       expect(
-        screen.getByRole('button', { name: /Add your first question/ }),
+        screen.getByRole('button', { name: /Add your first element/ }),
       ).toBeInTheDocument()
       expect(screen.getByTestId('add-element-panel')).not.toHaveClass('h-6')
     })

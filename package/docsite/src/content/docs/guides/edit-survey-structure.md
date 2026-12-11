@@ -9,7 +9,7 @@ This guide covers adding, reordering, and deleting groups, questions, and conten
 
 To add a group, click the **+** button between existing groups in the structure panel or editor area, then select **Add Group**.
 
-To add a question, click the **+** button at the bottom of a group and select **Add Question**. A type selector opens: choose a category (Simple, Choice, Date and Time, Matrix, or Multi-Part), then a specific type. The question is added at the bottom of the group.
+To add a question, click the **+** button at the bottom of a group and select **Question**. A type selector opens: choose a category (Simple, Choice, Date and Time, Matrix, or Multi-Part), then a specific type. The question is added at the bottom of the group.
 
 To add content, select **Add Content** from the same **+** button, then choose **Text content** or **Video (YouTube)**.
 

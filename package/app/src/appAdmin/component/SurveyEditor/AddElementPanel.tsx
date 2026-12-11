@@ -46,7 +46,7 @@ export const AddElementPanel: React.FC<Props> = ({
               data-testid="add-element-trigger"
             >
               <Plus className="h-4 w-4" />
-              Add your first question
+              Add your first element
             </Button>
           }
         />
