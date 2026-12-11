@@ -17,6 +17,7 @@ interface MoveNavProps {
   itemType?: string
   layout?: 'stacked' | 'inline'
   horizontal?: boolean
+  tooltipSide?: 'left' | 'bottom'
 }
 
 const classnameActive = 'opacity-70 hover:opacity-100'
@@ -32,6 +33,7 @@ export const MoveNav: React.FC<MoveNavProps> = ({
   itemType = 'item',
   layout = 'stacked',
   horizontal = false,
+  tooltipSide = 'left',
 }) => {
   if (!onMoveUp && !onMoveDown) {
     return null
@@ -84,7 +86,7 @@ export const MoveNav: React.FC<MoveNavProps> = ({
               <UpIcon className="h-4 w-4" aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="left">
+          <TooltipContent side={tooltipSide}>
             <p>{upTooltipText}</p>
           </TooltipContent>
         </Tooltip>
@@ -108,7 +110,7 @@ export const MoveNav: React.FC<MoveNavProps> = ({
               <DownIcon className="h-4 w-4" aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="left">
+          <TooltipContent side={tooltipSide}>
             <p>{downTooltipText}</p>
           </TooltipContent>
         </Tooltip>

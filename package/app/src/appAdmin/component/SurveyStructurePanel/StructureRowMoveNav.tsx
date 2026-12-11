@@ -35,6 +35,7 @@ export const StructureRowMoveNav: React.FC<StructureRowMoveNavProps> = ({
     >
       <MoveNav
         layout="inline"
+        tooltipSide="bottom"
         itemType={kind === 'content' ? 'element' : kind}
         onMoveUp={canMoveUp ? moveUp : undefined}
         onMoveDown={canMoveDown ? moveDown : undefined}
