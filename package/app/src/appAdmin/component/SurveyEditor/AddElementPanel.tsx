@@ -57,7 +57,7 @@ export const AddElementPanel: React.FC<Props> = ({
   return (
     <div
       className={cn(
-        'add-element-panel group/add -mt-4 mb-4 mx-4 flex h-6 items-center',
+        'add-element-panel group/add mb-4 mx-4 flex h-6 items-center',
         className,
       )}
       data-testid="add-element-panel"

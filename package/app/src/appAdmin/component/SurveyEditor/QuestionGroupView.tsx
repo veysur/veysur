@@ -162,7 +162,7 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
       <div
         id={`${QUESTION_GROUP_ID_PREFIX}${group._id}`}
         className={cn(
-          'relative group transition-colors rounded-md px-4 mb-1 border-l-4 border-transparent',
+          'relative group transition-colors rounded-md px-4 mt-2 mb-1 border-l-4 border-transparent',
           focused
             ? 'border-editor-focus bg-editor-focus'
             : 'hover:bg-editor-hover',
