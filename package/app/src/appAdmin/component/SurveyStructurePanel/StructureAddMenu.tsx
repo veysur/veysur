@@ -41,7 +41,7 @@ export const StructureAddMenu: React.FC<StructureAddMenuProps> = ({
           data-testid="structure-add-group-row"
         >
           <Plus className="h-3.5 w-3.5" />
-          Add question
+          Add element
         </Button>
       )
     }
