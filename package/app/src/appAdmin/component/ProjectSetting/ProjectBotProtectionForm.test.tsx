@@ -6,12 +6,17 @@ import { ProjectBotProtectionForm } from './ProjectBotProtectionForm'
 describe('ProjectBotProtectionForm', () => {
   const onSubmit = jest.fn().mockResolvedValue(undefined)
 
+  // jsdom has no scrollIntoView, which Radix Select calls when it opens
+  beforeAll(() => {
+    Element.prototype.scrollIntoView = jest.fn()
+  })
+
   beforeEach(() => jest.clearAllMocks())
 
   test('is off by default and asks for no keys', () => {
     render(<ProjectBotProtectionForm onSubmit={onSubmit} />)
 
-    expect(screen.getByLabelText('Provider')).toHaveValue('none')
+    expect(screen.getByLabelText('Provider')).toHaveTextContent('Off')
     expect(screen.queryByLabelText('Secret key')).not.toBeInTheDocument()
   })
 
@@ -36,9 +41,11 @@ describe('ProjectBotProtectionForm', () => {
   test('submits the chosen provider and keys', async () => {
     render(<ProjectBotProtectionForm onSubmit={onSubmit} />)
 
-    fireEvent.change(screen.getByLabelText('Provider'), {
-      target: { value: 'google' },
-    })
+    fireEvent.keyDown(screen.getByLabelText('Provider'), { key: 'ArrowDown' })
+    fireEvent.keyDown(
+      screen.getByRole('option', { name: 'Google reCAPTCHA v3' }),
+      { key: 'Enter' },
+    )
     fireEvent.change(screen.getByLabelText('Site key'), {
       target: { value: 'site' },
     })
