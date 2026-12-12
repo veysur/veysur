@@ -85,6 +85,22 @@ export const TiptapToolbar: React.FC<TiptapToolbarProps> = ({
     }
   }, [editor])
 
+  // The plugin only repositions on `window` scroll, which never fires for the
+  // containers that actually scroll here (the survey editor canvas, modals).
+  // Scroll events don't bubble, so listen in the capture phase.
+  useEffect(() => {
+    const followScroll = () => {
+      if (editor.isDestroyed || !editor.isFocused) return
+      editor.view.dispatch(
+        editor.state.tr.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'updatePosition'),
+      )
+    }
+    document.addEventListener('scroll', followScroll, true)
+    return () => {
+      document.removeEventListener('scroll', followScroll, true)
+    }
+  }, [editor])
+
   return (
     <BubbleMenu
       editor={editor}
@@ -92,24 +108,26 @@ export const TiptapToolbar: React.FC<TiptapToolbarProps> = ({
       appendTo={getBubbleMenuPortalRoot}
       shouldShow={({ editor }) => editor.isEditable && editor.isFocused}
       getReferencedVirtualElement={() => ({
-        // Anchor to the top-left of the editable area itself, not the
+        // Anchor to the left edge of the editable area itself, not the
         // current text selection - a bubble menu that tracks the cursor
         // covers whatever line the cursor happens to be on (including the
         // field's own first line, or content just above the field), which
         // is disorienting for a toolbar the user expects to find in a
-        // stable place. Re-reads the rect on every call (Floating UI calls
-        // this on each reposition, e.g. scroll/resize) so it stays correct
-        // as the page moves.
+        // stable place. The rect is re-read on every reposition.
         getBoundingClientRect: () => {
           const rect = editor.view.dom.getBoundingClientRect()
-          return new DOMRect(rect.left, rect.top, 0, 0)
+          return new DOMRect(rect.left, rect.top, 0, rect.height)
         },
+        // Lets Floating UI find the containers that clip the field, so the
+        // `hide` option works once the field scrolls out of view.
+        contextElement: editor.view.dom,
       })}
       options={{
         placement: 'top-start',
         offset: 8,
         flip: true,
         shift: true,
+        hide: true,
         strategy: 'fixed',
       }}
       className="tiptap-bubble-menu flex items-center gap-1 p-2 bg-popover border border-border rounded-md shadow-md"
