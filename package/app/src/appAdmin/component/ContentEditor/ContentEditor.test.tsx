@@ -31,6 +31,9 @@ class FakeDOMRect {
 }
 // @ts-expect-error - test-only jsdom polyfill, not the full DOMRect surface
 global.DOMRect = FakeDOMRect
+// ProseMirror calls this once an element has a size (including on unmount);
+// jsdom lacks it.
+document.elementFromPoint = () => null
 
 const getEditorContent = (): HTMLElement | null =>
   document.querySelector('.tiptap-editor-content')
@@ -305,6 +308,49 @@ describe('ContentEditor', () => {
   })
 
   describe('toolbar visibility', () => {
+    // jsdom lays nothing out: give the viewport a size, or the toolbar's
+    // `hide` check treats every field as off screen.
+    beforeEach(() => {
+      jest
+        .spyOn(document.documentElement, 'clientWidth', 'get')
+        .mockReturnValue(1000)
+      jest
+        .spyOn(document.documentElement, 'clientHeight', 'get')
+        .mockReturnValue(800)
+    })
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('follows the field when a container other than the window scrolls', async () => {
+      const { container } = render(
+        <div>
+          <ContentEditor value="<p>Text</p>" onChange={jest.fn()} withToolbar />
+        </div>,
+      )
+      const content = await waitFor(() => {
+        const element = getEditorContent()
+        if (!element) throw new Error('editor not mounted')
+        return element
+      })
+      let top = 400
+      content.getBoundingClientRect = () => new DOMRect(10, top, 200, 40)
+
+      act(() => content.focus())
+      const toolbar = await waitFor(() => {
+        const element = document.querySelector<HTMLElement>(
+          '.tiptap-bubble-menu',
+        )
+        expect(element?.style.top).toBe('392px')
+        return element as HTMLElement
+      })
+
+      top = 300
+      fireEvent.scroll(container.firstElementChild as Element)
+
+      await waitFor(() => expect(toolbar.style.top).toBe('292px'))
+    })
+
     it('hides the toolbar when focus moves to another editor after a click inside the toolbar', async () => {
       render(
         <>
@@ -320,6 +366,9 @@ describe('ContentEditor', () => {
       const [first, second] = Array.from(
         document.querySelectorAll<HTMLElement>('.tiptap-editor-content'),
       )
+      for (const editor of [first, second]) {
+        editor.getBoundingClientRect = () => new DOMRect(10, 400, 200, 40)
+      }
 
       act(() => first.focus())
       let menu: HTMLElement | null = null
