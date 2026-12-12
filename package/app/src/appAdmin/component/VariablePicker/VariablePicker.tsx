@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { VariableEntry } from 'veysur-common'
-import { LucideIcon, Variable } from 'lucide-react'
+import { Braces, LucideIcon } from 'lucide-react'
 
 import { cn } from 'common/cn'
 import { Button } from 'component/shadcn/button'
@@ -169,7 +169,7 @@ export function VariablePicker({
             disabled={disabled || !hasEntries}
             title="Insert variable"
           >
-            <Variable size={16} />
+            <Braces size={16} />
             {triggerLabel}
           </ToolbarButton>
         ) : (
@@ -186,7 +186,7 @@ export function VariablePicker({
               e.preventDefault()
             }}
           >
-            <Variable size={16} />
+            <Braces size={16} />
             {triggerLabel}
           </Button>
         )}
