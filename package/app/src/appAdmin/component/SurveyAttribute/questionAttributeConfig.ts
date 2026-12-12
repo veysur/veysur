@@ -354,10 +354,12 @@ export type QuestionAttributeConfig = {
   attributeId: string
   questionTypes: string[] // Which question types this attribute applies to
   label: string
+  // Asked in the dialog's follow-up step
+  question?: string
   inputType: 'cards' | 'radio' | 'select' | 'checkbox'
   options: QuestionAttributeOption[]
   defaultOption: string
-  // Whether to show this attribute in the Add Question modal
+  // Whether the type dialog asks for this attribute, when adding or changing
   showInAddModal?: boolean
 }
 
@@ -371,6 +373,7 @@ export const questionAttributesConfig: QuestionAttributeConfig[] = [
       QUESTION_TYPE_IMAGE_SELECT,
     ],
     label: 'Selection Rules',
+    question: 'How many can people select?',
     inputType: 'cards',
     showInAddModal: true,
     options: [

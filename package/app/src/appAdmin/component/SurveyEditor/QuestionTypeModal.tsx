@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-import { Check, ChevronRight, Pencil } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
+  ATTRIBUTE_CHOICE_MIN_MAX,
   getMatrixTypeConfig,
   SurveyAttributes,
   SurveyEntity,
@@ -17,7 +18,6 @@ import {
   DialogFooter,
 } from 'component/shadcn/dialog'
 import { Button } from 'component/shadcn/button'
-import { RadioGroup, RadioGroupItem } from 'component/shadcn/radio-group'
 import { Label } from 'component/shadcn/label'
 import {
   AlertDialog,
@@ -37,7 +37,6 @@ import {
   QuestionTypeOptionConfig,
   QuestionCategoryConfig,
   QuestionAttributeOption,
-  QuestionAttributeConfig,
 } from '../SurveyAttribute/questionAttributeConfig'
 
 type Props = {
@@ -51,12 +50,14 @@ type Props = {
 type QuestionTypeCardProps = {
   config: QuestionTypeOptionConfig
   isSelected: boolean
+  isCurrent: boolean
   onSelect: () => void
 }
 
 const QuestionTypeCard: React.FC<QuestionTypeCardProps> = ({
   config,
   isSelected,
+  isCurrent,
   onSelect,
 }) => {
   const Icon = config.icon
@@ -77,6 +78,11 @@ const QuestionTypeCard: React.FC<QuestionTypeCardProps> = ({
         )}
       />
       <span className="text-sm font-medium">{config.label}</span>
+      {isCurrent && (
+        <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+          Current
+        </span>
+      )}
       {isSelected && (
         <div className="absolute top-2 right-2 h-5 w-5 rounded-full bg-primary flex items-center justify-center">
           <Check className="h-3 w-3 text-primary-foreground" />
@@ -86,15 +92,17 @@ const QuestionTypeCard: React.FC<QuestionTypeCardProps> = ({
   )
 }
 
-type CategoryCardProps = {
+type CategoryRowProps = {
   config: QuestionCategoryConfig
   isSelected: boolean
+  autoFocus: boolean
   onSelect: () => void
 }
 
-const CategoryCard: React.FC<CategoryCardProps> = ({
+const CategoryRow: React.FC<CategoryRowProps> = ({
   config,
   isSelected,
+  autoFocus,
   onSelect,
 }) => {
   const Icon = config.icon
@@ -102,31 +110,27 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
     <button
       type="button"
       onClick={onSelect}
+      autoFocus={autoFocus}
       className={cn(
-        'relative flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all',
+        'flex w-full items-center gap-3 p-3 text-left rounded-lg border-2 transition-all',
         'hover:border-primary/50 hover:shadow-md',
-        isSelected ? 'border-primary bg-primary/5 shadow-md' : 'border-border',
+        isSelected ? 'border-primary bg-primary/5' : 'border-border',
       )}
     >
       <Icon
         className={cn(
-          'h-8 w-8',
+          'h-6 w-6 shrink-0',
           isSelected ? 'text-primary' : 'text-muted-foreground',
         )}
       />
-      <span className="text-sm font-medium">{config.label}</span>
-      <span className="text-xs text-muted-foreground">
-        {config.description}
+      <span className="flex flex-1 flex-col">
+        <span className="text-sm font-medium">{config.label}</span>
+        <span className="text-xs text-muted-foreground">
+          {config.description}
+        </span>
       </span>
-      {isSelected ? (
-        <div className="absolute top-2 right-2 h-5 w-5 rounded-full bg-primary flex items-center justify-center">
-          <Check className="h-3 w-3 text-primary-foreground" />
-        </div>
-      ) : (
-        <div className="absolute top-2 right-2 h-5 w-5 rounded-full bg-muted flex items-center justify-center">
-          <ChevronRight className="h-3 w-3 text-muted-foreground" />
-        </div>
-      )}
+      {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" />}
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
     </button>
   )
 }
@@ -147,6 +151,7 @@ const AttributeOptionCard: React.FC<AttributeOptionCardProps> = ({
     <button
       type="button"
       onClick={onSelect}
+      aria-pressed={isSelected}
       className={cn(
         'relative flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-all',
         'hover:border-primary/50 hover:shadow-md',
@@ -171,39 +176,24 @@ const AttributeOptionCard: React.FC<AttributeOptionCardProps> = ({
   )
 }
 
-type SelectionSummaryProps = {
-  label: string
-  selectedLabel: string
-  icon?: React.ComponentType<{ className?: string }>
-  onEdit: () => void
-}
-
-const SelectionSummary: React.FC<SelectionSummaryProps> = ({
-  label,
-  selectedLabel,
-  icon: Icon,
-  onEdit,
-}) => {
-  return (
-    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
-      <div className="flex items-center gap-3">
-        {Icon && <Icon className="h-5 w-5 text-primary" />}
-        <div className="flex flex-col">
-          <span className="text-xs text-muted-foreground">{label}</span>
-          <span className="text-sm font-medium">{selectedLabel}</span>
-        </div>
-      </div>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onEdit}
-        className="h-8 px-2 text-muted-foreground hover:text-foreground"
-      >
-        <Pencil className="h-4 w-4 mr-1" />
-        Change
-      </Button>
-    </div>
+// A choice question already has a selection rule, set or not (no limit), so
+// changing its type starts from that rule. Anything else has to choose.
+function initialAttributeSelections(
+  initialType: string | undefined,
+  entity: SurveyEntity | undefined,
+): Record<string, string> {
+  const rules = questionAttributesConfig.find(
+    (c) => c.attributeId === ATTRIBUTE_CHOICE_MIN_MAX,
   )
+  if (!initialType || !rules?.questionTypes.includes(initialType)) return {}
+  const current = (
+    entity && 'attributes' in entity
+      ? entity.attributes?.[ATTRIBUTE_CHOICE_MIN_MAX]
+      : undefined
+  ) as { max?: number } | undefined
+  return {
+    [ATTRIBUTE_CHOICE_MIN_MAX]: current?.max === 1 ? 'single' : 'multiple',
+  }
 }
 
 function subquestionsWouldChange(
@@ -239,24 +229,32 @@ export const QuestionTypeModal: React.FC<Props> = ({
   const [selectedType, setSelectedType] = useState<string | null>(
     () => initialType ?? null,
   )
-  const [attributeSelections, setAttributeSelections] = useState<
-    Record<string, string>
-  >({})
+  const [initialSelections] = useState(() =>
+    initialAttributeSelections(initialType, entity),
+  )
+  const [attributeSelections, setAttributeSelections] =
+    useState(initialSelections)
   const [editingStep, setEditingStep] = useState<string>(() =>
     initialType ? 'type' : 'category',
   )
   const [showAlert, setShowAlert] = useState(false)
+  // The category just backed out of, so focus returns to its row
+  const [leftCategory, setLeftCategory] = useState<string | null>(null)
 
-  const visibleAttributes = questionAttributesConfig.filter((config) => {
-    if (!selectedType || !config.questionTypes.includes(selectedType)) {
-      return false
-    }
-    return true
-  })
+  const attributesFor = (type: string | null) =>
+    questionAttributesConfig.filter(
+      (c) => c.showInAddModal && !!type && c.questionTypes.includes(type),
+    )
+  const visibleAttributes = attributesFor(selectedType)
+  const stepAttribute = visibleAttributes.find(
+    (a) => a.attributeId === editingStep,
+  )
 
   const selectedTypeConfig = questionTypeOptions.find(
     (c) => c.type === selectedType,
   )
+
+  const category = questionCategories.find((c) => c.id === selectedCategory)
 
   const typesInCategory = questionTypeOptions.filter(
     (c) => c.category === selectedCategory,
@@ -271,62 +269,24 @@ export const QuestionTypeModal: React.FC<Props> = ({
     return groups
   }, {})
 
-  const getCurrentAttributeIndex = () => {
-    if (editingStep === 'type') return -1
-    return visibleAttributes.findIndex((a) => a.attributeId === editingStep)
-  }
-
-  const getSelectedOptionLabel = (attrConfig: QuestionAttributeConfig) => {
-    const selectedValue =
-      attributeSelections[attrConfig.attributeId] || attrConfig.defaultOption
-    const option = attrConfig.options.find((o) => o.value === selectedValue)
-    return option?.label || ''
-  }
-
-  const getSelectedOptionIcon = (attrConfig: QuestionAttributeConfig) => {
-    const selectedValue =
-      attributeSelections[attrConfig.attributeId] || attrConfig.defaultOption
-    const option = attrConfig.options.find((o) => o.value === selectedValue)
-    return option?.icon
-  }
-
   const handleCategorySelect = (categoryId: string) => {
     setSelectedCategory(categoryId)
-    setSelectedType(null)
-    setAttributeSelections({})
     setEditingStep('type')
+  }
+
+  const handleBack = () => {
+    setLeftCategory(selectedCategory)
+    setSelectedCategory(null)
   }
 
   const handleTypeSelect = (type: string) => {
     setSelectedType(type)
-    setAttributeSelections({})
-    const attrs = questionAttributesConfig.filter((c) =>
-      c.questionTypes.includes(type),
-    )
-    if (attrs.length > 0) {
-      setEditingStep(attrs[0].attributeId)
-    }
+    const [first] = attributesFor(type)
+    if (first) setEditingStep(first.attributeId)
   }
 
   const handleAttributeSelect = (attributeId: string, value: string) => {
-    setAttributeSelections((prev) => ({
-      ...prev,
-      [attributeId]: value,
-    }))
-
-    const currentIndex = visibleAttributes.findIndex(
-      (a) => a.attributeId === attributeId,
-    )
-    const newVisibleAttrs = questionAttributesConfig.filter((config) => {
-      if (!selectedType || !config.questionTypes.includes(selectedType)) {
-        return false
-      }
-      return true
-    })
-
-    if (currentIndex < newVisibleAttrs.length - 1) {
-      setEditingStep(newVisibleAttrs[currentIndex + 1].attributeId)
-    }
+    setAttributeSelections((prev) => ({ ...prev, [attributeId]: value }))
   }
 
   const buildAttributes = () => {
@@ -335,8 +295,11 @@ export const QuestionTypeModal: React.FC<Props> = ({
       string | number | boolean | { min: number; max: number }
     > = {}
     for (const attrConfig of visibleAttributes) {
-      const selectedOption =
-        attributeSelections[attrConfig.attributeId] || attrConfig.defaultOption
+      const selectedOption = attributeSelections[attrConfig.attributeId]
+      // Leave an unchanged rule alone: it may carry custom min/max limits
+      if (selectedOption === initialSelections[attrConfig.attributeId]) {
+        continue
+      }
       const option = attrConfig.options.find((o) => o.value === selectedOption)
       if (option) {
         attributes[attrConfig.attributeId] = option.attributeValue
@@ -363,7 +326,29 @@ export const QuestionTypeModal: React.FC<Props> = ({
     doConfirm()
   }
 
-  const isComplete = selectedType !== null
+  const isComplete =
+    selectedType !== null &&
+    visibleAttributes.every((a) => !!attributeSelections[a.attributeId])
+  const isPickingType = !stepAttribute
+  // Confirm stays enabled while browsing elsewhere, so say what it will apply
+  const isSelectionHidden =
+    isPickingType &&
+    !!selectedTypeConfig &&
+    selectedTypeConfig.category !== selectedCategory
+
+  const renderTypeGrid = (cards: QuestionTypeOptionConfig[]) => (
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      {cards.map((card) => (
+        <QuestionTypeCard
+          key={card.type}
+          config={card}
+          isSelected={selectedType === card.type}
+          isCurrent={initialType === card.type}
+          onSelect={() => handleTypeSelect(card.type)}
+        />
+      ))}
+    </div>
+  )
 
   return (
     <>
@@ -378,154 +363,94 @@ export const QuestionTypeModal: React.FC<Props> = ({
             </DialogDescription>
           </DialogHeader>
           <DialogBody className="space-y-4">
-            {/* Category - Always show all options */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Select Category</Label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {questionCategories.map((category) => (
-                  <CategoryCard
-                    key={category.id}
-                    config={category}
-                    isSelected={selectedCategory === category.id}
-                    onSelect={() => handleCategorySelect(category.id)}
-                  />
-                ))}
+            {stepAttribute ? (
+              <div className="space-y-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEditingStep('type')}
+                  autoFocus
+                  className="-ml-2 px-2"
+                >
+                  <ChevronLeft className="h-4 w-4 mr-1" />
+                  Back
+                </Button>
+                <div>
+                  <h3 className="text-sm font-medium">
+                    {selectedTypeConfig?.label}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {stepAttribute.question}
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {stepAttribute.options.map((option) => (
+                    <AttributeOptionCard
+                      key={option.value}
+                      option={option}
+                      isSelected={
+                        attributeSelections[stepAttribute.attributeId] ===
+                        option.value
+                      }
+                      onSelect={() =>
+                        handleAttributeSelect(
+                          stepAttribute.attributeId,
+                          option.value,
+                        )
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-
-            {/* Question Type - Collapsed Summary or Expanded Selection */}
-            {selectedCategory && (
-              <>
-                {selectedType && editingStep !== 'type' ? (
-                  <SelectionSummary
-                    label="Question Type"
-                    selectedLabel={selectedTypeConfig?.label || ''}
-                    icon={selectedTypeConfig?.icon}
-                    onEdit={() => setEditingStep('type')}
-                  />
-                ) : (
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium">
-                      Select Question Type
-                    </Label>
-                    {ungroupedTypesInCategory.length > 0 && (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {ungroupedTypesInCategory.map((card) => (
-                          <QuestionTypeCard
-                            key={card.type}
-                            config={card}
-                            isSelected={selectedType === card.type}
-                            onSelect={() => handleTypeSelect(card.type)}
-                          />
-                        ))}
-                      </div>
-                    )}
-                    {Object.entries(subcategoryGroups).map(
-                      ([subcategory, cards]) => (
-                        <div key={subcategory} className="space-y-2">
-                          <Label className="text-xs font-medium text-muted-foreground">
-                            {subcategory}
-                          </Label>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {cards.map((card) => (
-                              <QuestionTypeCard
-                                key={card.type}
-                                config={card}
-                                isSelected={selectedType === card.type}
-                                onSelect={() => handleTypeSelect(card.type)}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      ),
-                    )}
-                  </div>
+            ) : !category ? (
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Select Category</Label>
+                <div className="space-y-2">
+                  {questionCategories.map((c) => (
+                    <CategoryRow
+                      key={c.id}
+                      config={c}
+                      isSelected={selectedTypeConfig?.category === c.id}
+                      autoFocus={leftCategory === c.id}
+                      onSelect={() => handleCategorySelect(c.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleBack}
+                  autoFocus
+                  className="-ml-2 px-2"
+                >
+                  <ChevronLeft className="h-4 w-4 mr-1" />
+                  All categories
+                </Button>
+                <h3 className="text-sm font-medium">{category.label}</h3>
+                {ungroupedTypesInCategory.length > 0 &&
+                  renderTypeGrid(ungroupedTypesInCategory)}
+                {Object.entries(subcategoryGroups).map(
+                  ([subcategory, cards]) => (
+                    <div key={subcategory} className="space-y-2">
+                      <Label className="text-xs font-medium text-muted-foreground">
+                        {subcategory}
+                      </Label>
+                      {renderTypeGrid(cards)}
+                    </div>
+                  ),
                 )}
-              </>
+              </div>
             )}
-
-            {/* Type-specific attributes */}
-            {visibleAttributes.map((attrConfig, index) => {
-              const isCurrentStep = editingStep === attrConfig.attributeId
-              const isPastStep =
-                editingStep !== 'type' && getCurrentAttributeIndex() > index
-              const hasSelection = !!attributeSelections[attrConfig.attributeId]
-
-              if (
-                (isPastStep || (hasSelection && !isCurrentStep)) &&
-                editingStep !== 'type'
-              ) {
-                return (
-                  <SelectionSummary
-                    key={attrConfig.attributeId}
-                    label={attrConfig.label}
-                    selectedLabel={getSelectedOptionLabel(attrConfig)}
-                    icon={getSelectedOptionIcon(attrConfig)}
-                    onEdit={() => setEditingStep(attrConfig.attributeId)}
-                  />
-                )
-              }
-
-              if (isCurrentStep) {
-                return (
-                  <div key={attrConfig.attributeId} className="space-y-3">
-                    <Label className="text-sm font-medium">
-                      {attrConfig.label}
-                    </Label>
-                    {attrConfig.inputType === 'cards' && (
-                      <div className="grid grid-cols-3 gap-2">
-                        {attrConfig.options.map((option) => (
-                          <AttributeOptionCard
-                            key={option.value}
-                            option={option}
-                            isSelected={
-                              (attributeSelections[attrConfig.attributeId] ||
-                                attrConfig.defaultOption) === option.value
-                            }
-                            onSelect={() =>
-                              handleAttributeSelect(
-                                attrConfig.attributeId,
-                                option.value,
-                              )
-                            }
-                          />
-                        ))}
-                      </div>
-                    )}
-                    {attrConfig.inputType === 'radio' && (
-                      <RadioGroup
-                        value={
-                          attributeSelections[attrConfig.attributeId] ||
-                          attrConfig.defaultOption
-                        }
-                        onValueChange={(value) =>
-                          handleAttributeSelect(attrConfig.attributeId, value)
-                        }
-                        className="space-y-1"
-                      >
-                        {attrConfig.options.map((option) => (
-                          <label
-                            key={option.value}
-                            htmlFor={`${attrConfig.attributeId}-${option.value}`}
-                            className="flex items-center space-x-2 p-2 rounded-md cursor-pointer hover:bg-accent"
-                          >
-                            <RadioGroupItem
-                              value={option.value}
-                              id={`${attrConfig.attributeId}-${option.value}`}
-                            />
-                            <span className="font-normal">{option.label}</span>
-                          </label>
-                        ))}
-                      </RadioGroup>
-                    )}
-                  </div>
-                )
-              }
-
-              return null
-            })}
           </DialogBody>
           <DialogFooter>
+            {isSelectionHidden && (
+              <p className="text-sm text-muted-foreground sm:mr-auto sm:self-center">
+                Selected: {selectedTypeConfig.label}
+              </p>
+            )}
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>

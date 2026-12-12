@@ -1,5 +1,6 @@
 import { FieldError } from 'component/Form'
 import { useState } from 'react'
+import { SurveyAttributes } from 'veysur-common'
 import { ChevronsUpDown } from 'lucide-react'
 
 import { cn } from 'common/cn'
@@ -10,6 +11,7 @@ import { ConfirmDialog } from 'component/DialogConfirmClickable'
 import { AttributeConfig } from '../SurveyAttributesPanel/attributesConfig'
 import { questionTypeOptions } from './questionAttributeConfig'
 import { QuestionTypeModal } from '../SurveyEditor/QuestionTypeModal'
+import { useSurveyEditorStore } from '../SurveyEditor/hook/useSurveyEditorStore'
 import { useStructuralChangeGuard } from '../SurveyEditor/hook/useStructuralChangeGuard'
 
 export const QuestionTypeSelect: AttributeConfig['component'] = function ({
@@ -24,15 +26,37 @@ export const QuestionTypeSelect: AttributeConfig['component'] = function ({
   const { guardQuestionTypeChange, dialogState, closeDialog } =
     useStructuralChangeGuard()
 
+  const operations = useSurveyEditorStore((state) => state.operations)
+
   const attributeErrors =
     !!errors && !!errors[config.name] && errors[config.name].join(',')
 
   const selectedTypeConfig = questionTypeOptions.find((t) => t.type === value)
   const Icon = selectedTypeConfig?.icon
 
-  const handleConfirm = ({ type }: { type: string }) => {
+  const handleConfirm = ({
+    type,
+    attributes,
+  }: {
+    type: string
+    attributes?: SurveyAttributes
+  }) => {
     setIsModalOpen(false)
-    guardQuestionTypeChange(entity._id, type, () => onChange(type))
+    guardQuestionTypeChange(entity._id, type, () => {
+      if (!attributes) {
+        onChange(type)
+        return
+      }
+      // One update for both. A type change lays these over the transitioned
+      // attributes; otherwise they replace them, so keep the existing ones.
+      operations?.updateQuestion(entity._id, {
+        type,
+        attributes:
+          type === value && 'attributes' in entity
+            ? { ...entity.attributes, ...attributes }
+            : attributes,
+      })
+    })
   }
 
   return (

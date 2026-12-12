@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isEqual } from 'veysur-common'
 import { Label } from 'component/shadcn/label'
 import { Input } from 'component/shadcn/input'
 import { RadioGroup, RadioGroupItem } from 'component/shadcn/radio-group'
@@ -28,12 +29,18 @@ export const SelectionRules: AttributeConfig['component'] = function ({
   // Selection mode is tracked independently of min/max so that typing a Max
   // value of 1 while in "multiple" mode does not get reinterpreted as the
   // "single" preset ({ min: 0, max: 1 }) and flip the radio selection.
+  const modeOf = (rules: { min?: unknown; max?: unknown }) =>
+    rules.min === 0 && rules.max === 1 ? 'single' : 'multiple'
   const [selectionMode, setSelectionMode] = useState<'single' | 'multiple'>(
-    () => {
-      const initial = computeValue()
-      return initial.min === 0 && initial.max === 1 ? 'single' : 'multiple'
-    },
+    () => modeOf(computeValue()),
   )
+
+  // A rule changed elsewhere (the question type dialog) resets the mode
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
+    if (!isEqual(value, valueInternal)) setSelectionMode(modeOf(computeValue()))
+  }
 
   const handleSelectionModeChange = (mode: string) => {
     if (mode === 'single') {
