@@ -115,10 +115,14 @@ export function DefaultableEmailTemplateSettings({
         </div>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="invite">
-          <TabsList className="grid w-full grid-cols-6 mb-3">
+        <Tabs defaultValue="invite" className="@container">
+          <TabsList className="mb-3 flex h-auto w-full flex-col items-stretch @xl:flex-row">
             {emailTypes.map((emailType) => (
-              <TabsTrigger key={emailType.key} value={emailType.key}>
+              <TabsTrigger
+                key={emailType.key}
+                value={emailType.key}
+                className="@xl:flex-auto"
+              >
                 {emailType.label}
               </TabsTrigger>
             ))}
