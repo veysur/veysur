@@ -163,6 +163,7 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
         id={`${QUESTION_GROUP_ID_PREFIX}${group._id}`}
         className={cn(
           'relative group transition-colors rounded-md px-4 mt-2 mb-1 border-l-4 border-transparent',
+          group.desc && 'pb-2',
           focused
             ? 'border-editor-focus bg-editor-focus'
             : 'hover:bg-editor-hover',
@@ -254,7 +255,7 @@ const QuestionGroupViewComponent: React.FC<QuestionGroupViewProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-1 flex-shrink-0">
+            <div className="flex h-10 items-center gap-1 flex-shrink-0">
               {focused && (
                 <MoveNav
                   layout="inline"
