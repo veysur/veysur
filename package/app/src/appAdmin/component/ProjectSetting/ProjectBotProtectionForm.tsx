@@ -12,6 +12,13 @@ import {
   CardHeader,
   CardTitle,
 } from 'component/shadcn/card'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from 'component/shadcn/select'
 import type { BotProtectionInput } from 'appAdmin/api/SettingProjectApi'
 
 type StoredKeys = { siteKey?: string; secretKey?: string; hasSecret?: boolean }
@@ -114,18 +121,18 @@ export const ProjectBotProtectionForm: React.FC<Props> = ({
         </CardHeader>
         <CardContent className="space-y-1.5 max-w-sm">
           <Label htmlFor="bot-provider">Provider</Label>
-          <select
-            id="bot-provider"
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
-            value={provider}
-            onChange={(e) => setProvider(e.target.value)}
-          >
-            {PROVIDERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <Select value={provider} onValueChange={setProvider}>
+            <SelectTrigger id="bot-provider">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PROVIDERS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </CardContent>
         {(provider === 'cloudflare' || provider === 'google') &&
           keyFields(provider)}
