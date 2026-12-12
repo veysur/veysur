@@ -1,7 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Progress } from '@/component/shadcn/progress'
-import { Badge } from 'component/shadcn/badge'
 import { Survey, isGroupSection } from 'veysur-common'
 import {
   isQuestionItem,
@@ -124,15 +123,15 @@ export const SurveyProgressBar: React.FC<Props> = ({
       <div className="relative">
         <Progress
           value={progressPercentage}
-          className="h-7 w-full transition-all duration-300"
+          className="h-7 w-full transition-all duration-300 [&>*]:bg-primary/60"
           aria-valuenow={getAnsweredCount()}
           aria-valuemin={0}
           aria-valuemax={getTotalItems()}
         />
         <div className="absolute inset-0 flex items-center justify-center">
-          <Badge variant="default" className="text-xs font-semibold">
+          <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-foreground">
             {Math.round(progressPercentage)}%
-          </Badge>
+          </span>
         </div>
       </div>
     )
