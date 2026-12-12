@@ -8,24 +8,20 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable'
-import { schemaManager } from 'veysur-common'
 
 import { cn } from 'common/cn'
 import { Button } from 'component/shadcn/button'
 import { useAuth, useProjectDomain } from 'appAdmin/hook'
-import {
-  useSurveyEditorValidation,
-  useDebouncedValidation,
-} from 'appAdmin/component/SurveyEditor/validation'
+import { useSurveyEditorValidation } from 'appAdmin/component/SurveyEditor/validation'
 import { QuestionTypeProps } from 'component/SurveyQuestionType/QuestionTypeProps'
 import { useSurveyEditorStore } from 'appAdmin/component/SurveyEditor'
 
 import { useLabelExpressionErrors } from 'appAdmin/component/SurveyEditor/hook/useLabelExpressionErrors'
 
-import { useDragAndDrop } from '../MultipleChoiceTextEdit/hooks'
+import { useDragAndDrop } from '../shared/useDragAndDrop'
+import { useAnswerOptionHandlers } from '../shared/useAnswerOptionHandlers'
+import { AnswerOptionRemovalDialog } from '../shared/AnswerOptionRemovalDialog'
 import { ImageAnswerOption } from './ImageAnswerOption'
-
-const answerOptionSchema = schemaManager.getSchema('surveyAnswerOption')
 
 /**
  * Main edit component for image-based multiple choice questions.
@@ -43,9 +39,6 @@ const MultipleChoiceImageEditComponent: React.FC<QuestionTypeProps> = ({
   const survey = useSurveyEditorStore((state) => state.survey)
   const { auth } = useAuth()
 
-  const deleteAnswerOption = useSurveyEditorStore(
-    (state) => state.operations?.deleteAnswerOption,
-  )
   const addAnswerOption = useSurveyEditorStore(
     (state) => state.operations?.addAnswerOption,
   )
@@ -55,12 +48,14 @@ const MultipleChoiceImageEditComponent: React.FC<QuestionTypeProps> = ({
   const updateAnswerOptionImage = useSurveyEditorStore(
     (state) => state.operations?.updateAnswerOptionImage,
   )
-  const updateAnswerOptionLabel = useSurveyEditorStore(
-    (state) => state.operations?.updateAnswerOptionLabel,
-  )
   const langEditing = useSurveyEditorStore((state) => state.langEditing)
   const { getFieldError } = useSurveyEditorValidation()
-  const { debouncedValidateField } = useDebouncedValidation()
+  const {
+    handleUpdateLabel,
+    handleDeleteAnswerOption,
+    dialogState,
+    closeDialog,
+  } = useAnswerOptionHandlers(question, langDefault)
   const getLabelExpressionErrors = useLabelExpressionErrors(question)
 
   const { handleDragStart, handleDragEnd } = useDragAndDrop(
@@ -83,37 +78,6 @@ const MultipleChoiceImageEditComponent: React.FC<QuestionTypeProps> = ({
     [],
   )
 
-  const handleUpdateLabel = useCallback(
-    (
-      questionId: string,
-      answerOptionId: string,
-      text: string,
-      lang: string,
-    ) => {
-      updateAnswerOptionLabel?.(
-        questionId,
-        answerOptionId,
-        text,
-        lang,
-        langDefault,
-      )
-      const answerOption = question?.answerOptions?.getById(answerOptionId)
-      const validationValue =
-        text === '' && lang !== langDefault
-          ? (answerOption?.label.getLang(langDefault, langDefault) ?? text)
-          : text
-      debouncedValidateField(
-        answerOptionSchema,
-        `label.${lang}`,
-        validationValue,
-        'answerOption',
-        answerOptionId,
-        `label.${lang}`,
-      )
-    },
-    [updateAnswerOptionLabel, debouncedValidateField, question, langDefault],
-  )
-
   const handleUpdateImage = useCallback(
     (
       questionId: string,
@@ -128,15 +92,6 @@ const MultipleChoiceImageEditComponent: React.FC<QuestionTypeProps> = ({
       )
     },
     [updateAnswerOptionImage, langEditing, langDefault],
-  )
-
-  const handleDeleteAnswerOption = useCallback(
-    (questionId: string, answerOptionId: string) => {
-      // Delete answer option from state
-      // Backend will handle file cleanup automatically
-      deleteAnswerOption?.(questionId, answerOptionId)
-    },
-    [deleteAnswerOption],
   )
 
   const handleAddAnswerOption = useCallback(() => {
@@ -215,6 +170,10 @@ const MultipleChoiceImageEditComponent: React.FC<QuestionTypeProps> = ({
       >
         Add answer option
       </Button>
+      <AnswerOptionRemovalDialog
+        dialogState={dialogState}
+        closeDialog={closeDialog}
+      />
     </div>
   )
 }
