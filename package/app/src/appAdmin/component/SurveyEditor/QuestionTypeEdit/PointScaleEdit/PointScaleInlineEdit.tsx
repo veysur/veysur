@@ -14,7 +14,8 @@ import { MultipleChoicePointScale } from 'component/SurveyQuestionType/MultipleC
 import { MultipleChoiceStarRating } from 'component/SurveyQuestionType/MultipleChoice/MultipleChoiceStarRating'
 import {
   POINT_SCALE_LAYOUT,
-  pointColumnStyle,
+  getSpreadColumn,
+  spreadColumnStyle,
 } from 'component/SurveyQuestionType/MultipleChoice/ratingScaleLabels'
 import { useSurveyEditorStore } from 'appAdmin/component/SurveyEditor'
 import { useLabelExpressionErrors } from 'appAdmin/component/SurveyEditor/hook/useLabelExpressionErrors'
@@ -104,53 +105,69 @@ export const PointScaleInlineEdit: React.FC<QuestionTypeProps> = (props) => {
       : question.type === QUESTION_TYPE_POINT_5
         ? QUESTION_TYPE_POINT_5
         : QUESTION_TYPE_STAR_RATING
-  const { columnWidth, gapClassName } = POINT_SCALE_LAYOUT[layoutKey]
+  const { columnWidth, gapClassName, rowMaxWidthClassName } =
+    POINT_SCALE_LAYOUT[layoutKey]
 
   return (
     <div
-      className="point-scale-inline-edit pb-2"
+      className="point-scale-inline-edit"
       data-testid="point-scale-inline-edit"
     >
-      {labelEveryPoint ? (
-        <div
-          className={`flex flex-nowrap items-end ${gapClassName}`}
-          data-testid="point-scale-all-labels"
-        >
-          {answerOptions.map((option, index) => (
-            <div
-              key={option._id}
-              className="min-w-0"
-              style={pointColumnStyle(columnWidth)}
-            >
-              {renderSlot(index, 'center')}
+      {/* End labels only: sized to the scale, so they sit above its ends */}
+      <div
+        className={`flex flex-col gap-2 ${labelEveryPoint ? '' : rowMaxWidthClassName}`}
+      >
+        {labelEveryPoint ? (
+          <div
+            className={`flex flex-nowrap items-end ${gapClassName}`}
+            data-testid="point-scale-all-labels"
+          >
+            {answerOptions.map((option, index) => {
+              const column = getSpreadColumn(index, answerOptions.length)
+              return (
+                <div
+                  key={option._id}
+                  className="min-w-0"
+                  style={spreadColumnStyle(column, columnWidth)}
+                >
+                  {renderSlot(index, column.align)}
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div
+            className="flex items-end justify-between gap-4"
+            data-testid="point-scale-end-labels"
+          >
+            <div className="min-w-0 flex-1">{renderSlot(0, 'left')}</div>
+            <div className="min-w-0 flex-1">
+              {renderSlot(lastIndex, 'right')}
             </div>
-          ))}
-        </div>
-      ) : (
-        <div
-          className="flex items-start justify-between gap-4"
-          data-testid="point-scale-end-labels"
-        >
-          <div className="w-1/3">{renderSlot(0, 'left')}</div>
-          <div className="w-1/3">{renderSlot(lastIndex, 'right')}</div>
-        </div>
-      )}
+          </div>
+        )}
 
-      {isStar ? (
-        <MultipleChoiceStarRating {...props} hideLabels />
-      ) : (
-        <MultipleChoicePointScale
-          {...props}
-          pointCount={pointCount}
-          hideLabels
-        />
-      )}
+        {isStar ? (
+          <MultipleChoiceStarRating
+            {...props}
+            hideLabels
+            spreadPoints={labelEveryPoint}
+          />
+        ) : (
+          <MultipleChoicePointScale
+            {...props}
+            pointCount={pointCount}
+            hideLabels
+            spreadPoints={labelEveryPoint}
+          />
+        )}
+      </div>
 
       <Button
         type="button"
         variant="link"
         size="sm"
-        className="mt-1 h-auto p-0 text-xs"
+        className="mt-3 h-auto p-0 text-xs"
         aria-pressed={labelEveryPoint}
         onClick={() => setLabelEveryPoint((current) => !current)}
       >
