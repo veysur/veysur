@@ -1,5 +1,12 @@
 # veysur-api
 
+## 0.16.0
+
+### Patch Changes
+
+- 1ede9c5: Sorting on a number field now orders numerically instead of as text.
+- veysur-common@0.16.0
+
 ## 0.15.0
 
 ### Minor Changes

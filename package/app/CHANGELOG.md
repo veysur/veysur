@@ -1,5 +1,20 @@
 # veysur-app
 
+## 0.16.0
+
+### Minor Changes
+
+- 1ede9c5: The question type dialog now shows categories first, then the types in the chosen category. Choice questions ask for the selection rule in their own step, and changing type now saves it. The dialog no longer asks for randomise, input size or columns.
+
+### Patch Changes
+
+- 1ede9c5: Warn before deleting a ranking or image option that is used in a condition, and clear the error for an emptied translation in all answer option editors.
+- 1ede9c5: Keep the text formatting toolbar with its field when scrolling, stop move tooltips covering neighbouring buttons, stack email template tabs on narrow cards, and use the standard dropdown for the bot protection provider.
+- 1ede9c5: Visual tidy-up: a softer survey progress bar, smaller checkbox ticks, better spacing around group headers and the add element bar, a new variable picker icon, and "Add element" as the label for adding to a group.
+- 1ede9c5: Align rating scale end labels with the first and last points, and spread the points out when middle points are labelled.
+- veysur-common@0.16.0
+  - veysur-theme@0.16.0
+
 ## 0.15.0
 
 ### Minor Changes
