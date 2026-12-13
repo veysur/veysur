@@ -1,5 +1,12 @@
 # veysur-app
 
+## 0.17.0
+
+### Patch Changes
+
+- veysur-common@0.17.0
+  - veysur-theme@0.17.0
+
 ## 0.16.0
 
 ### Minor Changes
