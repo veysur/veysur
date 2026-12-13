@@ -155,9 +155,9 @@ After a restore, log in, open a survey, and check that its images load.
    ./scripts/restore.sh veysur-backup-20260921-020000.tar --no-start
    ```
 
-4. **Change the domain, if it is changing.** Run `./scripts/config-generate.sh`. Existing values become the
-   defaults, so change the domain and accept the rest. It updates the related keys, including
-   `API_S3_PUBLIC_BASE_URL`.
+4. **Change the domain, if it is changing.** Run
+   `./scripts/config-generate.sh --domain new.example.org`. Every other value is kept, and the related keys are
+   updated, including `API_S3_PUBLIC_BASE_URL`.
 5. **Point DNS at the new server**, then start:
 
    ```bash

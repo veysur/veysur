@@ -53,6 +53,7 @@ export class ServiceEventLog extends Service {
   private redisFlushTimer: ReturnType<typeof setInterval> | null = null
   private healthCheckTimer: ReturnType<typeof setInterval> | null = null
   private isShuttingDown = false
+  private pendingWalWrites: Set<Promise<void>> = new Set()
   private eventLogConfig: EventLogConfig | null = null
 
   constructor() {
@@ -106,7 +107,10 @@ export class ServiceEventLog extends Service {
     this.redisFlushTimer = null
     this.healthCheckTimer = null
 
-    const flushAll = this.flushAllMemoryBuffers()
+    // WAL writes first: the flush removes their keys, and the caller closes Redis next.
+    const flushAll = Promise.all(this.pendingWalWrites).then(() =>
+      this.flushAllMemoryBuffers(),
+    )
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<void>((resolve) => {
       timeoutHandle = setTimeout(resolve, 30000)
@@ -183,9 +187,12 @@ export class ServiceEventLog extends Service {
     projectBuffer.push(entry)
     this.memoryBuffer.set(bufferKey, projectBuffer)
 
-    this.writeToRedisWal(entry).catch((err) =>
-      this.logger.error('[EventLog] Redis WAL write error', err),
-    )
+    const walWrite: Promise<void> = this.writeToRedisWal(entry)
+      .catch((err) =>
+        this.logger.error('[EventLog] Redis WAL write error', err),
+      )
+      .finally(() => this.pendingWalWrites.delete(walWrite))
+    this.pendingWalWrites.add(walWrite)
 
     if (projectBuffer.length >= config.memoryBatchSize) {
       this.flushBuffer(bufferKey).catch((err) =>

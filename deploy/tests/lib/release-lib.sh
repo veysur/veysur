@@ -45,7 +45,8 @@ free_port() {
   local p _
   for _ in $(seq 1 100); do
     p=$((RANDOM % 20000 + 20000))
-    (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null || { echo "$p"; return 0; }
+    # Under WSL a connection to a free port can hang instead of being refused.
+    timeout 1 bash -c 'exec 3<>"/dev/tcp/127.0.0.1/$0"' "$p" 2>/dev/null || { echo "$p"; return 0; }
   done
   return 1
 }
@@ -75,29 +76,8 @@ expect_success() {
   "$@" >"$WORK/out" 2>&1 && pass "$desc" || { cat "$WORK/out" >&2; fail "$desc"; }
 }
 
-# The account forms need a proof of work. The api container's Node solves it, so the host needs
-# nothing beyond Docker. Sets BOT_TOKEN; each token is single use.
-solve_bot_check() {
-  local challenge bits min_seconds
-  http POST "$BASE/api/bot-protection/challenge" -H 'Content-Type: application/json' -d '{}'
-  expect_status '200|201' "account bot-check challenge"
-  [ "$(jq -r '.enabled' "$WORK/body")" = true ] || { BOT_TOKEN=""; return 0; }
-  challenge=$(jq -r '.challenge' "$WORK/body") bits=$(jq -r '.bits' "$WORK/body") min_seconds=$(jq -r '.minSeconds' "$WORK/body")
-  BOT_TOKEN=$(dc exec -T -e CHALLENGE="$challenge" -e BITS="$bits" api node -e '
-const { createHash } = require("crypto")
-const { CHALLENGE: challenge, BITS: bits } = process.env
-const zeroBits = (d, n) => {
-  for (let i = 0; i < Math.floor(n / 8); i++) if (d[i] !== 0) return false
-  return n % 8 === 0 || d[Math.floor(n / 8)] >> (8 - (n % 8)) === 0
-}
-let nonce = 0
-while (!zeroBits(createHash("sha256").update(`${challenge}:${nonce}`).digest(), Number(bits))) nonce++
-process.stdout.write(`${challenge}:${nonce}`)
-') || fail "could not solve the bot-check challenge"
-  [ -n "$BOT_TOKEN" ] || fail "the bot-check solution was empty"
-  sleep "$min_seconds"
-  pass "bot-check solved"
-}
+# shellcheck source=bot-check.sh
+source "$(dirname "${BASH_SOURCE[0]}")/bot-check.sh"
 
 login() {
   http POST "$BASE/api/auth-email-password/login" -H 'Content-Type: application/json' \

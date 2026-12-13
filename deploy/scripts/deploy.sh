@@ -52,7 +52,8 @@ info "Checking the API"
 wait_for_api 30 || die "the API did not answer /api/ping. See: ./scripts/veysur.sh logs api"
 
 ok "VeySur is running at $(env_get API_S3_PUBLIC_BASE_URL)"
-if $first_run; then
+# install.sh sets VEYSUR_CREATES_ADMIN when it goes on to create the account itself.
+if $first_run && [ -z "${VEYSUR_CREATES_ADMIN:-}" ]; then
   echo
   echo "No administrator exists yet. Create the first account with:"
   echo "  ./scripts/admin-account-bootstrap.sh --email $(env_get VEYSUR_ADMIN_EMAIL)"

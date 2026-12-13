@@ -100,16 +100,23 @@ Publishing the release is what triggers the Zenodo archive and DOI.
 
 | Test | Proves |
 |---|---|
-| `release-smoke.sh` | A fresh install of the thin package starts: ping, app shells, admin login, container health. It then creates, publishes, answers and exports a survey, round-trips files, and restores a backup. |
+| `release-smoke.sh` | A fresh install of the thin package starts: ping, app shells, admin login, container health. It then creates, publishes, answers and exports a survey, round-trips files, and restores a backup. Last, a second copy is installed with `install.sh --local`. |
 | `release-upgrade.sh` | The previous release upgrades with `update.sh`, keeps its data, and a failed update rolls back. Skipped for the first release. |
 | `release-smoke.sh --browser` | The admin and survey apps work in Chromium. Not a gate yet: it runs as a non-blocking job until it has been stable for ten consecutive runs. |
 
 `release-smoke.yml` runs the same tests on pull requests that touch `deploy/`, and nightly against `master` and against the latest published release. The images are single-architecture (`linux/amd64`), so there is no arm64 run.
 
-Run them locally with Docker, `curl` and `jq`. Build the thin package first, then pass it in:
+Run them locally with one command, which downloads the latest release and the one before it:
 
 ```bash
-deploy/scripts/release-package.sh 0.0.0-smoke
+pnpm test:release              # the published release
+pnpm test:release --checkout   # a package and images built from this checkout
+```
+
+It needs Docker, `curl` and `jq`, and Node for the browser checks. `--help` lists the other options. To test
+a package you already have:
+
+```bash
 deploy/tests/release-smoke.sh --tarball deploy/dist/veysur-0.0.0-smoke.tar.gz
 deploy/tests/release-upgrade.sh --from-tarball <previous veysur-X.Y.Z.tar.gz>
 ```

@@ -63,11 +63,23 @@ VeySur suits surveys where you know, or want to control, who answers:
 
 **Hosted:** create an account at [veysur.com](https://veysur.com).
 
-**Self-hosted:** you need a Linux or other Unix-like server (e.g. macOS) with Docker (Compose 2.22 or
+**Try it on your own machine:** no domain or server needed, only Docker (Compose 2.22 or later), 3 GB of
+RAM, 10 GB of free disk and ports 80 and 443 free.
+
+```bash
+curl -fLO https://github.com/veysur/veysur/releases/latest/download/veysur.tar.gz
+tar -xzf veysur.tar.gz && cd veysur
+./install.sh --local --email you@example.com
+```
+
+Open https://localhost, accept the browser's certificate warning and sign in with the password the script
+printed. If the ports are taken, see [docs/tls.md](./docs/tls.md#try-it-locally). On Windows, see
+[installing under WSL](./docs/deployment.md#windows-wsl).
+
+**Self-hosted:** you need a Linux server (macOS should work but we don't test it) with Docker (Compose 2.22 or
 later), 3 GB of RAM, 10 GB of free disk, and a domain name pointing at it with ports 80 and 443 open.
 You can install without an email service, but you need an SMTP relay to run VeySur properly, for
-password resets and invitations. You can add it later. On Windows, install under WSL (Windows
-Subsystem for Linux); we don't provide Windows-specific instructions beyond that.
+password resets and invitations. You can add it later.
 
 The commands below always download the latest release. `veysur.tar.gz` is small and pulls the
 container images from `ghcr.io/veysur` during install. `veysur-with-images.tar.gz` bundles the images,
@@ -76,11 +88,9 @@ for servers without access to that registry. Take one of these under **Assets** 
 GitHub adds to every release. Then install:
 
 ```bash
-wget https://github.com/veysur/veysur/releases/latest/download/veysur.tar.gz
+curl -fLO https://github.com/veysur/veysur/releases/latest/download/veysur.tar.gz
 tar -xzf veysur.tar.gz && cd veysur
-./install.sh                                                  # asks a few questions and starts VeySur
-./scripts/admin-account-bootstrap.sh --email you@example.com  # creates the first administrator
-./scripts/veysur.sh mail-test you@example.com                 # checks that e-mail is sent
+./install.sh --domain surveys.example.org --email you@example.com
 ```
 
 Then open your domain in a browser and sign in with the password the script printed.

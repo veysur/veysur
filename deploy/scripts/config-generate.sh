@@ -8,19 +8,30 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 ASSUME_YES=false
-NON_INTERACTIVE=false
+INTERACTIVE=false
+UNATTENDED=false
 DOMAIN_ARG=""
+TLS_ARG=""
+EMAIL_ARG=""
 DEV_MODE=false
+LOCAL_MODE=false
 
 usage() {
   cat <<USAGE
-Usage: $0 [--domain <domain>] [--yes] [--non-interactive]
+Usage: $0 [--domain <domain> | --local] [options]
 
-  --domain <domain>   Primary domain (skips that prompt)
-  --yes, -y           Write without asking for confirmation
-  --non-interactive   Accept every default; generate every empty secret
+Takes the default for everything not given, keeping the values already in .env.
+
+  --domain <domain>   Primary domain
+  --local             Trial on this machine: https://localhost with a local certificate
+  --email <email>     Administrator e-mail
+  --tls <mode>        auto (Let's Encrypt, the default), custom (your certificate in certs/),
+                      internal (local test certificate) or none (a load balancer terminates TLS)
+  --interactive       Ask about every setting and confirm before writing
+  --yes, -y           Never ask anything
+  --non-interactive   Same as --yes
   --dev               Local development settings (localhost, plain HTTP on 8080,
-                      generated secrets); implies --non-interactive
+                      generated secrets)
   --help, -h          Show this help
 
 Environment: VEYSUR_HTTP_PORT and VEYSUR_HTTPS_PORT override the published host ports.
@@ -31,13 +42,28 @@ USAGE
 while [ $# -gt 0 ]; do
   case $1 in
     --domain) DOMAIN_ARG=$2; shift 2 ;;
-    --yes | -y) ASSUME_YES=true; shift ;;
-    --non-interactive) NON_INTERACTIVE=true; ASSUME_YES=true; shift ;;
-    --dev) DEV_MODE=true; NON_INTERACTIVE=true; ASSUME_YES=true; DOMAIN_ARG=localhost; shift ;;
+    --email) EMAIL_ARG=$2; shift 2 ;;
+    --tls) TLS_ARG=$2; shift 2 ;;
+    --interactive) INTERACTIVE=true; shift ;;
+    --yes | -y | --non-interactive) ASSUME_YES=true; UNATTENDED=true; shift ;;
+    --local) LOCAL_MODE=true; DOMAIN_ARG=localhost; shift ;;
+    --dev) DEV_MODE=true; ASSUME_YES=true; UNATTENDED=true; DOMAIN_ARG=localhost; shift ;;
     --help | -h) usage; exit 0 ;;
     *) usage >&2; die "unknown option: $1" ;;
   esac
 done
+
+case $TLS_ARG in
+  "") tls_arg_choice="" ;;
+  auto) tls_arg_choice=1 ;;
+  custom) tls_arg_choice=2 ;;
+  internal) tls_arg_choice=3 ;;
+  none) tls_arg_choice=4 ;;
+  *) die "--tls must be auto, custom, internal or none" ;;
+esac
+NON_INTERACTIVE=true
+! $INTERACTIVE || NON_INTERACTIVE=false
+$INTERACTIVE || ASSUME_YES=true
 
 preflight
 command -v openssl >/dev/null 2>&1 || die "openssl is required to generate keys"
@@ -86,38 +112,69 @@ ask_secret() {
   fi
 }
 
+# A first install needs to know where it will be served: ask only that.
+if [ -z "$DOMAIN_ARG" ] && [ ! -f "$ENV_FILE" ] && ! $INTERACTIVE; then
+  { ! $UNATTENDED && [ -t 0 ]; } || die "pass --domain <domain>, or --local to try VeySur on this machine"
+  read -r -p "Domain for VeySur (press Enter to try it on this machine): " DOMAIN_ARG || true
+  if [ -z "$DOMAIN_ARG" ] || [ "$DOMAIN_ARG" = localhost ]; then
+    LOCAL_MODE=true
+    DOMAIN_ARG=localhost
+  fi
+fi
+
+# --local must not turn a real install's settings into trial ones
+if $LOCAL_MODE && [ -f "$ENV_FILE" ] && [ "$(env_get API_WEB_DOMAIN)" != localhost ]; then
+  die "$ENV_FILE is already configured for another domain; --local would overwrite it"
+fi
+
 echo "${BLUE}VeySur configuration${NC}"
+$NON_INTERACTIVE || echo "Press Enter to accept the default shown in [brackets]. Only the domain needs your own value."
 echo
 
 # --- domain and TLS -------------------------------------------------------
+previous_domain=$(current API_WEB_DOMAIN)
 [ -z "$DOMAIN_ARG" ] || env_set API_WEB_DOMAIN "$DOMAIN_ARG" "$WORK"
 # Host ports can be overridden from the environment, for example when 80 is taken.
 [ -z "${VEYSUR_HTTP_PORT:-}" ] || env_set VEYSUR_HTTP_PORT "$VEYSUR_HTTP_PORT" "$WORK"
 [ -z "${VEYSUR_HTTPS_PORT:-}" ] || env_set VEYSUR_HTTPS_PORT "$VEYSUR_HTTPS_PORT" "$WORK"
 ask API_WEB_DOMAIN "Primary domain (no scheme)" "veysur.example.com"
 domain=$(current API_WEB_DOMAIN)
+# Moving a local trial to a real domain: drop the trial's placeholder address.
+leaving_local=false
+if [ "$previous_domain" = localhost ] && [ "$domain" != localhost ]; then
+  leaving_local=true
+  [ "$(current VEYSUR_ADMIN_EMAIL)" != admin@localhost ] || env_set VEYSUR_ADMIN_EMAIL "" "$WORK"
+fi
+[ -z "$EMAIL_ARG" ] || env_set VEYSUR_ADMIN_EMAIL "$EMAIL_ARG" "$WORK"
 env_set API_DOMAIN "$domain" "$WORK"
 env_set API_CORS_ALLOWED_DOMAINS "$domain" "$WORK"
 
-if ! getent hosts "$domain" >/dev/null 2>&1; then
+if command -v getent >/dev/null 2>&1 && ! getent hosts "$domain" >/dev/null 2>&1; then
   warn "$domain does not resolve yet. Let's Encrypt needs it to point at this host."
 fi
 
-echo
-echo "TLS mode:"
-echo "  1) Let's Encrypt, automatic (public domain, ports 80 and 443 open)"
-echo "  2) My own certificate (place tls.crt and tls.key in deploy/certs/)"
-echo "  3) Local test certificate (browsers will warn)"
-echo "  4) None, a load balancer in front terminates TLS"
+if $INTERACTIVE; then
+  echo
+  echo "TLS mode:"
+  echo "  1) Let's Encrypt, automatic (public domain, ports 80 and 443 open)"
+  echo "  2) My own certificate (place tls.crt and tls.key in deploy/certs/)"
+  echo "  3) Local test certificate (browsers will warn)"
+  echo "  4) None, a load balancer in front terminates TLS"
+fi
 case "$(current VEYSUR_TLS_SNIPPET)" in
   *custom*) tls_default=2 ;; *internal*) tls_default=3 ;; *none*) tls_default=4 ;; *) tls_default=1 ;;
 esac
-if $NON_INTERACTIVE; then tls_choice=$tls_default; else
+! $leaving_local || tls_default=1
+if [ -n "$tls_arg_choice" ]; then tls_choice=$tls_arg_choice
+elif $LOCAL_MODE; then tls_choice=3
+elif $NON_INTERACTIVE; then tls_choice=$tls_default
+else
   read -r -p "Choose [${tls_default}]: " tls_choice || true
   tls_choice=${tls_choice:-$tls_default}
 fi
 case $tls_choice in
   1) env_set VEYSUR_TLS_SNIPPET ./caddy/tls-auto.caddy "$WORK"; env_set VEYSUR_SITE_ADDRESS "" "$WORK"
+     [ -z "$EMAIL_ARG" ] || env_set VEYSUR_ACME_EMAIL "$EMAIL_ARG" "$WORK"
      ask VEYSUR_ACME_EMAIL "Contact e-mail for Let's Encrypt" "$(current VEYSUR_ADMIN_EMAIL || true)"
      [ -n "$(current VEYSUR_ACME_EMAIL)" ] || env_set VEYSUR_ACME_EMAIL "admin@$domain" "$WORK" ;;
   2) env_set VEYSUR_TLS_SNIPPET ./caddy/tls-custom.caddy "$WORK"; env_set VEYSUR_SITE_ADDRESS "" "$WORK" ;;
@@ -144,10 +201,12 @@ fi
 # --- file storage ---------------------------------------------------------
 # Local disk needs nothing. S3 keeps files in your own bucket and needs the
 # endpoint, buckets and an access key; see docs/storage.md for the bucket policy.
-echo
-echo "File storage:"
-echo "  1) Local disk (Docker volume)"
-echo "  2) S3-compatible service (AWS S3, RustFS, ...)"
+if $INTERACTIVE; then
+  echo
+  echo "File storage:"
+  echo "  1) Local disk (Docker volume)"
+  echo "  2) S3-compatible service (AWS S3, RustFS, ...)"
+fi
 if [ "$(current API_S3_TYPE)" = s3 ]; then storage_default=2; else storage_default=1; fi
 if $DEV_MODE; then storage_choice=1
 elif $NON_INTERACTIVE; then storage_choice=$storage_default
@@ -195,7 +254,7 @@ if [ -n "$(current API_MAIL_HOST)" ]; then
   ask API_MAIL_ADDRESS_FROM "Sender address (your relay must allow it)" "no-reply@$domain"
   smtp_password=$(read_secret "SMTP password (Enter keeps the current value)")
   [ -z "$smtp_password" ] || env_set API_MAIL_AUTH_PASS "$smtp_password" "$WORK"
-  if ! timeout 5 bash -c "</dev/tcp/$(current API_MAIL_HOST)/$(current API_MAIL_PORT)" 2>/dev/null; then
+  if command -v timeout >/dev/null 2>&1 && ! timeout 5 bash -c "</dev/tcp/$(current API_MAIL_HOST)/$(current API_MAIL_PORT)" 2>/dev/null; then
     warn "cannot connect to $(current API_MAIL_HOST):$(current API_MAIL_PORT) from this host"
   fi
 else
@@ -216,8 +275,8 @@ if [ -z "$(current API_ENCRYPTION_PRIVATE_KEY)" ]; then
   key_password=$(random_hex 24)
   private_pem=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -aes256 -pass pass:"$key_password" 2>/dev/null)
   public_pem=$(printf '%s\n' "$private_pem" | openssl rsa -pubout -passin pass:"$key_password" 2>/dev/null)
-  env_set API_ENCRYPTION_PRIVATE_KEY "$(printf '%s\n' "$private_pem" | base64 -w 0)" "$WORK"
-  env_set API_ENCRYPTION_PUBLIC_KEY "$(printf '%s\n' "$public_pem" | base64 -w 0)" "$WORK"
+  env_set API_ENCRYPTION_PRIVATE_KEY "$(printf '%s\n' "$private_pem" | base64 | tr -d '\n')" "$WORK"
+  env_set API_ENCRYPTION_PUBLIC_KEY "$(printf '%s\n' "$public_pem" | base64 | tr -d '\n')" "$WORK"
   env_set API_ENCRYPTION_PRIVATE_KEY_PASSWORD "$key_password" "$WORK"
 fi
 
@@ -259,7 +318,7 @@ if [ -f "$ENV_FILE" ]; then
   echo "Changes to $ENV_FILE (secret values hidden):"
   diff -u <(mask_secrets <"$ENV_FILE") <(mask_secrets <"$WORK") | tail -n +3 || true
 else
-  echo "This will create $ENV_FILE."
+  echo "Creating $ENV_FILE."
 fi
 if ! $ASSUME_YES; then
   read -r -p "Write it? [y/N] " confirm || true

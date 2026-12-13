@@ -56,7 +56,7 @@ if $DRY_RUN; then
 fi
 
 info "Creating account"
-output=$(compose exec -T -e API_TASK=user -e API_ACTION=createAccount -e API_TASK_JSON="$options" api "${run_api[@]}" 2>&1) || {
+output=$(compose exec -T -e API_TASK=user -e API_ACTION=createAccount -e API_TASK_JSON="$options" api ${run_api[@]+"${run_api[@]}"} 2>&1) || {
   echo "$output"
   die "account creation failed"
 }
@@ -71,7 +71,7 @@ generated_password=$(field password)
 
 env_set API_PROJECT_OWNER_ID "$user_id"
 info "Recreating ${recreate[*]} to pick up the project owner"
-compose up -d --wait "${recreate[@]}"
+compose up -d --wait ${recreate[@]+"${recreate[@]}"}
 
 ok "Administrator created"
 echo "  Email:    $(field email)"

@@ -10,8 +10,9 @@ transactional service.
 
 ## Configure the relay
 
-`config-generate.sh` asks for the host, port, username, password and sender address, and warns if it cannot
-connect. To change them later, edit `.env` and run `./scripts/deploy.sh`.
+Set the keys below in `.env`, then run `./scripts/config-generate.sh`, which sets the TLS mode from the port and
+warns if it cannot connect, and `./scripts/deploy.sh`. Or run `./scripts/config-generate.sh --interactive` to be
+asked for them.
 
 | Key | Default | Purpose |
 |---|---|---|

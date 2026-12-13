@@ -172,7 +172,7 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "find /tmp/task-manager-heartbeat -mmin -12 | grep -q ."]
-      interval: 60s
+      interval: 10s
       timeout: 5s
       retries: 3
       start_period: 15m

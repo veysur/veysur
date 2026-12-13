@@ -511,3 +511,32 @@ describe('ServiceEventLog.writeEntriesToDb() duplicate handling', () => {
     ).rejects.toThrow('connection lost')
   })
 })
+
+describe('ServiceEventLog.shutdown()', () => {
+  it('waits for in-flight Redis WAL writes, then saves the buffered events', async () => {
+    const { service, p } = makeWalService()
+    const order: string[] = []
+    let finishWrite = () => {}
+    p.writeToRedisWal = () =>
+      new Promise<void>((resolve) => {
+        finishWrite = () => {
+          order.push('wal')
+          resolve()
+        }
+      })
+    asPrivate<ServiceEventLog, { writeEntriesToDb: () => Promise<void> }>(
+      service,
+    ).writeEntriesToDb = async () => {
+      order.push('db')
+    }
+
+    await service.log({ action: 'user.create' })
+    const done = service.shutdown()
+    await Promise.resolve()
+    expect(order).toEqual([])
+
+    finishWrite()
+    await done
+    expect(order).toEqual(['wal', 'db'])
+  })
+})

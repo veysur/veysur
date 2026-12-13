@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cspell:ignore tmpfile nproc proc meminfo uroot
+# cspell:ignore tmpfile nproc proc meminfo uroot getconf NPROCESSORS ONLN
 # Shared helpers for the operator scripts. Source, do not execute.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)"
@@ -65,12 +65,13 @@ preflight() {
     problems=1
   fi
 
-  cpus=$(nproc 2>/dev/null || echo 1)
+  cpus=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
   if [ "$cpus" -lt 2 ]; then
     warn "$cpus CPU core; at least 2 are recommended"
   fi
 
-  free_gb=$(df -Pk "$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /)" 2>/dev/null | awk 'NR==2 {print int($4 / 1048576)}')
+  # Docker Desktop keeps its data in a VM, so the folder may not exist on this host.
+  free_gb=$(df -Pk "$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /)" 2>/dev/null | awk 'NR==2 {print int($4 / 1048576)}' || true)
   if [ -n "${free_gb:-}" ] && [ "$free_gb" -lt 10 ]; then
     warn "only ${free_gb} GB free for Docker data; at least 10 GB is required"
     problems=1
@@ -82,8 +83,15 @@ preflight() {
 }
 
 # True when something accepts TCP connections on this host's port.
+# Under WSL a connection to a free port can hang instead of being refused, so it is
+# given one second. Stock macOS has no timeout command, and refuses at once.
 port_in_use() {
-  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+  local probe='exec 3<>"/dev/tcp/127.0.0.1/$0"'
+  if command -v timeout >/dev/null 2>&1; then
+    timeout 1 bash -c "$probe" "$1" 2>/dev/null
+  else
+    bash -c "$probe" "$1" 2>/dev/null
+  fi
 }
 
 # Warns, without failing, when a host port the stack publishes is already taken.
@@ -274,8 +282,8 @@ mysql_app_databases() {
 # Writes a gzipped dump of the application databases to FILE. On failure or an
 # implausibly small dump, removes FILE and returns 1.
 mysql_dump_to() {
-  local file=$1 dbs=()
-  mapfile -t dbs < <(mysql_app_databases)
+  local file=$1 db dbs=()
+  while IFS= read -r db; do dbs+=("$db"); done < <(mysql_app_databases)
   [ ${#dbs[@]} -gt 0 ] || return 1
   if ! compose exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers --databases "$@"' sh "${dbs[@]}" | gzip >"$file" \
     || [ "$(gzip -dc "$file" | wc -c)" -lt 1000 ]; then

@@ -16,6 +16,17 @@ mounts into Caddy. `config-generate.sh` sets it for you.
 
 Certificates and ACME state live in the `veysur-caddy-data` volume and survive restarts.
 
+## Try it locally
+
+`./install.sh --local` serves https://localhost with the local certificate and accepts every default. It only
+applies to a first install. If ports 80 or 443 are taken, choose others:
+
+```bash
+VEYSUR_HTTP_PORT=8081 VEYSUR_HTTPS_PORT=8443 ./install.sh --local
+```
+
+Add `--email you@example.com` to create the administrator too. Then open https://localhost:8443. Links in e-mails do not include a non-standard port, so this is for trials only.
+
 ## Notes
 
 - **Automatic mode needs a publicly issuable name.** `localhost` and other private names never qualify, so
