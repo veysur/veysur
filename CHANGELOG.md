@@ -5,6 +5,16 @@ released together under a single version number (see `.changeset/README.md`). Th
 the canonical release history; the identical entry is duplicated into each package's own
 `CHANGELOG.md` by [Changesets](https://github.com/changesets/changesets).
 
+## 0.16.0
+
+### Minor Changes
+
+- 1ede9c5: The question type dialog now shows categories first, then the types in the chosen category. Choice questions ask for the selection rule in their own step, and changing type now saves it. The dialog no longer asks for randomise, input size or columns.
+
+### Patch Changes
+
+- 1ede9c5: Sorting on a number field now orders numerically instead of as text.
+
 ## 0.15.0
 
 ### Minor Changes
