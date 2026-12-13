@@ -15,6 +15,7 @@ module.exports = {
     { name: 'common' },
     { name: 'theme' },
     { name: 'docsite' },
+    { name: 'editor' },
     { name: 'external' },
     { name: 'test' },
     { name: 'deps' },

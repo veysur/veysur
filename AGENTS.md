@@ -120,6 +120,9 @@ Implement features on a feature branch and squash merge into `master` only once
 they are covered by automated tests and documented. Small fixes may go straight
 to `master`.
 
+**A user-facing change needs a changeset** (`pnpm changeset`) in the same branch or commit,
+including small fixes committed straight to `master`.
+
 ## Releases
 
 Versioned via [Changesets](https://github.com/changesets/changesets); `veysur-app`,
