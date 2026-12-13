@@ -87,7 +87,7 @@ mv "$archive.partial" "$archive"
 
 if [ "$KEEP" -gt 0 ]; then
   # shellcheck disable=SC2012
-  ls -1t "$OUT_DIR"/veysur-backup-*.tar 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f --
+  ls -1t "$OUT_DIR"/veysur-backup-*.tar 2>/dev/null | tail -n +$((KEEP + 1)) | while IFS= read -r old; do rm -f -- "$old"; done
 fi
 
 ok "Backup: $archive ($(du -h "$archive" | cut -f1))"

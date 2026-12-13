@@ -53,4 +53,4 @@ fi
 env_args=(-e API_TASK="$TASK" -e API_ACTION="$ACTION")
 [ -z "$OPTIONS_JSON" ] || env_args+=(-e API_TASK_JSON="$OPTIONS_JSON")
 
-compose exec -T "${env_args[@]}" api "${run_api[@]}"
+compose exec -T ${env_args[@]+"${env_args[@]}"} api ${run_api[@]+"${run_api[@]}"}

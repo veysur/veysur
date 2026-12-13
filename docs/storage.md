@@ -95,7 +95,7 @@ Create a user or key with this policy for both buckets, and note its access key 
 ### 4. Configure VeySur
 
 ```bash
-./scripts/config-generate.sh
+./scripts/config-generate.sh --interactive
 ```
 
 Choose **2) S3-compatible service** at the file storage question, then enter the endpoint, region, bucket

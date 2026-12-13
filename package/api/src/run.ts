@@ -1,6 +1,7 @@
 import './sentry'
 import { server } from './server'
 import { modelManager } from './model-manager'
+import type { ServiceEventLog } from './model/service/ServiceEventLog'
 
 const env: NodeJS.ProcessEnv = process && process.env ? process.env : {}
 
@@ -33,6 +34,8 @@ const taskAction = API_ACTION ? API_ACTION : 'run'
         `[Task] Completed ${API_TASK}.${taskAction}` +
           (result !== undefined ? `: ${JSON.stringify(result)}` : ''),
       )
+      // A server flushes the event log in a shutdown handler; a task has none.
+      await (modelManager.services.eventLog as ServiceEventLog).shutdown()
       await modelManager.shutdown()
     }
   } catch (error) {

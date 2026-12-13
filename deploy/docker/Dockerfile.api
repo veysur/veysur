@@ -136,7 +136,7 @@ USER nodejs
 EXPOSE 3838
 
 # Health check using API ping endpoint
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=120s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3838/api/ping', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
 
 WORKDIR /app/package/api

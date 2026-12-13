@@ -101,7 +101,8 @@ free_port() {
   local p _
   for _ in $(seq 1 100); do
     p=$((RANDOM % 20000 + 20000))
-    (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null || { echo "$p"; return 0; }
+    # Under WSL a connection to a free port can hang instead of being refused.
+    timeout 1 bash -c 'exec 3<>"/dev/tcp/127.0.0.1/$0"' "$p" 2>/dev/null || { echo "$p"; return 0; }
   done
   return 1
 }
@@ -216,9 +217,13 @@ ADMIN_EMAIL="admin@veysur-s3test.example"
 ADMIN_PASSWORD="Test-$(openssl rand -hex 8)-Aa1!"
 expect_success "admin account created" ops admin-account-bootstrap.sh --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD"
 
+# shellcheck source=lib/bot-check.sh
+source "$SRC_DEPLOY/tests/lib/bot-check.sh"
+
 login() {
+  solve_bot_check
   http POST "$BASE/api/auth-email-password/login" -H 'Content-Type: application/json' \
-    -d "$(jq -n --arg e "$ADMIN_EMAIL" --arg p "$ADMIN_PASSWORD" '{email:$e,password:$p}')"
+    -d "$(jq -n --arg e "$ADMIN_EMAIL" --arg p "$ADMIN_PASSWORD" --arg t "$BOT_TOKEN" '{email:$e,password:$p,botCheck:{token:$t}}')"
   expect_status 200 "login"
   TOKEN=$(jq -r '.jwt.token' "$WORK/body")
   PROJECT=$(jq -r '(.user.projectOwn[0]._id) // "default"' "$WORK/body")

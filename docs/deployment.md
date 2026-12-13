@@ -23,36 +23,49 @@ Take `veysur.tar.gz` from **Assets**, not the "Source code" archive that GitHub 
 which is the whole repository and has no top-level `install.sh`. Then:
 
 ```bash
-wget https://github.com/veysur/veysur/releases/latest/download/veysur.tar.gz
+curl -fLO https://github.com/veysur/veysur/releases/latest/download/veysur.tar.gz
 tar -xzf veysur.tar.gz && cd veysur
-./install.sh
+./install.sh --domain surveys.example.org --email you@example.com
 ```
+
+That installs with automatic HTTPS, creates the first administrator and prints its password once. Everything
+else takes its default, and nothing is asked.
 
 Each release also attaches `veysur.tar.gz` and `veysur-with-images.tar.gz` under those fixed names, so this
 link never needs editing. To install a specific version, replace `latest/download` with `download/vX.Y.Z` and
 take the matching `veysur-X.Y.Z.tar.gz`.
 
-`install.sh` offers to install Docker if it is missing, loads any bundled image archives, then runs the two
-scripts below. `--yes --domain <domain>` makes it non-interactive. Images are pulled from `ghcr.io/veysur` at
-install time; see "Install from source" below to build them locally instead.
+| Option | Effect |
+|---|---|
+| `--domain <domain>` | Serve VeySur at this domain |
+| `--local` | Try it on your own machine at https://localhost, see [tls.md](./tls.md#try-it-locally) |
+| `--email <email>` | Create the first administrator |
+| `--tls <mode>` | `auto` (default), `custom`, `internal` or `none`, see [tls.md](./tls.md) |
+| `--interactive` | Ask about every setting, including mail and file storage |
+| `--yes` | Never ask anything; install Docker if missing |
 
-1. **`scripts/config-generate.sh`** asks for the domain, TLS mode, administrator e-mail and SMTP relay,
-   generates every secret and the field-encryption key pair, and writes `.env` (mode 0600) after showing a diff
-   with secrets hidden. It is re-runnable: existing values become the defaults. It also sizes MySQL's memory
-   limit and InnoDB buffer pool up automatically on hosts with more than the minimum RAM (see
-   [configuration.md](./configuration.md)).
+With neither `--domain` nor `--local`, `install.sh` asks for the domain; press Enter for a local trial.
+
+`install.sh` loads any bundled image archives, then runs the two scripts below. If Docker is missing it offers
+to install it on Linux, and links to Docker Desktop on macOS and WSL. Images are pulled from `ghcr.io/veysur`
+at install time; see "Install from source" below to build them locally instead.
+
+1. **`scripts/config-generate.sh`** generates every secret and the field-encryption key pair and writes `.env`
+   (mode 0600). It is re-runnable: values already in `.env` are kept, and it shows what changes with secrets
+   hidden. It takes the same options as `install.sh`. It also sizes MySQL's memory limit and InnoDB buffer
+   pool up on hosts with more than the minimum RAM (see [configuration.md](./configuration.md)).
 2. **`scripts/deploy.sh`** starts MySQL and Redis, runs migrations, starts the rest and checks `/api/ping`.
    It is idempotent, so re-run it after editing `.env`. `--dry-run` prints the resolved configuration with
    secrets hidden and the pending migrations.
 
-Then create the first account:
+To create the first account later:
 
 ```bash
 ./scripts/admin-account-bootstrap.sh --email you@example.com
 ```
 
-It prints a generated password once and writes `API_PROJECT_OWNER_ID` to `.env`. Once mail is configured, check it
-with `./scripts/veysur.sh mail-test you@example.com`.
+It writes `API_PROJECT_OWNER_ID` to `.env`. To send e-mail, set the `API_MAIL_*` keys ([email.md](./email.md)),
+then check them with `./scripts/veysur.sh mail-test you@example.com`.
 
 Pre-flight refuses to continue below 3 GB RAM or 10 GB free disk (`VEYSUR_SKIP_PREFLIGHT=1` to override).
 `deploy.sh` and `update.sh` warn if a published port is already taken. They do not stop.
@@ -60,7 +73,7 @@ Pre-flight refuses to continue below 3 GB RAM or 10 GB free disk (`VEYSUR_SKIP_P
 ### Behind a reverse proxy
 
 To run your own proxy on 80 and 443, set `VEYSUR_HTTP_PORT` (and `VEYSUR_HTTPS_PORT`) to free host ports in the
-environment of `config-generate.sh`, choose the plain HTTP option, and let the proxy terminate TLS and forward to
+environment of `install.sh`, pass `--tls none`, and let the proxy terminate TLS and forward to
 `VEYSUR_HTTP_PORT`. Users must still reach the site on the standard ports at `https://<domain>`. Serving users
 directly on a non-standard port is not supported: links in emails do not include the port. Use
 development mode (`docs/development.md`) for local work on other ports.
@@ -69,6 +82,19 @@ The proxy must pass `/embed/` through unchanged. The survey embed pages are fram
 sends `frame-ancestors *` for that path only. A proxy that adds `X-Frame-Options` or its own
 `Content-Security-Policy` to `/embed/` stops embedded surveys from displaying.
 
+### Windows (WSL)
+
+You can try VeySur on Windows under WSL (Windows Subsystem for Linux):
+
+1. In PowerShell, run `wsl --install`, restart, and open the Linux terminal it adds.
+2. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) and turn on WSL
+   integration for that distribution in its settings.
+3. In the Linux terminal, run the commands above from your home folder, not under `/mnt/c`.
+4. Open https://localhost in your Windows browser.
+
+If Windows already uses port 80 or 443, choose others, see [tls.md](./tls.md#try-it-locally). This is for trying
+VeySur. To host it for other people, use a Linux server.
+
 ## Install from source
 
 No tarball, no registry pull, clone the repository and build the two images locally:
@@ -76,7 +102,7 @@ No tarball, no registry pull, clone the repository and build the two images loca
 ```bash
 git clone https://github.com/veysur/veysur.git && cd veysur/deploy
 docker compose build
-./scripts/config-generate.sh
+./scripts/config-generate.sh --domain surveys.example.org
 ./scripts/deploy.sh
 ./scripts/admin-account-bootstrap.sh --email you@example.com
 ```

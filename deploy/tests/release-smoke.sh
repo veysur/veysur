@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cspell:ignore healthchecks retag retagged
+# cspell:ignore healthchecks retag retagged skfm
 # Fresh-install smoke test of a release package.
 #
 # Unpacks the operator tarball (the shipped package, not the repo checkout) into a temporary
@@ -175,5 +175,32 @@ if dc logs api task-manager 2>&1 | grep -q 'Duplicate entry'; then
   fail "api or task-manager logged a duplicate-key error"
 fi
 pass "no duplicate-key errors in the api or task-manager logs"
+
+# The trial a newcomer runs first, from a clean copy. Packages before it lack --local.
+if ! grep -q -- '--local' "$WORK/veysur/install.sh"; then
+  echo "This package has no install.sh --local; skipping the local trial."
+elif $KEEP; then
+  echo "Skipping the local trial so the stack above can be kept."
+else
+  say "Local trial (install.sh --local)"
+  dc --profile tools down -v --remove-orphans >/dev/null 2>&1 || fail "could not remove the first stack"
+  mkdir "$WORK/local"
+  tar -xzf "$TARBALL" -C "$WORK/local" || fail "could not unpack the tarball again"
+  PKG="$WORK/local/veysur"
+  export VEYSUR_ENV_FILE="$PKG/.env" COMPOSE_PROJECT_NAME="veysur-smoke-local-$$"
+  env_set VEYSUR_IMAGE_REGISTRY "$IMAGE_REGISTRY" "$PKG/.env.example"
+  env_set VEYSUR_IMAGE_TAG "$IMAGE_TAG" "$PKG/.env.example"
+  VEYSUR_HTTP_PORT=$(free_port) || fail "no free port found"
+  VEYSUR_HTTPS_PORT=$(free_port) || fail "no free port found"
+  export VEYSUR_HTTP_PORT VEYSUR_HTTPS_PORT
+  BASE="https://localhost:$VEYSUR_HTTPS_PORT"
+
+  expect_success "install.sh --local --email" ops install.sh --local --email "$ADMIN_EMAIL" </dev/null
+  grep -q 'Password: ' "$WORK/out" && pass "the installer printed the administrator password" || fail "no administrator password in the output"
+  [ -n "$(env_get API_PROJECT_OWNER_ID)" ] && pass "the administrator owns the project" || fail "API_PROJECT_OWNER_ID is empty"
+  retry 30 2 "/api/ping returns 200 over HTTPS" curl -skfm 10 "$BASE/api/ping"
+  expect_success "install.sh --local again" ops install.sh --local --email "$ADMIN_EMAIL" </dev/null
+  grep -q 'already exists' "$WORK/out" && pass "a second run keeps the administrator" || fail "a second run did not report the existing administrator"
+fi
 
 say "All checks passed ($PASSED)"

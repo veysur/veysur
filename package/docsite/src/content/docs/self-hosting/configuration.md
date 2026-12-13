@@ -5,13 +5,13 @@ description: Where the settings of a self-hosted installation live and where to 
 
 ## Environment file
 
-All settings live in `.env` in the installation directory. Generate or change them with:
+All settings live in `.env` in the installation directory. Edit it, or be asked about each setting with:
 
 ```bash
-./scripts/config-generate.sh
+./scripts/config-generate.sh --interactive
 ```
 
-The script keeps existing values as defaults, so it can be re-run safely. Apply a change to the running stack with `./scripts/deploy.sh`.
+The script keeps existing values, so it can be re-run safely. Apply a change to the running stack with `./scripts/deploy.sh`.
 
 ## Main areas
 
