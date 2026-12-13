@@ -14,7 +14,7 @@ BASE=${1:-$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)}
 [[ -n "$BASE" ]] || { echo "No release tag found, skipping the changeset coverage check."; exit 0; }
 
 # feat/fix in a package scope; release, deps, tooling, docs and refactors never need an entry.
-PATTERN='^(feat|fix)\((app|api|common|theme|docsite)\)!?: '
+PATTERN='^(feat|fix)\((app|api|common|theme|docsite|editor)\)!?: '
 
 UNCOVERED=()
 while read -r hash subject; do
