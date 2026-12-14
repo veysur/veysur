@@ -10,6 +10,11 @@ your own server.
 
 [Admin guide](https://docs.veysur.com) · [Self-host](#get-started) · [Contributing](./CONTRIBUTING.md)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/survey-editor-dark.png">
+  <img src="docs/images/survey-editor-light.png" alt="The VeySur survey editor: a list of groups and questions, the survey itself, and the settings of the selected question">
+</picture>
+
 ## What it is for
 
 VeySur suits surveys where you know, or want to control, who answers:
