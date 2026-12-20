@@ -11,6 +11,7 @@ REST API server built with @datacapy/server framework and TypeScript. Provides b
 - `pnpm test:integration` - Run the MySQL integration suites (starts a throwaway MySQL; needs Docker).
 - `pnpm test:integration:down` - Stop/remove that MySQL container.
 - `pnpm test:all` - Unit tests, then the integration suites.
+- `pnpm bench:db` - MySQL vs MongoDB datasource benchmark (needs Docker); see `docs/db-benchmark.md`.
 - `pnpm format` - Format code with Prettier
 - `pnpm clean` - Clean dist/ directory
 

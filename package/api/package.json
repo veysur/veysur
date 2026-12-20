@@ -25,6 +25,8 @@
     "test:watch": "./script/test.sh --watch",
     "test:integration": "./script/test-integration.sh",
     "test:integration:down": "docker compose -f docker-compose.test.yml down",
+    "bench:db": "./script/bench-db.sh",
+    "bench:db:down": "docker compose -f docker-compose.bench-mongo.yml down && docker compose -f docker-compose.test.yml down",
     "test:all": "pnpm test && pnpm test:integration",
     "typecheck": "tsc --noEmit",
     "typecheck:selfhosted": "DEPLOYMENT_MODE=self-hosted tsc -p tsconfig.selfhosted.json --noEmit",
