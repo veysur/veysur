@@ -38,6 +38,16 @@ describe('StatsQueryBuilder', () => {
     expect(query.$and).toBeUndefined()
   })
 
+  test('a search of only spaces adds no condition', async () => {
+    const { query } = await StatsQueryBuilder.build(
+      { ...baseParams, search: '   ' },
+      mockRepoParticipant as never,
+    )
+
+    expect(query.$or).toBeUndefined()
+    expect(mockRepoParticipant.find).not.toHaveBeenCalled()
+  })
+
   test('completed + search together combine via $and instead of colliding on $or', async () => {
     const { query } = await StatsQueryBuilder.build(
       { ...baseParams, completed: 'completed', search: 'jane' },

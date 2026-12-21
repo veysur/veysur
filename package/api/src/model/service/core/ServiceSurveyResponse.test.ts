@@ -385,6 +385,25 @@ describe('ServiceSurveyResponse', () => {
       expect(queryArg.$and).toBeUndefined()
     })
 
+    test('a search of only spaces adds no condition', async () => {
+      await service.getAll({
+        surveyId: 'survey_1',
+        snapshotId: undefined,
+        publicationId: undefined,
+        projectId: 'proj_1',
+        completed: undefined,
+        startDate: undefined,
+        endDate: undefined,
+        dateField: undefined,
+        search: '   ',
+        merged: undefined,
+      })
+
+      const queryArg = mockRepoSurveyResponse.find.mock.calls[0][0]
+      expect(queryArg.$or).toBeUndefined()
+      expect(queryArg.$and).toBeUndefined()
+    })
+
     test('completed + search together combine via $and instead of colliding on $or', async () => {
       await service.getAll({
         surveyId: 'survey_1',

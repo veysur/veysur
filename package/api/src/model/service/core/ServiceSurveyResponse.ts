@@ -222,7 +222,7 @@ export class ServiceSurveyResponse extends Service {
     Object.assign(query, dateQuery)
 
     // Search functionality
-    if (search) {
+    if (search?.trim()) {
       const repoParticipant =
         this.getRepo<RepoSurveyParticipant>('surveyParticipant')
 
