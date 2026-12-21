@@ -54,4 +54,8 @@ describe('buildMultiFieldSearchQuery', () => {
     expect(query.$and[0].$or[0].email.$regex).toBe('a.b')
     expect(query.$and[1].$or[0].email.$regex).toBe('(c)')
   })
+
+  it('adds no condition for a whitespace-only search', () => {
+    expect(buildMultiFieldSearchQuery('   ', ['email'])).toEqual({})
+  })
 })

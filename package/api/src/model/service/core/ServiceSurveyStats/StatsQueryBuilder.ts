@@ -82,7 +82,7 @@ export class StatsQueryBuilder {
     Object.assign(query, dateQuery)
 
     // Search functionality - filter responses by participant data
-    if (search) {
+    if (search?.trim()) {
       // Find participants matching search criteria
       const participantIds = await findMatchingParticipants({
         search,
