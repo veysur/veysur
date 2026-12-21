@@ -83,9 +83,9 @@ describe('RepoTask (MySQL integration)', () => {
     )
     const [rows] = columnType as [Array<{ DATA_TYPE: string }>, unknown]
     expect(rows).toHaveLength(1)
-    // TYPE_HINT_TIMESTAMP maps to SQL TIMESTAMP - the point under test is that it is no longer
+    // TYPE_HINT_TIMESTAMP maps to SQL DATETIME - the point under test is that it is no longer
     // VARCHAR (which is what a missing typeHint produced, causing lexicographic comparisons).
-    expect(rows[0]?.DATA_TYPE).toBe('timestamp')
+    expect(rows[0]?.DATA_TYPE).toBe('datetime')
   })
 
   it('findDueTasks returns a same-calendar-day past-due task but not a future one', async () => {
