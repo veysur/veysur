@@ -1,5 +1,5 @@
 import { Infer, SchemaBuilder as sb } from '@datacapy/schema'
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 import { DataTransferJob } from './DataTransferJob'
 import { SchemaNotification } from './Notification.schema'

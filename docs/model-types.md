@@ -15,7 +15,7 @@ There are two directions. A model is on one of them, never both:
 Write the interface and mark it in its JSDoc. Tags from `@datacapy/schema` on the property types describe what the builder would otherwise say:
 
 ```ts
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 /** @schema task construct=Task strict */
 export interface TaskData {
