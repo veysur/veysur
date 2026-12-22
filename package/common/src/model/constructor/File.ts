@@ -2,7 +2,7 @@
 import { S3_DEFAULT_BUCKET, S3_PRIVATE_BUCKET } from '../../constants'
 import { IdMapping } from '../../util/SurveyImportIdTranslator'
 import { RepairAction } from '../../util/SurveyImportRepairer'
-import type { Infer, tags as t } from '@datacapy/schema'
+import type { Infer, tagsSchema as t } from '@datacapy/schema'
 
 import type { SchemaFile } from './File.schema'
 

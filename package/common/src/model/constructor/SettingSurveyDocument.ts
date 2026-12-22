@@ -1,4 +1,4 @@
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 import type { L10nData, L10nHtmlData, L10nUrlData } from './EmbeddedSchemaData'
 import type {

@@ -1,5 +1,5 @@
 import { SchemaConstructor } from '@datacapy/schema'
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 import type { SurveyLanguageData } from './SurveyLanguage'
 import { SchemaSurveyLanguageSnapshot } from './SurveyLanguageSnapshot.schema'

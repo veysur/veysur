@@ -1,4 +1,4 @@
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 // Self-hosted is single-project by design — there is exactly one row, fixed
 // to DEFAULT_PROJECT_ID, persisted via `RepoProject` and cached in memory by

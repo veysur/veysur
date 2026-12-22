@@ -1,5 +1,5 @@
 import { genUniqueId } from '@datacapy/id'
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 import {
   BOT_PROTECTION_PROVIDER_NONE,

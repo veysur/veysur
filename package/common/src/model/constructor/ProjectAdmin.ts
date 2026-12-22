@@ -1,6 +1,6 @@
 import { Project } from 'model/constructor'
 import { Infer, PropsOf } from '@datacapy/schema'
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 import type { SchemaProjectAdmin } from './ProjectAdmin.schema'
 

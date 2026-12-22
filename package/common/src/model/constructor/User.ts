@@ -2,7 +2,7 @@ import { genUniqueId } from '@datacapy/id'
 
 import { UserClient, Project, ProjectAdmin } from 'model/constructor'
 import { Infer, PropsOf } from '@datacapy/schema'
-import type { tags as t } from '@datacapy/schema'
+import type { tagsSchema as t } from '@datacapy/schema'
 
 import type { SchemaUser } from './User.schema'
 import type { UserClientData } from './UserClient'
