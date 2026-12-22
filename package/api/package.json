@@ -68,7 +68,7 @@
     "node-dir": "^0.1.17",
     "nodemailer": "^10.0.12",
     "otpauth": "^9.5.2",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.1",
     "path": "^0.12.7",
     "pdfkit": "^0.19.1",
     "s3-adaptor": "workspace:*",
