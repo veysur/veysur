@@ -117,12 +117,10 @@ export const questionTypeConfig = createQuestionTypeConfig(
 export const contentTypeConfig = createContentTypeConfig(ATTRIBUTE_CONTENT_TYPE)
 export const questionRequiredConfig =
   createQuestionOrSubquestionAttributeConfig(ATTRIBUTE_QUESTION_REQUIRED)
-export const questionInputSizeConfig = createQuestionAttributeConfig(
-  ATTRIBUTE_QUESTION_INPUT_SIZE,
-)
-export const questionLengthMinMaxConfig = createQuestionAttributeConfig(
-  ATTRIBUTE_QUESTION_LENGTH_MIN_MAX,
-)
+export const questionInputSizeConfig =
+  createQuestionOrSubquestionAttributeConfig(ATTRIBUTE_QUESTION_INPUT_SIZE)
+export const questionLengthMinMaxConfig =
+  createQuestionOrSubquestionAttributeConfig(ATTRIBUTE_QUESTION_LENGTH_MIN_MAX)
 const getTextFormat = (entity: SurveyEntity) =>
   getNestedValue(entity, `attributes.${ATTRIBUTE_QUESTION_TEXT_FORMAT}`)
 export const questionTextFormatConfig =
@@ -148,12 +146,12 @@ export const choiceOtherConfig = createQuestionAttributeConfig(
 export const choiceRandomiseConfig = createQuestionAttributeConfig(
   ATTRIBUTE_CHOICE_RANDOMISE,
 )
-export const questionNumberMinMaxConfig = createQuestionAttributeConfig(
-  ATTRIBUTE_QUESTION_NUMBER_MIN_MAX,
-)
-export const questionNumberNegAllowedConfig = createQuestionAttributeConfig(
-  ATTRIBUTE_QUESTION_NUMBER_NEG_ALLOWED,
-)
+export const questionNumberMinMaxConfig =
+  createQuestionOrSubquestionAttributeConfig(ATTRIBUTE_QUESTION_NUMBER_MIN_MAX)
+export const questionNumberNegAllowedConfig =
+  createQuestionOrSubquestionAttributeConfig(
+    ATTRIBUTE_QUESTION_NUMBER_NEG_ALLOWED,
+  )
 export const conditionConfig = createConditionConfig(ATTRIBUTE_CONDITION)
 export const matrixOrientationConfig = createQuestionAttributeConfig(
   ATTRIBUTE_MATRIX_ORIENTATION,
