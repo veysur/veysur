@@ -41,8 +41,8 @@ A pinned commit that is only behind `origin/master` (for example dependency bump
 ./scripts/publish.sh
 ```
 
-`datacapy` is the same, from `external/datacapy`. For either library, run `publish.sh` from a fresh clone: it runs `pnpm install`,
-which must not happen inside the submodule (it builds a second dependency tree that breaks the app build).
+`datacapy` is the same, from `external/datacapy`. Inside a submodule, either `publish.sh` publishes from a
+temporary clone of `origin/master`, so its `pnpm install` cannot build a second dependency tree that breaks the app build.
 
 A real publish asks for an npm granular access token (read/write on the package, "Bypass two-factor authentication" ticked), or reads `NPM_TOKEN`.
 `--dry-run` uses your `npm login` session instead.
