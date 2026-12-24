@@ -95,7 +95,7 @@
     "safe-regex2": "^5.1.2",
     "@datacapy/id": "workspace:*",
     "@datacapy/schema": "workspace:*",
-    "sanitize-html": "2.17.7"
+    "sanitize-html": "2.18.2"
   },
   "devDependencies": {
     "@datacapy/codegen": "workspace:*",
