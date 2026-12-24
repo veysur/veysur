@@ -6,6 +6,7 @@ import {
   ATTRIBUTE_CHOICE_MIN_MAX,
   MatrixResponseData,
   MatrixCellValue,
+  QUESTION_TYPE_TEXT,
   QUESTION_TYPE_NUMBER,
   QUESTION_TYPE_DATE,
   QUESTION_TYPE_TIME,
@@ -36,22 +37,23 @@ import { QuestionTypeDateTime } from './QuestionTypeDateTime'
 import { MultipleChoiceYesNo } from './MultipleChoice'
 
 // Data columns (answer options or subquestions, whichever the current
-// orientation places across the top) share a single equal width, sized to
-// whichever column's label needs the most space, up to this cap — beyond
-// which the label wraps instead of growing the column further.
+// orientation places across the top) share a single equal minimum width, sized
+// to whichever column's label needs the most space, up to this cap, beyond
+// which the label wraps. The table fills the question's width, so columns are
+// wider than this whenever there is room.
 const MATRIX_COLUMN_MIN_WIDTH = 44
 const MATRIX_COLUMN_MAX_WIDTH = 180
 const MATRIX_COLUMN_CELL_PADDING = 16 // matches the header cell's p-2 (8px each side)
+const MATRIX_DATA_COLUMNS_SHARE = 75 // percent of the table width
 
-// Date/time/datetime cells render an icon-button with a text label (e.g. the
-// selected value formatted as "August 14th, 2026" for Date, or "August 14th,
-// 2026 14:30" for DateTime). The natural-width measurement below only looks at
-// column *header* text, never the button's own value, so these controls need an
-// explicit floor sized to their longest realistic rendered value (icon + gap +
-// button padding + text) or the value truncates even once the column is no
-// longer icon-only. Widths are per-type so a lone Time column isn't forced as
-// wide as a DateTime column.
-const MATRIX_COLUMN_MIN_WIDTH_BY_WIDE_CONTROL_TYPE: Record<string, number> = {
+// The natural-width measurement below only looks at column *header* text, never
+// the cell control, so controls that hold text need an explicit floor or a short
+// header squeezes them: text and number inputs truncate their placeholder or
+// value, date/time buttons their formatted label. Widths are per-type so a lone
+// Time column isn't forced as wide as a DateTime column.
+const MATRIX_COLUMN_MIN_WIDTH_BY_CONTROL_TYPE: Record<string, number> = {
+  [QUESTION_TYPE_TEXT]: 200,
+  [QUESTION_TYPE_NUMBER]: 120,
   [QUESTION_TYPE_DATE]: 200,
   [QUESTION_TYPE_TIME]: 150,
   [QUESTION_TYPE_DATETIME]: 240,
@@ -82,32 +84,37 @@ const renderMatrixTable = <Col extends MatrixEntity, Row extends MatrixEntity>(
   <>
     {measurementNode}
     <div className="overflow-x-auto">
-      <table
-        className={
-          columnWidth
-            ? 'border-collapse text-sm table-fixed'
-            : 'border-collapse text-sm'
-        }
-      >
-        {columnWidth && (
-          <colgroup>
-            <col />
-            {columns.map((col) => (
-              <col key={col._id} style={{ width: columnWidth }} />
-            ))}
-          </colgroup>
-        )}
+      <table className="w-full border-collapse text-sm">
+        {/* Data columns take equal shares of the width; the row-label column
+            gets the rest. Their pixel minimum is set on the header content,
+            as table layout ignores min-width on cells. */}
+        <colgroup>
+          <col />
+          {columns.map((col) => (
+            <col
+              key={col._id}
+              style={{
+                width: `${MATRIX_DATA_COLUMNS_SHARE / columns.length}%`,
+              }}
+            />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <td
               className={`text-left p-2 min-w-[80px] ${MATRIX_STICKY_CORNER_CLASS}`}
             />
             {columns.map((col) => (
-              <td
-                key={col._id}
-                className="text-center p-2 break-normal min-w-[44px]"
-              >
-                {getColumnLabel(col)}
+              <td key={col._id} className="text-center p-2 break-normal">
+                <div
+                  style={
+                    columnWidth
+                      ? { minWidth: columnWidth - MATRIX_COLUMN_CELL_PADDING }
+                      : undefined
+                  }
+                >
+                  {getColumnLabel(col)}
+                </div>
               </td>
             ))}
           </tr>
@@ -175,13 +182,13 @@ export const QuestionTypeMatrix: React.FC<QuestionTypeProps> = ({
     ? answerOptions.map(getAnswerOptionLabel)
     : subquestions.map(getSubquestionLabel)
 
-  const wideControlMinWidth = subquestions.reduce(
+  const controlMinWidth = subquestions.reduce(
     (max, sq) =>
-      Math.max(max, MATRIX_COLUMN_MIN_WIDTH_BY_WIDE_CONTROL_TYPE[sq.type] ?? 0),
+      Math.max(max, MATRIX_COLUMN_MIN_WIDTH_BY_CONTROL_TYPE[sq.type] ?? 0),
     0,
   )
-  const columnMinWidth = wideControlMinWidth || MATRIX_COLUMN_MIN_WIDTH
-  // The wide-control floor can legitimately exceed the normal column cap (e.g.
+  const columnMinWidth = controlMinWidth || MATRIX_COLUMN_MIN_WIDTH
+  // The control floor can legitimately exceed the normal column cap (e.g.
   // DateTime's 240 > 180) — raise the effective cap to match so the floor is
   // never clamped back down below the value it was set to guarantee.
   const columnMaxWidth = Math.max(MATRIX_COLUMN_MAX_WIDTH, columnMinWidth)
