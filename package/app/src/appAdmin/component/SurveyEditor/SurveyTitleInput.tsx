@@ -59,7 +59,6 @@ export const SurveyTitleInput: React.FC = () => {
     >
       <div className="text-lg font-thin">
         <ContentEditable
-          plaintext={true}
           value={surveyTitle.getLang(langEditing, effectiveLangDefault)}
           placeholder={
             stripHtml(surveyTitle.getLang(langDefault)) ||
