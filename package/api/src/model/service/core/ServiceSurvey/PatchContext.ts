@@ -117,7 +117,7 @@ export async function updateHandler(
   updateData.updatedAt = new Date()
 
   const filter =
-    repo.name === 'survey' ? { _id: patch.id } : { _id: patch.id, surveyId }
+    repo.name === 'survey' ? { _id: surveyId } : { _id: patch.id, surveyId }
 
   await repo.updateOne(filter, { $set: updateData }, { context })
 

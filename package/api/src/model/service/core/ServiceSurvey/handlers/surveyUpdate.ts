@@ -1,8 +1,10 @@
+import { ServerErrorBadRequest } from '@datacapy/server'
 import { Patch, schemaManager } from 'veysur-common'
 import {
   PatchContext,
   updateHandler,
   persistSurveyLanguageFields,
+  assertPatchIdString,
   type L10nFieldEntry,
 } from '../PatchContext'
 
@@ -36,6 +38,11 @@ export async function handleSurveyUpdate(
   ctx: PatchContext,
 ): Promise<void> {
   const { surveyId, projectId, repos } = ctx
+  if (assertPatchIdString(patch.id) !== surveyId) {
+    throw new ServerErrorBadRequest({
+      id: ['Patch id must match the survey being updated'],
+    })
+  }
   const svc = ctx.getL10nService()
   const updateData: SurveyUpdateData = { ...patch.data }
   const l10nFields: L10nFieldEntry[] = []

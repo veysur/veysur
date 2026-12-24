@@ -46,6 +46,23 @@ describe('patchDataRecord', () => {
 describe('updateHandler', () => {
   const buildContext = () => buildPatchContext().ctx
 
+  it('filters a survey update by the survey id of the context', async () => {
+    const updateOne = jest.fn().mockResolvedValue(undefined)
+    const repo = {
+      name: 'survey',
+      initSchema: jest.fn(),
+      updateOne,
+    } as unknown as Repo<unknown>
+
+    await updateHandler(
+      repo,
+      { type: 'survey', action: 'update', id: 'survey-2', data: {} },
+      buildContext(),
+    )
+
+    expect(updateOne.mock.calls[0][0]).toEqual({ _id: 'survey-1' })
+  })
+
   it('prepends http:// to thankYou.link.url values missing a protocol prefix', async () => {
     const updateOne = jest.fn().mockResolvedValue(undefined)
     const repo = {
