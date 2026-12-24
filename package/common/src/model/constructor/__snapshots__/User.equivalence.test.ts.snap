@@ -350,6 +350,12 @@ exports[`the user schema rejects a role outside the allowed set and a null email
       },
       "verify": {
         "$type": "$fn:Object",
+        "attemptCount": {
+          "$type": "$fn:Number",
+        },
+        "attemptsFrom": {
+          "$type": "$fn:Date",
+        },
         "status": {
           "$type": "$fn:Object",
           "isVerified": {
@@ -450,6 +456,12 @@ exports[`the user schema rejects a role outside the allowed set and a null email
       "$type": "$fn:Object",
       "reset": {
         "$type": "$fn:Object",
+        "attemptCount": {
+          "$type": "$fn:Number",
+        },
+        "attemptsFrom": {
+          "$type": "$fn:Date",
+        },
         "token": {
           "$constructCollection": "Collection",
           "$spec": {
@@ -902,6 +914,12 @@ exports[`the user schema validates as recorded and rejects unknown keys 1`] = `
       },
       "verify": {
         "$type": "$fn:Object",
+        "attemptCount": {
+          "$type": "$fn:Number",
+        },
+        "attemptsFrom": {
+          "$type": "$fn:Date",
+        },
         "status": {
           "$type": "$fn:Object",
           "isVerified": {
@@ -999,6 +1017,12 @@ exports[`the user schema validates as recorded and rejects unknown keys 1`] = `
       "$type": "$fn:Object",
       "reset": {
         "$type": "$fn:Object",
+        "attemptCount": {
+          "$type": "$fn:Number",
+        },
+        "attemptsFrom": {
+          "$type": "$fn:Date",
+        },
         "token": {
           "$constructCollection": "Collection",
           "$spec": {

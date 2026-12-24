@@ -21,7 +21,7 @@ function timingSafeStringEqual(a: string, b: string): boolean {
 }
 
 import { RepoUser, ServiceEmail } from 'model'
-import { ErrorRef } from 'model/common'
+import { countEmailCodeAttempt, ErrorRef } from 'model/common'
 import { buildAppUrl } from 'config/buildAppUrl'
 import type { tagsEndpoint as e } from '@datacapy/server'
 
@@ -147,13 +147,24 @@ export class ServicePassword extends Service {
   }) {
     const user = await this.repos.user.findOne({ email })
 
-    const maxInvalidTokenAttempts = 3
     const minTokenLength = 4
 
     if (!user) {
       throw new ServerErrorUnauthorized({
         ref: ErrorRef.USER_NOT_FOUND,
         userMessage: 'No account with that email address exists',
+      })
+    }
+
+    const isWithinLimit = await countEmailCodeAttempt(
+      this.repos.user,
+      user._id,
+      'passwordMeta.reset',
+    )
+    if (!isWithinLimit) {
+      throw new ServerErrorUnauthorized({
+        ref: ErrorRef.TOO_MANY_ATTEMPTS,
+        userMessage: 'Too many attempts. Please try again in 24 hours',
       })
     }
 
@@ -169,13 +180,7 @@ export class ServicePassword extends Service {
       })
       .shift()
 
-    if (resetToken && resetToken.failCount >= maxInvalidTokenAttempts) {
-      // Token is no longer valid
-      throw new ServerErrorUnauthorized({
-        ref: ErrorRef.TOO_MANY_ATTEMPTS,
-        userMessage: 'Email code has expired',
-      })
-    } else if (resetToken && resetToken.expiresAt < new Date()) {
+    if (resetToken && resetToken.expiresAt < new Date()) {
       // Token is no longer valid
       throw new ServerErrorUnauthorized({
         ref: ErrorRef.EXPIRED,
@@ -183,17 +188,6 @@ export class ServicePassword extends Service {
       })
     } else if (!token || !resetToken) {
       // Provided token doesn't appear valid or doesn't match
-      // - increment failCount
-      const resetTokensUpdated = passwordTokens.map((passwordToken) => {
-        passwordToken.failCount = passwordToken.failCount + 1
-        return passwordToken
-      })
-
-      await this.repos.user.updateOne(
-        { _id: user._id },
-        { $set: { 'passwordMeta.reset.token': resetTokensUpdated } },
-      )
-
       throw new ServerErrorBadRequest({
         ref: ErrorRef.INVALID_TOKEN,
         userMessage: 'Invalid email code',

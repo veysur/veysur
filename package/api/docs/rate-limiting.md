@@ -17,12 +17,17 @@ Configured in `config/default.ts`:
 |---|---|---|---|---|
 | Auth refresh | `^/auth/refresh$` | limit | 40 requests | 5 min (300 s) |
 | Login / signup | `^/(auth-email-password\|signup)/` | limit | 30 requests | 15 min (900 s) |
+| Password reset | `^/password(/\|$)` | limit | 30 requests | 15 min (900 s) |
 | Geo country | `^/geo/detect-country$` | limit | 30 requests | 1 hour (3600 s) |
 | Default tier | _(no match)_ | limit | 300 requests | 1 min (60 s) |
 
 Auth refresh is split from login/signup because it fires before every authenticated request (multi-tab sessions, long-lived tabs, retry backoff) and is low-risk, unlike login/signup, which are brute-force-sensitive and share one tighter budget. `DELETE /auth/` (logout) matches none of these and falls through to the default tier, since it requires an existing valid session.
 
 `OPTIONS` requests (CORS preflight) are always skipped regardless of rules.
+
+## Emailed code attempts
+
+Password reset and email verification codes are also limited per account, independently of IP: 10 attempts in 24 hours each, however many codes are issued ([emailCodeAttempts.ts](../src/model/common/emailCodeAttempts.ts)). Every attempt counts, including a successful one. Someone who knows an email address can therefore block its typed code for up to 24 hours.
 
 ## Request flow
 
@@ -68,8 +73,8 @@ Evaluate rules in order (first match wins)
 | `RATE_LIMIT_ENABLED` | `true` | Set to `false` to disable entirely |
 | `RATE_LIMIT_AUTH_REFRESH_LIMIT` | `40` | Max requests per auth-refresh-tier window |
 | `RATE_LIMIT_AUTH_REFRESH_WINDOW_SECONDS` | `300` | Auth-refresh-tier window duration in seconds |
-| `RATE_LIMIT_AUTH_LIMIT` | `30` | Max requests per login/signup-tier window |
-| `RATE_LIMIT_AUTH_WINDOW_SECONDS` | `900` | Login/signup-tier window duration in seconds |
+| `RATE_LIMIT_AUTH_LIMIT` | `30` | Max requests per login/signup or password-tier window |
+| `RATE_LIMIT_AUTH_WINDOW_SECONDS` | `900` | Login/signup and password-tier window duration in seconds |
 | `RATE_LIMIT_GEO_COUNTRY_LIMIT` | `30` | Max requests per geo-country-tier window |
 | `RATE_LIMIT_GEO_COUNTRY_WINDOW_SECONDS` | `3600` | Geo-country-tier window duration in seconds |
 | `RATE_LIMIT_BOT_PROTECTION_LIMIT` | `60` | Max bot-check challenge and verify requests per window |

@@ -67,7 +67,7 @@ type Step = 'request' | 'verify' | 'success'
 
 const errorMessages: Record<string, string> = {
   USER_NOT_FOUND: 'No account found with this email address.',
-  TOO_MANY_ATTEMPTS: 'Too many failed attempts. Please request a new code.',
+  TOO_MANY_ATTEMPTS: 'Too many attempts. Please try again in 24 hours.',
   EXPIRED: 'This code has expired. Please request a new one.',
   INVALID_TOKEN: 'The verification code is incorrect.',
   EMAIL_FREQUENCY_LIMIT:

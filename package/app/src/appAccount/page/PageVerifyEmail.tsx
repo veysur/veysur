@@ -46,8 +46,7 @@ type VerifyStatus = 'pending' | 'verifying' | 'success' | 'error'
 const errorMessages: Record<string, string> = {
   INVALID_TOKEN: 'The verification code is incorrect.',
   EXPIRED: 'This verification code has expired.',
-  MAX_ATTEMPTS:
-    'Too many failed attempts. Please request a new verification code.',
+  MAX_ATTEMPTS: 'Too many attempts. Please try again in 24 hours.',
   EMAIL_FREQUENCY_LIMIT:
     'Too many emails sent recently. Please wait a few minutes and try again.',
 }

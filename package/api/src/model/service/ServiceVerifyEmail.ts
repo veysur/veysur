@@ -6,7 +6,7 @@ import {
 import { User, StringRandom } from 'veysur-common'
 
 import { RepoUser, ServiceUser, ServiceEmail } from 'model'
-import { ErrorRef } from 'model/common'
+import { countEmailCodeAttempt, ErrorRef } from 'model/common'
 import { buildAppUrl } from 'config/buildAppUrl'
 import { AclContext } from 'model/entity/AclContext'
 import type { tagsEndpoint as e } from '@datacapy/server'
@@ -139,7 +139,6 @@ export class ServiceVerifyEmail extends Service {
     const repoUser = this.getRepo<RepoUser>('user')
     const user = await repoUser.findOne({ email })
 
-    const maxInvalidTokenAttempts = 10
     const minTokenLength = 4
 
     if (!user) {
@@ -147,6 +146,18 @@ export class ServiceVerifyEmail extends Service {
     }
 
     if (!user.emailMeta.verify.status.isVerified) {
+      const isWithinLimit = await countEmailCodeAttempt(
+        repoUser,
+        user._id,
+        'emailMeta.verify',
+      )
+      if (!isWithinLimit) {
+        throw new ServerErrorUnauthorized({
+          ref: ErrorRef.MAX_ATTEMPTS,
+          message: 'Max verification attempts reached',
+        })
+      }
+
       const emailMeta = user.emailMeta
       // Get the verify token that matches the input - if one exists
       const verifyTokens =
@@ -161,13 +172,7 @@ export class ServiceVerifyEmail extends Service {
         })
       const verifyToken = verifyTokensMatched.shift()
 
-      if (verifyToken && verifyToken.failCount >= maxInvalidTokenAttempts) {
-        // Max attempts reached
-        throw new ServerErrorUnauthorized({
-          ref: ErrorRef.MAX_ATTEMPTS,
-          message: 'Max verification attempts reached',
-        })
-      } else if (verifyToken && verifyToken.expiresAt < new Date()) {
+      if (verifyToken && verifyToken.expiresAt < new Date()) {
         // Token is no longer valid
         throw new ServerErrorUnauthorized({
           ref: ErrorRef.EXPIRED,
@@ -175,17 +180,6 @@ export class ServiceVerifyEmail extends Service {
         })
       } else if (!token || !verifyToken) {
         // Provided token doesn't appear valid or doesn't match
-        // - increment failCount
-        const verifyTokensUpdated = verifyTokens.map((verifyToken) => {
-          verifyToken.failCount = verifyToken.failCount + 1
-          return verifyToken
-        })
-
-        await repoUser.updateOne(
-          { _id: user._id },
-          { $set: { 'emailMeta.verify.token': verifyTokensUpdated } },
-        )
-
         throw new ServerErrorBadRequest({
           ref: ErrorRef.INVALID_TOKEN,
           message: 'Invalid verification token',

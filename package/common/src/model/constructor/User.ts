@@ -61,6 +61,7 @@ type VerifyToken = {
   ttl?: number
   createdAt?: Date
   expiresAt?: Date
+  /** Unused: emailed codes are limited per account by attemptCount. To be removed */
   failCount?: number
 }
 
@@ -84,7 +85,13 @@ export interface UserData {
     t.Lowercase &
     t.Trim
   emailMeta?: {
-    verify?: { status?: VerifyStatus; token?: VerifyTokens }
+    verify?: {
+      status?: VerifyStatus
+      token?: VerifyTokens
+      /** Guesses at emailed codes in the window starting at attemptsFrom */
+      attemptCount?: number
+      attemptsFrom?: Date
+    }
     history?: {
       prevValue: string & t.Required & t.Trim
       verifyStatus?: VerifyStatus
@@ -94,7 +101,13 @@ export interface UserData {
       t.Private
   }
   password?: string & t.PrivateValue
-  passwordMeta?: { reset?: { token?: VerifyTokens } } & t.Private
+  passwordMeta?: {
+    reset?: {
+      token?: VerifyTokens
+      attemptCount?: number
+      attemptsFrom?: Date
+    }
+  } & t.Private
   twoFactorSecret?: string & t.PrivateValue & t.Encrypt
   twoFactorMeta?: {
     enabled: boolean & t.Default<false>
