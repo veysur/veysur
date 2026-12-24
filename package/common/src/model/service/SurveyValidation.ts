@@ -10,6 +10,7 @@ import { isMatrixQuestionType } from '../constructor/Survey/Matrix'
 import { isMultiPartQuestionType } from '../constructor/Survey/MultiPart'
 import { resolveContentFormat } from '../content/resolveContentFormat'
 import { sanitizeContent, normalizeSafeLinks } from '../content/sanitizeContent'
+import { hasHttpPrefixOrEmpty, HTTP_PREFIX_MESSAGE } from '../../util/urlRules'
 import { renderMarkdownToHtml } from '../content/renderMarkdown'
 import {
   ConditionValidator,
@@ -220,6 +221,14 @@ export class SurveyValidation {
     // Validate L10n content
     const l10nResult = this.validateL10nContent(survey, defaultLang)
     mergeErrors(errors, l10nResult.errors)
+
+    // The thank-you link is followed by participants' browsers
+    const linkUrls = survey.thankYouSection?.config?.link?.url ?? {}
+    for (const [lang, url] of Object.entries(linkUrls)) {
+      if (typeof url === 'string' && !hasHttpPrefixOrEmpty(url)) {
+        errors[`thankYou.link.url.${lang}`] = [HTTP_PREFIX_MESSAGE]
+      }
+    }
 
     // Validate code uniqueness
     const uniqueCodesResult = this.validateUniqueCodes(survey)

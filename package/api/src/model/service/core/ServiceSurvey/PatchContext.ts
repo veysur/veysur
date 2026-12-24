@@ -8,6 +8,8 @@ import {
   SECTION_KIND_WELCOME,
   SECTION_KIND_GROUP,
   SECTION_KIND_THANK_YOU,
+  hasHttpPrefixOrEmpty,
+  HTTP_PREFIX_MESSAGE,
 } from 'veysur-common'
 
 import {
@@ -297,6 +299,14 @@ export function isSingletonSectionKind(
  * reach the section row. Returns the field entries to persist and the flat keys
  * to clear (from an explicit `null` desc or a cleared link).
  */
+// Lenient on purpose: see `HTTP_PREFIX_OR_EMPTY`
+function assertHttpPrefixes(url: Record<string, string | null>): void {
+  const invalid = Object.values(url).some(
+    (value) => typeof value === 'string' && !hasHttpPrefixOrEmpty(value),
+  )
+  if (invalid) throw new ServerErrorBadRequest({ url: [HTTP_PREFIX_MESSAGE] })
+}
+
 export async function splitSingletonSectionL10n(
   kind: SingletonSectionKind,
   desc: Record<string, string | null> | null | undefined,
@@ -324,6 +334,7 @@ export async function splitSingletonSectionL10n(
       const text = linkObj.text as Record<string, string | null> | undefined
       if (url) {
         await schemaManager.getSchema('l10nUrl')?.applyFilters(url)
+        assertHttpPrefixes(url)
         l10nFields.push({ l10n: url, fieldPath: 'thankYouSectionLinkUrl' })
       }
       if (text) {

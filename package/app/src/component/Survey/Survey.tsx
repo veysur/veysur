@@ -20,6 +20,7 @@ import {
   getChoiceOtherValue,
   resolveContentFormat,
   resolveMapConfig,
+  isHttpUrl,
 } from 'veysur-common'
 
 import { useLatestRef } from 'hook'
@@ -590,7 +591,8 @@ export const Survey: React.FC<Props> = ({
     const redirectUrl = linkUrl
       ? new L10n(linkUrl).getLang(langCurrent, langDefault)
       : undefined
-    if (redirectUrl) {
+    // Stored data is not trusted: a javascript: URL here would run as script
+    if (redirectUrl && isHttpUrl(redirectUrl)) {
       window.location.href = redirectUrl
     }
   }, [isCompleted, presentation.redirectEnd, survey, langCurrent, langDefault])

@@ -1041,6 +1041,27 @@ describe('Survey Component', () => {
       expect(window.location.href).toBe('https://example.com/thanks')
     })
 
+    test('does not redirect to a URL that is not http or https', async () => {
+      setWindowLocationHref('')
+      const settingSurvey = createMockDefaults({
+        presentation: {
+          ...createMockDefaults().presentation,
+          redirectEnd: true,
+        },
+      })
+      const survey = createMockSurvey({ redirectEnd: true })
+      Object.assign(survey, {
+        thankYouSection: {
+          config: { link: { url: { en: 'javascript:alert(1)' } } },
+        },
+      })
+
+      render(<Survey settingSurvey={settingSurvey} survey={survey} />)
+      await completeSurvey()
+
+      expect(window.location.href).toBe('')
+    })
+
     test('does not redirect when redirectEnd is disabled', async () => {
       setWindowLocationHref('')
       const settingSurvey = createMockDefaults()

@@ -85,4 +85,36 @@ describe('handleSectionUpdate', () => {
       'welcomeSectionDesc',
     ])
   })
+
+  const linkPatch = (url: string): Patch => ({
+    type: 'section',
+    action: 'update',
+    id: 't1',
+    data: { kind: 'thankYou', config: { link: { url: { en: url } } } },
+  })
+
+  const thankYou = { _id: 't1', code: 'THANKS', kind: 'thankYou' }
+
+  it.each(['javascript:alert(1)', 'data:text/html,x'])(
+    'rejects %s as a thank-you link',
+    async (url) => {
+      const ctx = buildContext([thankYou])
+
+      await expect(
+        handleSectionUpdate(linkPatch(url), ctx),
+      ).rejects.toMatchObject({ url: expect.any(Array) })
+      expect(upsertFields).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each(['https://example.com', 'https://', 'HTTP://example.com'])(
+    'saves %s as a thank-you link',
+    async (url) => {
+      const ctx = buildContext([thankYou])
+
+      await handleSectionUpdate(linkPatch(url), ctx)
+
+      expect(upsertFields).toHaveBeenCalled()
+    },
+  )
 })
