@@ -416,6 +416,8 @@ export class ServiceImportExport extends Service {
       effectiveConfig,
       effectiveConfig.privateBucket,
       file.filePath,
+      // The browser's idea of an archive's type varies, so uploads send this
+      'application/octet-stream',
       3600,
     )
 

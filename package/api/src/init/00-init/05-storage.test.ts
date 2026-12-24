@@ -78,7 +78,12 @@ describe.each(['express', 'hono'] as const)(
       )
 
     it('stores an upload with a valid token and serves it from a public bucket', async () => {
-      const token = signUploadToken(UPLOAD_SECRET, 'pub', 'a/b/hello.txt')
+      const token = signUploadToken(
+        UPLOAD_SECRET,
+        'pub',
+        'a/b/hello.txt',
+        'text/plain',
+      )
 
       const put = await upload('pub', 'a/b/hello.txt', token, 'hello world', {
         'content-type': 'text/plain',
@@ -93,7 +98,12 @@ describe.each(['express', 'hono'] as const)(
     })
 
     it('serves stored files so a browser cannot run them as a page', async () => {
-      const token = signUploadToken(UPLOAD_SECRET, 'pub', 'page.html')
+      const token = signUploadToken(
+        UPLOAD_SECRET,
+        'pub',
+        'page.html',
+        'text/html',
+      )
       await upload('pub', 'page.html', token, '<script></script>', {
         'content-type': 'text/html',
       })
@@ -108,7 +118,12 @@ describe.each(['express', 'hono'] as const)(
 
     it('keeps the exact bytes of a binary upload', async () => {
       const bytes = new Uint8Array([0, 1, 2, 253, 254, 255])
-      const token = signUploadToken(UPLOAD_SECRET, 'pub', 'bin.dat')
+      const token = signUploadToken(
+        UPLOAD_SECRET,
+        'pub',
+        'bin.dat',
+        'application/octet-stream',
+      )
 
       await upload('pub', 'bin.dat', token, bytes, {
         'content-type': 'application/octet-stream',
@@ -129,7 +144,7 @@ describe.each(['express', 'hono'] as const)(
       const other = await upload(
         'pub',
         'x.txt',
-        signUploadToken(UPLOAD_SECRET, 'pub', 'y.txt'),
+        signUploadToken(UPLOAD_SECRET, 'pub', 'y.txt', 'text/plain'),
         'x',
       )
 
@@ -138,8 +153,24 @@ describe.each(['express', 'hono'] as const)(
       expect(fs.existsSync(path.join(STORAGE_DIR, 'pub', 'x.txt'))).toBe(false)
     })
 
+    it('refuses a content type other than the one the URL was issued for', async () => {
+      const token = signUploadToken(UPLOAD_SECRET, 'pub', 'i.png', 'image/png')
+
+      const res = await upload('pub', 'i.png', token, '<p>not an image</p>', {
+        'content-type': 'text/html',
+      })
+
+      expect(res.status).toBe(403)
+      expect(fs.existsSync(path.join(STORAGE_DIR, 'pub', 'i.png'))).toBe(false)
+    })
+
     it('serves a private file only with a token for it', async () => {
-      const token = signUploadToken(UPLOAD_SECRET, 'priv', 'doc.txt')
+      const token = signUploadToken(
+        UPLOAD_SECRET,
+        'priv',
+        'doc.txt',
+        'text/plain',
+      )
       await upload('priv', 'doc.txt', token, 'private body', {
         'content-type': 'text/plain',
       })

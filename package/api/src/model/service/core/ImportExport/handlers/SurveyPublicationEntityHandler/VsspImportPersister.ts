@@ -1,6 +1,7 @@
 import DatacapyId from '@datacapy/id'
 import { DataSourceContext } from '@datacapy/om'
 import {
+  ALLOWED_FILE_MIME_TYPES,
   Survey,
   SurveyLanguage,
   SurveyLanguageSnapshot,
@@ -218,7 +219,12 @@ export class VsspImportPersister {
         )
         continue
       }
-      if (r.existingFileId || !adaptor || !r.manifestEntry) continue
+      if (r.existingFileId || !r.manifestEntry) continue
+      if (!ALLOWED_FILE_MIME_TYPES.includes(r.manifestEntry.mimeType)) {
+        unrestoredFileIds.add(r.newFileId)
+        continue
+      }
+      if (!adaptor) continue
       const tempKey = parsedData.getBinaryS3Key(
         r.manifestEntry.archiveEntryPath,
       )
@@ -338,7 +344,7 @@ export class VsspImportPersister {
 
       const bucketType = entry.bucketType || 'public'
       const tempKey = parsedData.getBinaryS3Key(entry.archiveEntryPath)
-      if (!tempKey) {
+      if (!tempKey || !ALLOWED_FILE_MIME_TYPES.includes(entry.mimeType)) {
         unrestoredFilenames.push(entry.filename)
         continue // no bytes to restore — do not create a File record
       }

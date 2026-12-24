@@ -376,6 +376,28 @@ describe('VsspImportPersister', () => {
       expect(createdFile.bucketType).toBe('private')
     })
 
+    test('skips a response file whose type is not an allowed upload type', async () => {
+      mockRepoFile.findOne.mockResolvedValue(null)
+      ;(mockParsedData.getBinaryS3Key as jest.Mock).mockReturnValue(
+        'staging/archive-file-1.pdf',
+      )
+      const mockAdaptor = (createStorageAdaptor as jest.Mock)({} as never) as {
+        copyObject: jest.Mock
+      }
+
+      await persisterWithFiles.persist(
+        buildContextWithResponseFile({
+          responseFileEntries: [
+            { ...responseFileEntry, mimeType: 'text/html' },
+          ],
+        }),
+        persistImportContext,
+      )
+
+      expect(mockAdaptor.copyObject).not.toHaveBeenCalled()
+      expect(mockRepoFile.create).not.toHaveBeenCalled()
+    })
+
     test('copies a public (or unspecified bucketType) response file into the public bucket', async () => {
       mockRepoFile.findOne.mockResolvedValue(null)
       ;(mockParsedData.getBinaryS3Key as jest.Mock).mockReturnValue(
@@ -471,6 +493,35 @@ describe('VsspImportPersister', () => {
             '1 embedded image(s) could not be restored from the archive and were skipped: edited.jpg',
         },
       ])
+    })
+
+    test('skips an image whose type is not an allowed upload type', async () => {
+      mockRepoFile.findOne.mockResolvedValue(null)
+      ;(mockParsedData.getBinaryS3Key as jest.Mock).mockReturnValue(
+        'staging/imgset-abc/edited.jpg',
+      )
+      const mockAdaptor = (createStorageAdaptor as jest.Mock)({} as never) as {
+        copyObject: jest.Mock
+      }
+
+      const result = await persisterWithFiles.persist(
+        buildContextWithImage({
+          fileResolutions: [
+            {
+              ...imageFileResolution,
+              manifestEntry: {
+                ...imageFileResolution.manifestEntry!,
+                mimeType: 'text/html',
+              },
+            },
+          ],
+        }),
+        persistImportContext,
+      )
+
+      expect(mockAdaptor.copyObject).not.toHaveBeenCalled()
+      expect(mockRepoFile.create).not.toHaveBeenCalled()
+      expect(result.warnings).toHaveLength(1)
     })
   })
 })

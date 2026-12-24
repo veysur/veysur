@@ -71,7 +71,7 @@ export const initStorage = function (server: Server) {
           return
         }
 
-        let claims: { bucket: string; key: string }
+        let claims: { bucket: string; key: string; contentType: string }
         try {
           claims = verifyUploadToken(storageConfig.uploadSecret, token)
         } catch {
@@ -84,9 +84,15 @@ export const initStorage = function (server: Server) {
           return
         }
 
+        const contentType = req.headers['content-type']
+        if (contentType !== claims.contentType) {
+          res
+            .status(403)
+            .json({ error: 'Content type does not match upload target' })
+          return
+        }
+
         const body = await readBody(req.node)
-        const contentType =
-          (req.headers['content-type'] as string) || 'application/octet-stream'
 
         await adaptor.putObject({
           Bucket: bucket,
