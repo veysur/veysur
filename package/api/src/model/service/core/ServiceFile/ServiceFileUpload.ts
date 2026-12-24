@@ -196,6 +196,7 @@ export class ServiceFileUpload extends Service {
               effectiveConfig,
               effectiveConfig.publicBucket,
               dedupMatch.filePath,
+              mimeType,
               900,
             )
             return {
@@ -262,6 +263,7 @@ export class ServiceFileUpload extends Service {
         effectiveConfig,
         effectiveConfig.publicBucket,
         filePath,
+        mimeType,
         900,
       )
 
@@ -333,6 +335,7 @@ export class ServiceFileUpload extends Service {
           effectiveConfig,
           bucket,
           existingFile.filePath,
+          mimeType,
           900,
         )
 
@@ -363,6 +366,7 @@ export class ServiceFileUpload extends Service {
       effectiveConfig,
       bucket,
       filePath,
+      mimeType,
       900,
     )
 

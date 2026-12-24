@@ -1,9 +1,5 @@
 import { S3Adaptor, createLocalFileHandler } from 's3-adaptor'
-import type {
-  S3AdaptorConfig,
-  LocalConfig,
-  LocalFileHandler,
-} from 's3-adaptor'
+import type { S3AdaptorConfig, LocalConfig, LocalFileHandler } from 's3-adaptor'
 import { createHmac, timingSafeEqual } from 'crypto'
 import crypto from 'crypto'
 import fs from 'fs'
@@ -82,6 +78,7 @@ export function createStorageMiddleware(
 interface UploadTokenPayload {
   bucket: string
   key: string
+  contentType: string
   exp: number
 }
 
@@ -92,10 +89,11 @@ export function signUploadToken(
   secret: string,
   bucket: string,
   key: string,
+  contentType: string,
   expiresIn: number = 900,
 ): string {
   const exp = Math.floor(Date.now() / 1000) + expiresIn
-  const payload: UploadTokenPayload = { bucket, key, exp }
+  const payload: UploadTokenPayload = { bucket, key, contentType, exp }
   const data = Buffer.from(JSON.stringify(payload)).toString('base64url')
   const sig = createHmac('sha256', secret).update(data).digest('base64url')
   return `${data}.${sig}`
@@ -139,7 +137,8 @@ export function verifyUploadToken(
 }
 
 /**
- * Generate a signed upload URL.
+ * Generate a signed upload URL. The upload must declare `contentType`, which
+ * the caller has validated, so a stored object cannot be of another type.
  * - local mode: HMAC token URL routed through the API upload endpoint
  * - s3 mode: pre-signed S3 PUT URL rewritten to the public nginx proxy path (/veysur-s3/)
  */
@@ -147,10 +146,17 @@ export async function generateSignedUploadUrl(
   config: StorageConfig,
   bucket: string,
   key: string,
+  contentType: string,
   expiresIn: number = 900,
 ): Promise<string> {
   if (config.type !== 's3' || !config.endpoint) {
-    const token = signUploadToken(config.uploadSecret, bucket, key, expiresIn)
+    const token = signUploadToken(
+      config.uploadSecret,
+      bucket,
+      key,
+      contentType,
+      expiresIn,
+    )
     return `${config.publicBaseUrl}/api/file/upload/${bucket}/${key}?token=${token}`
   }
 
@@ -160,6 +166,7 @@ export async function generateSignedUploadUrl(
     Key: key,
     Expires: expiresIn,
     operation: 'put',
+    ContentType: contentType,
   })
   // Rewrite internal Garage endpoint to the public base URL — nginx routes PUT
   // on /veysur-files/ to Garage port 3900 with the correct Host for SigV4 verification

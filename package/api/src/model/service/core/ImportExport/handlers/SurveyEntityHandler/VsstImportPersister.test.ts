@@ -169,4 +169,29 @@ describe('VsstImportPersister — embedded answer-option image restoration', () 
     )
     expect(result.warnings).toBeUndefined()
   })
+
+  test('skips a file whose type is not an allowed upload type', async () => {
+    ;(mockParsedData.getBinaryS3Key as jest.Mock).mockReturnValue(
+      'staging/imgset-abc/edited.jpg',
+    )
+    const mockAdaptor = (createStorageAdaptor as jest.Mock)({} as never) as {
+      copyObject: jest.Mock
+    }
+    const htmlResolution: FileResolution = {
+      ...fileResolution,
+      manifestEntry: {
+        ...fileResolution.manifestEntry!,
+        mimeType: 'text/html',
+      },
+    }
+
+    const result = await persister.persist(
+      buildResolvedContext({ fileResolutions: [htmlResolution] }),
+      { projectId, aclContext: { jwt: { _id: 'user-1' } } },
+    )
+
+    expect(mockAdaptor.copyObject).not.toHaveBeenCalled()
+    expect(mockRepoFile.create).not.toHaveBeenCalled()
+    expect(result.warnings).toHaveLength(1)
+  })
 })

@@ -119,7 +119,11 @@ export async function uploadFileToS3(
 
     // Open and send request
     xhr.open('PUT', presignedUrl)
-    xhr.setRequestHeader('Content-Type', file.type)
+    // Must match the `mimeType` declared when the URL was requested
+    xhr.setRequestHeader(
+      'Content-Type',
+      file.type || 'application/octet-stream',
+    )
     xhr.send(file)
   })
 }
@@ -373,8 +377,7 @@ const FILE_TYPE_LABELS: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
     'Word',
   'application/vnd.ms-excel': 'Excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-    'Excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel',
   'application/vnd.ms-powerpoint': 'PowerPoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation':
     'PowerPoint',

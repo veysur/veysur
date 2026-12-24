@@ -123,7 +123,8 @@ export class ImportExportApi extends Api {
         method: 'PUT',
         body: file,
         headers: {
-          'Content-Type': file.type || 'application/octet-stream',
+          // The upload URL is signed for this type whatever the file is
+          'Content-Type': 'application/octet-stream',
         },
       })
 

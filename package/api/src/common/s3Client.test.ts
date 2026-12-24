@@ -1,5 +1,7 @@
+// cspell:ignore priv
 import {
   generateFilePath,
+  generateSignedUploadUrl,
   generatePlatformFilePath,
   generateStoredFilename,
   responseFileBucket,
@@ -256,5 +258,33 @@ describe('S3 Path Generation', () => {
 
       jest.useRealTimers()
     })
+  })
+})
+
+describe('generateSignedUploadUrl', () => {
+  test('binds the content type into an S3 upload URL', async () => {
+    const url = await generateSignedUploadUrl(
+      {
+        type: 's3',
+        region: 'garage',
+        publicBucket: 'pub',
+        privateBucket: 'priv',
+        accessKeyId: 'test-key',
+        secretAccessKey: 'test-secret',
+        endpoint: 'http://storage:3900',
+        forcePathStyle: true,
+        publicBaseUrl: 'https://www.example.test',
+        uploadSecret: 'unused',
+        localPath: '/unused',
+        maxUploadSize: 1,
+      },
+      'pub',
+      'a.png',
+      'image/png',
+    )
+
+    expect(
+      new URL(url).searchParams.get('X-Amz-SignedHeaders')?.split(';'),
+    ).toContain('content-type')
   })
 })
