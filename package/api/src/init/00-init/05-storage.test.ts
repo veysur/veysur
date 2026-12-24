@@ -1,4 +1,4 @@
-// cspell:ignore priv
+// cspell:ignore priv nosniff
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
@@ -90,6 +90,20 @@ describe.each(['express', 'hono'] as const)(
       expect(get.status).toBe(200)
       expect(get.headers.get('content-type')).toBe('text/plain')
       expect(await get.text()).toBe('hello world')
+    })
+
+    it('serves stored files so a browser cannot run them as a page', async () => {
+      const token = signUploadToken(UPLOAD_SECRET, 'pub', 'page.html')
+      await upload('pub', 'page.html', token, '<script></script>', {
+        'content-type': 'text/html',
+      })
+
+      const get = await fetch(`${base}/storage/pub/page.html`)
+
+      expect(get.headers.get('content-security-policy')).toBe(
+        "sandbox; default-src 'none'",
+      )
+      expect(get.headers.get('x-content-type-options')).toBe('nosniff')
     })
 
     it('keeps the exact bytes of a binary upload', async () => {

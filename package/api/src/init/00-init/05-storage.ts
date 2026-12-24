@@ -1,3 +1,4 @@
+// cspell:ignore nosniff
 import { Server } from '@datacapy/server'
 import {
   createStorageAdaptor,
@@ -42,7 +43,13 @@ export const initStorage = function (server: Server) {
   // Mount local file serving middleware (local mode only)
   const localMiddleware = createStorageMiddleware(storageConfig)
   if (localMiddleware) {
-    server.route('app', 'get', '/storage/:bucket/*key', localMiddleware)
+    // Stored files are user content on the app's own origin: the sandbox stops
+    // a browser from running any of them as a page.
+    server.route('app', 'get', '/storage/:bucket/*key', (req, res, next) => {
+      res.header('Content-Security-Policy', "sandbox; default-src 'none'")
+      res.header('X-Content-Type-Options', 'nosniff')
+      return localMiddleware(req, res, next)
+    })
   }
 
   // Mount upload endpoint — handles file body upload for both local and S3 modes.
