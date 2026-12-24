@@ -704,3 +704,37 @@ describe('SurveyValidation - L10n content validation', () => {
     })
   })
 })
+
+describe('SurveyValidation - thank-you link URL', () => {
+  const validate = (url: string) =>
+    new SurveyValidation().validate(
+      new Survey({
+        _id: 's1',
+        language: { default: 'en' },
+        sections: [
+          { _id: 'g1', name: { en: 'Group 1' } },
+          {
+            _id: 't1',
+            kind: 'thankYou',
+            config: { link: { url: { en: url }, text: {} } },
+          },
+        ],
+        elements: [],
+      }),
+    )
+
+  test.each(['javascript:alert(1)', 'data:text/html,x'])(
+    'reports %s',
+    async (url) => {
+      const result = await validate(url)
+
+      expect(result.errors['thankYou.link.url.en']).toBeDefined()
+    },
+  )
+
+  test('accepts an https URL', async () => {
+    const result = await validate('https://example.com')
+
+    expect(result.errors['thankYou.link.url.en']).toBeUndefined()
+  })
+})
