@@ -6,6 +6,7 @@ import {
   MATRIX_ORIENTATION_SUBQUESTIONS_ROWS,
   QUESTION_TYPE_CHECKBOX,
   QUESTION_TYPE_TEXT,
+  QUESTION_TYPE_NUMBER,
   QUESTION_TYPE_DATE,
   QUESTION_TYPE_TIME,
   QUESTION_TYPE_DATETIME,
@@ -228,7 +229,7 @@ describe('QuestionTypeMatrix', () => {
     })
   })
 
-  describe('date/time/datetime column width', () => {
+  describe('column width', () => {
     function buildWideControlQuestion(subquestionType: string): SurveyQuestion {
       return {
         _id: 'q1',
@@ -256,6 +257,8 @@ describe('QuestionTypeMatrix', () => {
     // bottoms out and the column is sized purely by the type-specific floor —
     // exactly what regresses if that floor is ever dropped or shrunk.
     it.each([
+      [QUESTION_TYPE_TEXT, 200],
+      [QUESTION_TYPE_NUMBER, 120],
       [QUESTION_TYPE_DATE, 200],
       [QUESTION_TYPE_TIME, 150],
       [QUESTION_TYPE_DATETIME, 240],
@@ -271,12 +274,30 @@ describe('QuestionTypeMatrix', () => {
           />,
         )
 
-        const cols = document.querySelectorAll('colgroup col')
-        // First <col> is the row-label column (no explicit width); data columns follow.
-        const dataCol = cols[1] as HTMLElement
-        expect(dataCol.style.width).toBe(`${minWidth}px`)
+        // The header content holds the floor, less the cell's 16px padding.
+        const header = within(screen.getByRole('table')).getByText('You')
+        expect(header.style.minWidth).toBe(`${minWidth - 16}px`)
       },
     )
+
+    it('fills the available width with equal data columns', () => {
+      render(
+        <QuestionTypeMatrix
+          question={buildWideControlQuestion(QUESTION_TYPE_TEXT)}
+          value={{}}
+          lang="en"
+          langDefault="en"
+        />,
+      )
+
+      expect(screen.getByRole('table')).toHaveClass('w-full')
+      const cols = document.querySelectorAll<HTMLElement>('colgroup col')
+      expect([...cols].map((col) => col.style.width)).toEqual([
+        '',
+        '37.5%',
+        '37.5%',
+      ])
+    })
   })
 
   describe('text cells with a format', () => {
