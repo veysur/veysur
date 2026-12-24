@@ -394,6 +394,13 @@ export const app = {
         limit: Number(RATE_LIMIT_AUTH_LIMIT ?? 30),
         windowSeconds: Number(RATE_LIMIT_AUTH_WINDOW_SECONDS ?? 900), // 15 minutes
       },
+      // Password reset — the emailed code is short, so guessing is limited
+      {
+        pattern: '^/password(/|$)',
+        tierKey: 'password',
+        limit: Number(RATE_LIMIT_AUTH_LIMIT ?? 30),
+        windowSeconds: Number(RATE_LIMIT_AUTH_WINDOW_SECONDS ?? 900), // 15 minutes
+      },
       // Auth handoff redeem — brute-forcing a long CSPRNG token is infeasible,
       // but rate limiting is the existing hygiene pattern for every public
       // auth-adjacent endpoint.

@@ -42,6 +42,8 @@ export class SchemaUser extends Schema.from(
                 .required(),
             )
             .constructCollection('Collection'),
+          attemptCount: sb.number(),
+          attemptsFrom: sb.date(),
         }),
         history: sb
           .array(
@@ -76,6 +78,8 @@ export class SchemaUser extends Schema.from(
                   .required(),
               )
               .constructCollection('Collection'),
+            attemptCount: sb.number(),
+            attemptsFrom: sb.date(),
           }),
         })
         .private(),

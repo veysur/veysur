@@ -187,6 +187,7 @@ describe('ServicePassword', () => {
       _id: 'user_1',
       passwordMeta: {
         reset: {
+          attemptCount: 1,
           token: [
             {
               token: '123456',
@@ -211,7 +212,7 @@ describe('ServicePassword', () => {
       ).rejects.toMatchObject({ ref: 'USER_NOT_FOUND' })
     })
 
-    test('token that does not match any stored token increments failCount and throws BadRequest', async () => {
+    test('token that does not match any stored token throws BadRequest', async () => {
       mockRepoUser.findOne.mockResolvedValue(baseUser())
 
       await expect(
@@ -222,26 +223,25 @@ describe('ServicePassword', () => {
         }),
       ).rejects.toMatchObject({ ref: 'INVALID_TOKEN' })
 
-      const updateArg = mockRepoUser.updateOne.mock.calls[0][1]
-      expect(updateArg.$set['passwordMeta.reset.token'][0].failCount).toBe(1)
+      expect(mockRepoUser.updateOne).toHaveBeenCalledWith(
+        { _id: 'user_1' },
+        { $inc: { 'passwordMeta.reset.attemptCount': 1 } },
+      )
     })
 
-    test('token with failCount already at the max throws TOO_MANY_ATTEMPTS', async () => {
-      mockRepoUser.findOne.mockResolvedValue(
-        baseUser({
-          passwordMeta: {
-            reset: {
-              token: [
-                {
-                  token: '123456',
-                  expiresAt: new Date('2099-01-01T00:00:00Z'),
-                  failCount: 3,
-                },
-              ],
+    test('over the attempt limit throws TOO_MANY_ATTEMPTS before comparing', async () => {
+      const readToken = jest.fn().mockReturnValue([])
+      mockRepoUser.findOne.mockResolvedValue({
+        _id: 'user_1',
+        passwordMeta: {
+          reset: {
+            attemptCount: 11,
+            get token() {
+              return readToken()
             },
           },
-        }),
-      )
+        },
+      })
 
       await expect(
         service.put({
@@ -250,6 +250,9 @@ describe('ServicePassword', () => {
           password: 'Str0ngP@ssw0rd!',
         }),
       ).rejects.toMatchObject({ ref: 'TOO_MANY_ATTEMPTS' })
+
+      expect(readToken).not.toHaveBeenCalled()
+      expect(bcryptjs.hash).not.toHaveBeenCalled()
     })
 
     test('expired token throws EXPIRED', async () => {
@@ -257,6 +260,7 @@ describe('ServicePassword', () => {
         baseUser({
           passwordMeta: {
             reset: {
+              attemptCount: 1,
               token: [
                 {
                   token: '123456',
