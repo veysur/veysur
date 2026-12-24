@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef } from 'react'
 
+// Plain text only: `value` is survey content that other users wrote, so it is
+// never assigned as HTML.
 interface ContentEditableProps {
   disabled?: boolean
   id?: string
   testId?: string
   value?: string
-  plaintext?: boolean
   placeholder?: string
   onBlur?: () => void
   onClick?: (e?: Event) => void
@@ -18,7 +19,6 @@ export const ContentEditable: React.FC<ContentEditableProps> = ({
   id,
   testId,
   value = '',
-  plaintext = false,
   placeholder,
   onBlur = () => {},
   onClick = () => {},
@@ -34,32 +34,27 @@ export const ContentEditable: React.FC<ContentEditableProps> = ({
 
     if (document.activeElement === element) return
 
-    if (element.innerHTML !== value) {
-      element.innerHTML = value
+    if (element.textContent !== value) {
+      element.textContent = value
     }
   }, [value])
 
   const handleInput = useCallback(
     (e: React.FormEvent<HTMLDivElement>) => {
-      const content = plaintext
-        ? e.currentTarget.textContent || ''
-        : e.currentTarget.innerHTML
-      onChange(content)
+      onChange(e.currentTarget.textContent || '')
     },
-    [onChange, plaintext],
+    [onChange],
   )
 
   const handleBlur = useCallback(
     (e: React.FocusEvent<HTMLDivElement>) => {
-      const content = plaintext
-        ? e.currentTarget.textContent || ''
-        : e.currentTarget.innerHTML
+      const content = e.currentTarget.textContent || ''
       if (content !== value) {
         onChange(content)
       }
       onBlur()
     },
-    [onBlur, onChange, plaintext, value],
+    [onBlur, onChange, value],
   )
 
   const handleFocus = useCallback(() => {
@@ -82,9 +77,7 @@ export const ContentEditable: React.FC<ContentEditableProps> = ({
       <div
         ref={divRef}
         id={id}
-        contentEditable={
-          !disabled ? (plaintext ? 'plaintext-only' : true) : false
-        }
+        contentEditable={disabled ? false : 'plaintext-only'}
         data-testid={testId}
         onInput={handleInput}
         onBlur={handleBlur}
