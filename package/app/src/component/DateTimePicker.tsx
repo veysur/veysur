@@ -136,7 +136,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           mode="single"
           selected={date}
           onSelect={handleDateSelect}
-          initialFocus
+          autoFocus
           captionLayout="dropdown"
           startMonth={new Date(new Date().getFullYear() - 120, 0)}
           endMonth={new Date(new Date().getFullYear() + 20, 11)}

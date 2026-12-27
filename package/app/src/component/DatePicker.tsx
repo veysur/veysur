@@ -70,7 +70,7 @@ export function DatePicker({
           mode="single"
           selected={date}
           onSelect={handleSelect}
-          initialFocus
+          autoFocus
           captionLayout="dropdown"
           startMonth={new Date(new Date().getFullYear() - 120, 0)}
           endMonth={new Date(new Date().getFullYear() + 20, 11)}

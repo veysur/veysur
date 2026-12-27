@@ -89,51 +89,65 @@ edit it by hand.
 | @opentelemetry/semantic-conventions@1.43.0 | Apache-2.0 | https://github.com/open-telemetry/opentelemetry-js | (c) You must retain, in the Source form of any Derivative Works |
 | @paralleldrive/cuid2@2.3.1 | MIT | https://github.com/ericelliott/cuid2 | Copyright (c) 2022 Eric Elliott |
 | @pinojs/redact@0.4.0 | MIT | https://github.com/pinojs/redact | Copyright (c) 2025 pinojs contributors |
-| @radix-ui/number@1.1.3 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/primitive@1.1.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-accordion@1.2.20 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-alert-dialog@1.1.23 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-arrow@1.1.15 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-avatar@1.2.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-checkbox@1.3.11 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-collapsible@1.1.20 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-collection@1.1.15 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-compose-refs@1.1.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-context@1.2.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-dialog@1.1.23 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-direction@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-dismissable-layer@1.1.19 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-dropdown-menu@2.1.24 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-focus-guards@1.1.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-focus-scope@1.1.16 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-accessible-icon@1.2.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-accordion@1.3.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-alert-dialog@1.2.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-arrow@1.1.22 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-aspect-ratio@1.2.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-avatar@1.3.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-checkbox@1.4.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-collapsible@1.2.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-collection@1.2.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-compose-refs@1.1.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-context-menu@2.5.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-context@1.3.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-dialog@1.3.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-direction@1.2.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-dismissable-layer@1.3.0 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-dropdown-menu@2.3.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-focus-guards@1.2.3 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-focus-scope@1.4.0 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-form@0.3.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-hover-card@1.3.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
 | @radix-ui/react-icons@1.3.2 | MIT |  | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-id@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-label@2.1.15 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-menu@2.1.24 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-popover@1.1.23 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-popper@1.3.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-portal@1.1.17 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-presence@1.1.10 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-primitive@2.1.10 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-progress@1.1.16 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-radio-group@1.4.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-roving-focus@1.1.19 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-select@2.3.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-separator@1.1.15 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-slot@1.3.3 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-switch@1.3.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-tabs@1.1.21 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-tooltip@1.2.16 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-callback-ref@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-controllable-state@1.2.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-effect-event@0.0.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-is-hydrated@0.1.3 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-layout-effect@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-previous@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-rect@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-use-size@1.1.4 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/react-visually-hidden@1.2.11 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
-| @radix-ui/rect@1.1.3 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-id@1.1.8 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-label@2.1.22 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-menu@2.3.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-menubar@1.3.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-navigation-menu@1.4.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-one-time-password-field@0.3.0 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-password-toggle-field@0.2.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-popover@1.5.0 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-popper@1.5.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-portal@1.3.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-presence@1.1.16 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-primitive@2.2.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-progress@1.2.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-radio-group@1.5.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-roving-focus@1.3.0 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-scroll-area@1.4.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-select@2.5.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-separator@1.2.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-slider@1.7.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-slot@1.5.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-switch@1.4.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-tabs@1.2.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-toast@1.3.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-toggle-group@1.2.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-toggle@1.2.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-toolbar@1.2.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-tooltip@1.5.2 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-callback-ref@1.1.8 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-controllable-state@1.3.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-effect-event@0.0.8 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-escape-keydown@1.1.9 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-is-hydrated@0.1.5 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-layout-effect@1.1.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-previous@1.1.6 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-use-size@1.1.9 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/react-visually-hidden@1.2.18 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @radix-ui/utils@0.0.7 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
+| @reduxjs/toolkit@2.17.0 | MIT | https://github.com/reduxjs/redux-toolkit | Copyright (c) 2018 Mark Erikson |
 | @selderee/plugin-htmlparser2@0.12.0 | MIT | https://github.com/mxxii/selderee | Copyright (c) 2021-2026 KillyMXI <killy@mxii.eu.org> |
 | @sentry/browser-utils@10.75.3 | MIT | https://github.com/getsentry/sentry-javascript | Copyright (c) 2020 Functional Software, Inc. dba Sentry |
 | @sentry/browser@10.75.3 | MIT | https://github.com/getsentry/sentry-javascript | Copyright (c) 2019 Functional Software, Inc. dba Sentry |
@@ -169,8 +183,9 @@ edit it by hand.
 | @solid-primitives/transition-group@1.1.2 | MIT | https://github.com/solidjs-community/solid-primitives | Copyright (c) 2021 Solid Primitives Working Group |
 | @solid-primitives/trigger@1.2.4 | MIT | https://github.com/solidjs-community/solid-primitives | Copyright (c) 2021 Solid Primitives Working Group |
 | @solid-primitives/utils@6.4.1 | MIT | https://github.com/solidjs-community/solid-primitives | Copyright (c) 2021 Solid Primitives Working Group |
+| @standard-schema/spec@1.1.0 | MIT | https://github.com/standard-schema/standard-schema | Copyright (c) 2024 Colin McDonnell |
+| @standard-schema/utils@0.3.0 | MIT | https://github.com/standard-schema/standard-schema | Copyright (c) 2024 Fabian Hiller |
 | @swc/helpers@0.5.23 | Apache-2.0 | https://github.com/swc-project/swc | (c) You must retain, in the Source form of any Derivative Works |
-| @tabby_ai/hijri-converter@1.0.5 | MIT |  | Copyright (c) 2023 Tabby FZ-LLC |
 | @tanstack/match-sorter-utils@9.1.2 | MIT | https://github.com/TanStack/table | Copyright (c) 2016 Tanner Linsley |
 | @tanstack/query-core@5.104.0 | MIT | https://github.com/TanStack/query | Copyright (c) 2021-present Tanner Linsley |
 | @tanstack/query-devtools@5.104.0 | MIT | https://github.com/TanStack/query | Copyright (c) 2021-present Tanner Linsley |
@@ -316,7 +331,6 @@ edit it by hand.
 | d3-time-format@4.1.0 | ISC | https://github.com/d3/d3-time-format | Copyright 2010-2021 Mike Bostock |
 | d3-time@3.1.0 | ISC | https://github.com/d3/d3-time | Copyright 2010-2022 Mike Bostock |
 | d3-timer@3.0.1 | ISC | https://github.com/d3/d3-timer | Copyright 2010-2021 Mike Bostock |
-| date-fns-jalali@4.1.0-0 | MIT | https://github.com/date-fns-jalali/date-fns-jalali | Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org |
 | date-fns@4.4.0 | MIT | https://github.com/date-fns/date-fns | Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org |
 | dayjs@1.11.23 | MIT | https://github.com/iamkun/dayjs | Copyright (c) 2018-present, iamkun |
 | debug@4.3.7 | MIT | https://github.com/debug-js/debug | Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca> |
@@ -330,7 +344,6 @@ edit it by hand.
 | detect-node-es@1.1.0 | MIT | https://github.com/thekashey/detect-node | Copyright (c) 2017 Ilya Kantor |
 | dezalgo@1.0.4 | ISC | https://github.com/npm/dezalgo | Copyright (c) Isaac Z. Schlueter and Contributors |
 | dfa@1.2.0 | MIT | https://github.com/devongovett/dfa |  |
-| dom-helpers@5.2.1 | MIT | https://github.com/react-bootstrap/dom-helpers | Copyright (c) 2015 Jason Quense |
 | dom-serializer@2.0.0 | MIT | https://github.com/cheeriojs/dom-serializer | Copyright (c) 2014 The cheeriojs contributors |
 | dom-serializer@3.1.1 | MIT | https://github.com/cheeriojs/dom-serializer | Copyright © 2022 The Cheerio contributors |
 | domelementtype@2.3.0 | BSD-2-Clause | https://github.com/fb55/domelementtype | Copyright (c) Felix Böhm |
@@ -360,10 +373,11 @@ edit it by hand.
 | es-module-lexer@3.0.5 | MIT | https://github.com/guybedford/es-module-lexer | Copyright (C) 2018-2022 Guy Bedford |
 | es-object-atoms@1.1.2 | MIT | https://github.com/ljharb/es-object-atoms | Copyright (c) 2024 Jordan Harband |
 | es-set-tostringtag@2.1.0 | MIT | https://github.com/es-shims/es-set-tostringtag | Copyright (c) 2022 ECMAScript Shims |
+| es-toolkit@1.53.2 | MIT | https://github.com/toss/es-toolkit | Copyright (c) 2024 Viva Republica, Inc. |
 | escape-html@1.0.3 | MIT | https://github.com/component/escape-html | Copyright (c) 2012-2013 TJ Holowaychuk |
 | escape-string-regexp@4.0.0 | MIT | https://github.com/sindresorhus/escape-string-regexp | Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) |
 | etag@1.8.1 | MIT | https://github.com/jshttp/etag | Copyright (c) 2014-2016 Douglas Christopher Wilson |
-| eventemitter3@4.0.7 | MIT | https://github.com/primus/eventemitter3 | Copyright (c) 2014 Arnout Kazemier |
+| eventemitter3@5.0.4 | MIT | https://github.com/primus/eventemitter3 | Copyright (c) 2014 Arnout Kazemier |
 | events-universal@1.0.1 | Apache-2.0 | https://github.com/holepunchto/events-universal | (c) You must retain, in the Source form of any Derivative Works |
 | events@3.3.0 | MIT | https://github.com/Gozala/events |  |
 | express@5.2.1 | MIT | https://github.com/expressjs/express | Copyright (c) 2009-2014 TJ Holowaychuk <tj@vision-media.ca> |
@@ -410,6 +424,7 @@ edit it by hand.
 | iconv-lite@0.7.3 | MIT | https://github.com/pillarjs/iconv-lite | Copyright (c) 2011 Alexander Shtuchkin |
 | ieee754@1.2.1 | BSD-3-Clause | https://github.com/feross/ieee754 | Copyright 2008 Fair Oaks Labs, Inc. |
 | imapflow@2.1.2 | MIT | https://github.com/postalsys/imapflow | Copyright (c) 2020-2024 Postal Systems OÜ |
+| immer@11.2.26 | MIT | https://github.com/immerjs/immer | Copyright (c) 2017 Michel Weststrate |
 | import-in-the-middle@3.5.1 | Apache-2.0 | https://github.com/nodejs/import-in-the-middle | (c) You must retain, in the Source form of any Derivative Works |
 | inherits@2.0.3 | ISC | https://github.com/isaacs/inherits | Copyright (c) Isaac Z. Schlueter |
 | inherits@2.0.4 | ISC | https://github.com/isaacs/inherits | Copyright (c) Isaac Z. Schlueter |
@@ -434,7 +449,6 @@ edit it by hand.
 | js-beautify@1.15.4 | MIT | https://github.com/beautifier/js-beautify | Copyright (c) 2007-2018 Einar Lielmanis, Liam Newman, and contributors. |
 | js-cookie@3.0.8 | MIT | https://github.com/js-cookie/js-cookie | Copyright (c) 2018 Copyright 2018 Klaus Hartl, Fagner Brack, GitHub Contributors |
 | js-md5@0.8.3 | MIT | https://github.com/emn178/js-md5 | Copyright 2014-2023 Chen, Yi-Cyuan |
-| js-tokens@4.0.0 | MIT | https://github.com/lydell/js-tokens | Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell |
 | jsep@1.4.0 | MIT | https://github.com/EricSmekens/jsep | Copyright (c) 2013 Stephen Oney, https://ericsmekens.github.io/jsep/ |
 | jsonwebtoken@9.0.3 | MIT | https://github.com/auth0/node-jsonwebtoken | Copyright (c) 2015 Auth0, Inc. <support@auth0.com> (http://auth0.com) |
 | jwa@2.0.1 | MIT | https://github.com/brianloveswords/node-jwa | Copyright (c) 2013 Brian J. Brennan |
@@ -456,9 +470,7 @@ edit it by hand.
 | lodash.isplainobject@4.0.6 | MIT | https://github.com/lodash/lodash |  |
 | lodash.isstring@4.0.1 | MIT | https://github.com/lodash/lodash | Copyright 2012-2016 The Dojo Foundation <http://dojofoundation.org/> |
 | lodash.once@4.1.1 | MIT | https://github.com/lodash/lodash |  |
-| lodash@4.18.1 | MIT | https://github.com/lodash/lodash |  |
 | long@5.3.2 | Apache-2.0 | https://github.com/dcodeIO/long.js | (c) You must retain, in the Source form of any Derivative Works |
-| loose-envify@1.4.0 | MIT | https://github.com/zertosh/loose-envify | Copyright (c) 2015 Andres Suarez <zertosh@gmail.com> |
 | lru-cache@10.4.3 | ISC | https://github.com/isaacs/node-lru-cache | Copyright (c) 2010-2023 Isaac Z. Schlueter and Contributors |
 | lru.min@1.1.5 | MIT | https://github.com/wellwelwel/lru.min | Copyright (c) 2024-current Weslley Araújo (@wellwelwel) |
 | lucide-react@1.48.0 | ISC | https://github.com/lucide-icons/lucide | Copyright (c) 2026 Lucide Icons and Contributors |
@@ -526,7 +538,6 @@ edit it by hand.
 | postcss@8.5.30 | MIT | https://github.com/postcss/postcss | Copyright 2013 Andrey Sitnik <andrey@sitnik.es> |
 | process-warning@5.1.0 | MIT | https://github.com/fastify/process-warning | Copyright (c) 2020-present The Fastify team <https://github.com/fastify/fastify#team> |
 | process@0.11.10 | MIT | https://github.com/shtylman/node-process | Copyright (c) 2013 Roman Shtylman <shtylman@gmail.com> |
-| prop-types@15.8.1 | MIT | https://github.com/facebook/prop-types | Copyright (c) 2013-present, Facebook, Inc. |
 | prosemirror-changeset@2.4.4 | MIT | git+https://code.haverbeke.berlin/prosemirror/prosemirror-changeset | Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | prosemirror-commands@1.7.2 | MIT | git+https://code.haverbeke.berlin/prosemirror/prosemirror-commands | Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | prosemirror-dropcursor@1.8.4 | MIT | git+https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor | Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
@@ -549,33 +560,35 @@ edit it by hand.
 | qrcode.react@4.2.0 | ISC | https://github.com/zpao/qrcode.react | Copyright (c) 2015, Paul O’Shannessy |
 | qs@6.17.1 | BSD-3-Clause | https://github.com/ljharb/qs | Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors) |
 | quick-format-unescaped@4.0.4 | MIT | https://github.com/davidmarkclements/quick-format | Copyright (c) 2016-2019 David Mark Clements |
+| radix-ui@1.10.0 | MIT | https://github.com/radix-ui/primitives | Copyright (c) 2022 WorkOS |
 | range-parser@1.3.0 | MIT | https://github.com/jshttp/range-parser | Copyright (c) 2012-2014 TJ Holowaychuk <tj@vision-media.ca> |
 | raw-body@3.0.2 | MIT | https://github.com/stream-utils/raw-body | Copyright (c) 2013-2014 Jonathan Ong <me@jongleberry.com> |
 | react-advanced-cropper@0.20.1 | MIT | https://github.com/advanced-cropper/react-advanced-cropper | Copyright (c) Norserium, https://github.com/Norserium |
-| react-day-picker@9.14.0 | MIT | https://github.com/gpbl/react-day-picker | Copyright (c) 2014-2025 Giampaolo Bellavite <io@gpbl.dev> and contributors |
+| react-day-picker@10.0.3 | MIT | https://github.com/gpbl/react-day-picker | Copyright (c) 2014-2026 Giampaolo Bellavite <io@gpbl.dev> and contributors |
 | react-dom@19.3.0 | MIT | https://github.com/react/react | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | react-hook-form@7.89.0 | MIT | https://github.com/react-hook-form/react-hook-form | Copyright (c) 2019-present Beier(Bill) Luo |
 | react-i18next@17.0.15 | MIT | https://github.com/i18next/react-i18next | Copyright (c) 2015-present i18next |
-| react-is@16.13.1 | MIT | https://github.com/facebook/react | Copyright (c) Facebook, Inc. and its affiliates. |
-| react-is@18.3.1 | MIT | https://github.com/facebook/react | Copyright (c) Facebook, Inc. and its affiliates. |
+| react-is@19.3.1 | MIT | https://github.com/react/react | Copyright (c) Meta Platforms, Inc. and affiliates. |
+| react-redux@9.3.3 | MIT | https://github.com/reduxjs/react-redux | Copyright (c) 2015-present Dan Abramov |
 | react-remove-scroll-bar@2.3.8 | MIT | https://github.com/theKashey/react-remove-scroll-bar |  |
 | react-remove-scroll@2.7.2 | MIT | https://github.com/theKashey/react-remove-scroll | Copyright (c) 2017 Anton Korzunov |
 | react-router-dom@7.18.7 | MIT | https://github.com/remix-run/react-router | Copyright (c) React Training LLC 2015-2019 |
 | react-router@7.18.7 | MIT | https://github.com/remix-run/react-router | Copyright (c) React Training LLC 2015-2019 |
-| react-smooth@4.0.4 | MIT | https://github.com/recharts/react-smooth | Copyright (c) 2016 recharts |
 | react-style-singleton@2.2.3 | MIT | https://github.com/theKashey/react-style-singleton | Copyright (c) 2017 Anton Korzunov |
-| react-transition-group@4.4.5 | BSD-3-Clause | https://github.com/reactjs/react-transition-group | Copyright (c) 2018, React Community |
 | react-virtuoso@4.18.15 | MIT | https://github.com/petyosi/react-virtuoso | Copyright (c) 2020 Petyo Ivanov |
 | react@19.3.0 | MIT | https://github.com/react/react | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | readable-stream@3.6.2 | MIT | https://github.com/nodejs/readable-stream |  |
 | real-require@0.2.0 | MIT | https://github.com/pinojs/real-require | Copyright (c) 2021 Paolo Insogna and the real-require contributors |
 | real-require@1.0.0 | MIT | https://github.com/pinojs/real-require | Copyright (c) 2021 Paolo Insogna and the real-require contributors |
-| recharts-scale@0.4.5 | MIT | https://github.com/recharts/recharts-scale | Copyright (c) 2015 Sen Yang |
-| recharts@2.15.4 | MIT | https://github.com/recharts/recharts | Copyright (c) 2015-present recharts |
+| recharts@3.11.3 | MIT | https://github.com/recharts/recharts | Copyright (c) 2015-present recharts |
 | redis-errors@1.2.0 | MIT | https://github.com/NodeRedis/redis-errors | Copyright (c) 2017 Ruben Bridgewater |
 | redis-parser@3.0.0 | MIT | https://github.com/NodeRedis/node-redis-parser | Copyright (c) 2015 NodeRedis |
+| redux@5.0.1 | MIT | https://github.com/reduxjs/redux | Copyright (c) 2015-present Dan Abramov |
+| redux-thunk@3.1.0 | MIT | https://github.com/reduxjs/redux-thunk | Copyright (c) 2015-present Dan Abramov |
 | remove-accents@0.5.0 | MIT | https://github.com/tyxla/remove-accents | Copyright (c) 2015 Marin Atanasov |
 | require-in-the-middle@8.0.1 | MIT | https://github.com/nodejs/require-in-the-middle | Copyright (c) 2016-2019, Thomas Watson Steen |
+| reselect@5.2.0 | MIT | https://github.com/reduxjs/reselect | Copyright (c) 2015-2018 Reselect Contributors |
+| reselect@5.4.0 | MIT | https://github.com/reduxjs/reselect | Copyright (c) 2015-2018 Reselect Contributors |
 | restructure@3.0.2 | MIT | https://github.com/devongovett/restructure | Copyright (c) 2015-present Devon Govett |
 | ret@0.5.1 | MIT | https://github.com/fent/ret.js | Copyright (C) 2011 by fent |
 | rope-sequence@1.3.4 | MIT | https://github.com/marijnh/rope-sequence | Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> |
@@ -662,7 +675,7 @@ edit it by hand.
 | util@0.10.4 | MIT | https://github.com/defunctzombie/node-util |  |
 | util@0.12.5 | MIT | https://github.com/browserify/node-util |  |
 | vary@1.1.2 | MIT | https://github.com/jshttp/vary | Copyright (c) 2014-2017 Douglas Christopher Wilson |
-| victory-vendor@36.9.2 | MIT AND ISC | https://github.com/FormidableLabs/victory |  |
+| victory-vendor@38.2.1 | MIT AND ISC AND BSD-3-Clause | https://github.com/FormidableLabs/victory | Copyright (c) 2015-2026 Nearform. |
 | w3c-keyname@2.2.8 | MIT | https://github.com/marijnh/w3c-keyname | Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others |
 | webidl-conversions@7.0.0 | BSD-2-Clause | https://github.com/jsdom/webidl-conversions | Copyright (c) 2014, Domenic Denicola |
 | whatwg-url@14.2.0 | MIT | https://github.com/jsdom/whatwg-url | Copyright (c) Sebastian Mayr |

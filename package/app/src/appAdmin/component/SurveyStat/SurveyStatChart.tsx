@@ -101,8 +101,8 @@ const FlatOptionChart: React.FC<{
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={({ name, percentage }) =>
-                `${name}: ${percentage.toFixed(1)}%`
+              label={({ name, index }) =>
+                `${name}: ${chartData[index].percentage.toFixed(1)}%`
               }
               outerRadius={100}
               dataKey="count"
