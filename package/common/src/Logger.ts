@@ -33,6 +33,9 @@ export class Logger {
     /postcode/i,
     /zipcode/i,
     /nameLast/i,
+    /cookie/i,
+    /api-key/i,
+    /signature/i,
   ]
 
   config: LoggerConfig

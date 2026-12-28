@@ -18,6 +18,19 @@ describe('Logger', () => {
         patterns.some((p) => p instanceof RegExp && /email/i.test('email')),
       ).toBe(true)
     })
+
+    it.each(['cookie', 'x-api-key', 'x-signature'])(
+      'redacts %s',
+      (field) => {
+        expect(
+          Logger.redactFieldValue(
+            'secret-value',
+            field,
+            Logger.DEFAULT_REDACT_PATTERNS,
+          ),
+        ).toContain(R)
+      },
+    )
   })
 
   describe('redactString', () => {
