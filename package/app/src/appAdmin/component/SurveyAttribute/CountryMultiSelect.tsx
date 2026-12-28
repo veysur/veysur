@@ -67,7 +67,7 @@ export const CountryMultiSelect: AttributeConfig['component'] = function ({
             <ChevronDown className="h-4 w-4 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[--radix-popover-trigger-width] p-2">
+        <PopoverContent className="w-(--radix-popover-trigger-width) p-2">
           <Input
             placeholder="Search countries"
             aria-label="Search countries"
