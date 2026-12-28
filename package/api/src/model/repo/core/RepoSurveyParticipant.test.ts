@@ -1,4 +1,4 @@
-import { DataSourceMock } from '@datacapy/om'
+import { DataSourceMemory } from '@datacapy/om'
 import { SchemaSurveyParticipant } from 'veysur-common/model/schema'
 import { SurveyParticipant } from 'veysur-common/model/constructor'
 
@@ -20,7 +20,7 @@ describe('RepoSurveyParticipant surveyResponse relation', () => {
     // on jest's fake-timer Date subclass - irrelevant to production, where
     // fake timers never run.
     jest.useRealTimers()
-    const dataSource = new DataSourceMock({
+    const dataSource = new DataSourceMemory({
       surveyParticipant: [
         {
           _id: PARTICIPANT_ID,
@@ -73,7 +73,7 @@ describe('RepoSurveyParticipant surveyResponse relation', () => {
   })
 
   test('leaves surveyResponse undefined when the participant has not responded', async () => {
-    const dataSource = new DataSourceMock({
+    const dataSource = new DataSourceMemory({
       surveyParticipant: [
         {
           _id: PARTICIPANT_ID,
