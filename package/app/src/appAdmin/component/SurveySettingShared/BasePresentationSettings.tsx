@@ -66,7 +66,7 @@ export function BasePresentationSettings<T>({ data, handlers }: Props<T>) {
         </Card>
 
         <Card>
-          <CardHeader className="bg-muted/50">
+          <CardHeader>
             <div className="flex items-center gap-2">
               <span>❓</span>
               <span className="mb-0 font-semibold">Question Display</span>

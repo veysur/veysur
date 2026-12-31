@@ -48,7 +48,7 @@ export function BaseParticipantSettings<T>({ data, handlers }: Props<T>) {
         </Card>
 
         <Card className="mb-4 h-full">
-          <CardHeader className="bg-muted/50">
+          <CardHeader>
             <div className="flex items-center gap-2">
               <span>🔑</span>
               <span className="mb-0 font-semibold">Token Settings</span>
