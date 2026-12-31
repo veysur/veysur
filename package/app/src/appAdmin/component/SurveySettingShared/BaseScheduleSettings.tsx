@@ -14,19 +14,13 @@ type Props<T> = {
   layout?: {
     wrapInForm?: boolean
     wrapInRow?: boolean
-    cardClassName?: string
     showCard?: boolean
   }
 }
 
 export function BaseScheduleSettings<T>({ data, handlers, layout }: Props<T>) {
   const timezone = useDisplayTimezone()
-  const {
-    wrapInForm = true,
-    wrapInRow = true,
-    cardClassName = 'mb-4',
-    showCard = true,
-  } = layout || {}
+  const { wrapInForm = true, wrapInRow = true, showCard = true } = layout || {}
 
   // Determine start date mode: null/undefined = 'immediate', any value = 'specific'
   const startDateMode =
@@ -112,7 +106,7 @@ export function BaseScheduleSettings<T>({ data, handlers, layout }: Props<T>) {
   )
 
   const cardContent = showCard ? (
-    <Card className={cardClassName}>
+    <Card className="mb-4">
       <CardHeader>
         <CardTitle>Schedule</CardTitle>
       </CardHeader>

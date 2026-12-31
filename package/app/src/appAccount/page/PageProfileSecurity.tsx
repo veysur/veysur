@@ -35,15 +35,13 @@ type ConfirmFormData = {
 }
 
 const confirmSchema = new Schema(
-  sb
-    .object()
-    .shape({
-      code: sb
-        .string()
-        .required({ message: 'Code is required' })
-        .minLength(6, { message: 'Code must be 6 digits' })
-        .maxLength(6, { message: 'Code must be 6 digits' }),
-    }),
+  sb.object().shape({
+    code: sb
+      .string()
+      .required({ message: 'Code is required' })
+      .minLength(6, { message: 'Code must be 6 digits' })
+      .maxLength(6, { message: 'Code must be 6 digits' }),
+  }),
 )
 
 export const PageProfileSecurity: React.FC = () => {
@@ -183,7 +181,7 @@ export const PageProfileSecurity: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleDisable} className="space-y-4">
+              <form onSubmit={handleDisable} className="space-y-6">
                 <div className="grid gap-2">
                   <Label htmlFor="disablePassword">Current Password</Label>
                   <Input
@@ -242,11 +240,7 @@ export const PageProfileSecurity: React.FC = () => {
               <div className="space-y-2">
                 <Label>Secret Key (manual entry)</Label>
                 <div className="flex gap-2">
-                  <Input
-                    value={setupData.secret}
-                    readOnly
-                    className="font-mono text-sm"
-                  />
+                  <Input value={setupData.secret} readOnly variant="mono" />
                   <Button
                     type="button"
                     variant="outline"

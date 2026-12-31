@@ -65,7 +65,7 @@ export const PageSurveyEditResponseAdd: React.FC = () => {
 
   const content =
     !survey?._id || !snapshot?._id ? (
-      <div className="col">
+      <div>
         <div className="text-center py-5">
           <p className="text-muted-foreground">
             No published survey snapshot found. Publish the survey to add
@@ -74,7 +74,7 @@ export const PageSurveyEditResponseAdd: React.FC = () => {
         </div>
       </div>
     ) : (
-      <div className="col">
+      <div>
         <SurveyResponseForm
           title="Add Response"
           onSubmit={handleSubmit}

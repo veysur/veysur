@@ -231,7 +231,7 @@ const QuestionViewComponent: React.FC<QuestionProps> = ({
       id={`${QUESTION_ID_PREFIX}${question._id}`}
       data-testid="question-container"
       className={cn(
-        'question mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
+        'mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
         focused
           ? 'border-editor-focus bg-editor-focus'
           : 'hover:bg-editor-hover',

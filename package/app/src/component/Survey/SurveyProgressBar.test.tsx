@@ -260,4 +260,42 @@ describe('SurveyProgressBar', () => {
       container.querySelector('[role="progressbar"]'),
     ).not.toBeInTheDocument()
   })
+
+  test('percentage sits in the status line beside the question count, not inside the bar', () => {
+    const { container } = renderProgressBar({
+      ...defaultProps,
+      format: 'question',
+      currentQuestionIndex: 2,
+      getProgressPercentage: () => 13,
+    })
+
+    expect(screen.getByText('13%')).toBeInTheDocument()
+    expect(screen.getByText('Question 3 of 10')).toBeInTheDocument()
+    expect(
+      container.querySelector('[role="progressbar"]'),
+    ).not.toHaveTextContent('13%')
+  })
+
+  test('percentage renders alone when questionCount is false', () => {
+    renderProgressBar({
+      ...defaultProps,
+      format: 'question',
+      presentation: { ...basePresentation, questionCount: false },
+      getProgressPercentage: () => 13,
+    })
+
+    expect(screen.getByText('13%')).toBeInTheDocument()
+    expect(screen.queryByText(/Question \d+ of/)).not.toBeInTheDocument()
+  })
+
+  test('percentage is hidden when progressBar is false', () => {
+    renderProgressBar({
+      ...defaultProps,
+      format: 'question',
+      presentation: { ...basePresentation, progressBar: false },
+      getProgressPercentage: () => 13,
+    })
+
+    expect(screen.queryByText('13%')).not.toBeInTheDocument()
+  })
 })

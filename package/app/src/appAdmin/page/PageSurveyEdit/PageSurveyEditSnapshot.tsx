@@ -135,7 +135,7 @@ export const PageSurveyEditSnapshot: React.FC = () => {
         <div className="flex justify-between items-center my-3">
           <div>
             {isFetching && !isLoading && (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-muted-foreground" />
             )}
           </div>
           {hasSnapshots && (

@@ -104,19 +104,15 @@ export const SurveyQuestionRenderer: React.FC<Props> = ({
 
   return (
     <div className="mb-6">
-      <div className="question-header flex items-center gap-2 mb-2">
+      <div className="flex items-center gap-2 mb-2">
         {presentation.questionIndex && globalQuestionIndex !== undefined && (
-          <Badge variant="secondary" className="text-xs">
-            {globalQuestionIndex + 1}
-          </Badge>
+          <Badge variant="secondary">{globalQuestionIndex + 1}</Badge>
         )}
         {presentation.questionNum && questionIndex !== undefined && (
-          <Badge variant="outline" className="text-xs">
-            Q{questionIndex + 1}
-          </Badge>
+          <Badge variant="outline">Q{questionIndex + 1}</Badge>
         )}
         {presentation.questionCode && question.code && (
-          <Badge variant="outline" className="text-xs font-mono">
+          <Badge variant="outline" className="font-mono">
             {question.code}
           </Badge>
         )}
@@ -176,7 +172,7 @@ export const SurveyQuestionRenderer: React.FC<Props> = ({
           />
           <Label
             htmlFor={`no-answer-${question.code}`}
-            className="text-sm text-muted-foreground cursor-pointer m-0"
+            className="text-muted-foreground cursor-pointer m-0"
           >
             No answer
           </Label>

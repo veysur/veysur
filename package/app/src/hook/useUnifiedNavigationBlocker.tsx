@@ -16,7 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from 'component/shadcn/alert-dialog'
-import { Button, buttonVariants } from 'component/shadcn/button'
+import { Button } from 'component/shadcn/button'
 
 type BlockerCondition = {
   condition: boolean
@@ -143,10 +143,7 @@ export function useUnifiedNavigationBlocker(
               {isSavingAndContinue ? 'Saving…' : saveAndContinueLabel}
             </Button>
           )}
-          <AlertDialogAction
-            className={buttonVariants({ variant: 'destructive' })}
-            onClick={handleConfirm}
-          >
+          <AlertDialogAction variant="destructive" onClick={handleConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

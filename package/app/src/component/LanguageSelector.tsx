@@ -29,18 +29,18 @@ export const LanguageSelector: React.FC<Props> = ({
   if (!hasLanguageOptions) return null
 
   return (
-    <div className="language-selector">
+    <div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
             size="sm"
-            className="language-toggle flex items-center gap-2"
+            className="language-toggle"
             data-testid="lang-selector-trigger"
             data-lang={langEditing}
           >
             <Globe className="h-4 w-4" />
-            <span className="language-text">
+            <span>
               {Iso639v1[langEditing as ObjectKeys<typeof Iso639v1>]?.name ||
                 langEditing ||
                 'Language'}
@@ -48,18 +48,15 @@ export const LanguageSelector: React.FC<Props> = ({
             <ChevronDown className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="language-menu">
+        <DropdownMenuContent>
           {availableLanguages.map((code) => (
             <DropdownMenuItem
               key={code}
               onClick={() => onLanguageChange(code)}
-              className={cn(
-                'language-item',
-                code === langEditing && 'bg-accent',
-              )}
+              className={cn(code === langEditing && 'bg-accent')}
               data-testid={`lang-item-${code}`}
             >
-              <span className="language-name">
+              <span>
                 {Iso639v1[code as ObjectKeys<typeof Iso639v1>]?.name || code}
               </span>
               {code === langEditing && <Check className="h-4 w-4 ml-auto" />}

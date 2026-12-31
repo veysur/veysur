@@ -59,7 +59,7 @@ export const QuestionGroupQuestionsList: React.FC<QuestionGroupQuestionsListProp
           <div
             ref={setNodeRef}
             className={cn(
-              'questions-list animate-in fade-in duration-200',
+              'animate-in fade-in duration-200',
               questions.length === 0 && 'min-h-8 py-1',
             )}
           >

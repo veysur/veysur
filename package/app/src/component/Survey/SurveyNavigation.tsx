@@ -33,7 +33,7 @@ export const SurveyNavigation: React.FC<Props> = ({
 
   if (format === 'all') {
     return (
-      <div className="survey-navigation-all flex justify-center">
+      <div className="flex justify-center">
         <Button
           size="lg"
           onClick={onSubmit}
@@ -57,14 +57,10 @@ export const SurveyNavigation: React.FC<Props> = ({
   }
 
   return (
-    <div className="survey-navigation-container mt-6">
-      <div className="survey-navigation-buttons flex justify-between items-center">
+    <div className="mt-6">
+      <div className="flex justify-between items-center">
         {presentation.backNav && canGoBack ? (
-          <Button
-            variant="outline"
-            onClick={onBack}
-            className="survey-back-btn"
-          >
+          <Button variant="outline" onClick={onBack}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             {t('nav.back')}
           </Button>
@@ -92,12 +88,7 @@ export const SurveyNavigation: React.FC<Props> = ({
             )}
           </Button>
         ) : (
-          <Button
-            size="lg"
-            onClick={onContinue}
-            disabled={countdown > 0}
-            className="survey-continue-btn"
-          >
+          <Button size="lg" onClick={onContinue} disabled={countdown > 0}>
             {countdown > 0 ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

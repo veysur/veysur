@@ -30,12 +30,11 @@ export const ImageAnswerOptionActions: React.FC<
     >
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
+        variant="overlay"
+        size="icon-xs"
         onClick={onEdit}
         disabled={disabled}
         title="Edit Image"
-        className="h-7 w-7 p-0 text-white hover:text-white hover:bg-white/20"
       >
         <Edit className="h-3 w-3" />
       </Button>

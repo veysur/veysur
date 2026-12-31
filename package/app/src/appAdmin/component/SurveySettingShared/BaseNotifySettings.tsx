@@ -55,7 +55,7 @@ export function BaseNotifySettings<T>({ data, handlers }: Props<T>) {
     <form>
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         <Card>
-          <CardHeader className="border-b">
+          <CardHeader>
             <CardTitle>Email Notifications</CardTitle>
           </CardHeader>
           <CardContent>

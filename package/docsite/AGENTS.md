@@ -76,8 +76,8 @@ Use these terms consistently. Do not switch between synonyms for the same concep
 ## Video Tutorials
 
 Embed a tutorial video with `<Video path="tutorials/<slug>" title="…" />`
-(`src/components/Video.astro`), served from `/media/…`. Source `.mp4` + sibling
-`.jpg` poster are never committed to this package. For local `pnpm dev:docsite`, `predev`
+(`src/components/Video.astro`), served from `/media/…`. Source `.mp4`, `.jpg`
+poster and `.vtt` captions are never committed to this package. For local `pnpm dev:docsite`, `predev`
 runs `scripts/media-sync.mjs`, which copies them from an `external/media` checkout, if
 present, into the gitignored `public/media/`. Without that checkout the script skips and
 the videos do not load. A deployed docsite needs its own host for `/media/`.

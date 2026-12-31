@@ -30,10 +30,7 @@ export const AddElementPanel: React.FC<Props> = ({
   if (isEmptyGroup) {
     return (
       <div
-        className={cn(
-          'add-element-panel my-4 mx-4 flex justify-center',
-          className,
-        )}
+        className={cn('my-4 mx-4 flex justify-center', className)}
         data-testid="add-element-panel"
       >
         <AddElementMenu
@@ -42,7 +39,7 @@ export const AddElementPanel: React.FC<Props> = ({
           trigger={
             <Button
               variant="outline"
-              className="add-trigger-btn gap-2"
+
               data-testid="add-element-trigger"
             >
               <Plus className="h-4 w-4" />
@@ -56,10 +53,7 @@ export const AddElementPanel: React.FC<Props> = ({
 
   return (
     <div
-      className={cn(
-        'add-element-panel group/add mb-4 mx-4 flex h-6 items-center',
-        className,
-      )}
+      className={cn('group/add mb-4 mx-4 flex h-6 items-center', className)}
       data-testid="add-element-panel"
     >
       <hr className={cn('flex-grow mr-2', REVEAL)} />
@@ -73,7 +67,7 @@ export const AddElementPanel: React.FC<Props> = ({
           <Button
             variant="outline"
             size="icon-sm"
-            className={cn('add-trigger-btn size-6 rounded-full', REVEAL)}
+            className={cn('size-6 rounded-full', REVEAL)}
             aria-label="Add element"
             data-testid="add-element-trigger"
           >

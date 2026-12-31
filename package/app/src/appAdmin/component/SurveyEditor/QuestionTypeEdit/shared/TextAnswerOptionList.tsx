@@ -148,7 +148,7 @@ const AnswerOptionRow: React.FC<AnswerOptionRowProps> = React.memo(
             <GripVertical
               {...listeners}
               {...attributes}
-              className="drag-handle mr-2 h-4 w-4 cursor-grab"
+              className="mr-2 h-4 w-4 cursor-grab"
             />
             <div className="flex-1 text-base" onClick={handleFocus}>
               <ContentEditor

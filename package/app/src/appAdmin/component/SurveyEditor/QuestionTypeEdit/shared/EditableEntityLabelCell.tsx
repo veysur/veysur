@@ -53,7 +53,7 @@ export const EditableEntityLabelCell: React.FC<
     <GripVertical
       {...dragHandleListeners}
       {...dragHandleAttributes}
-      className="drag-handle mr-1 h-4 w-4 flex-shrink-0 cursor-grab"
+      className="mr-1 h-4 w-4 flex-shrink-0 cursor-grab"
     />
     <div className="min-w-0 flex-1 text-base">
       <ContentEditor

@@ -24,7 +24,7 @@ export const IdFilterInput: React.FC<IdFilterInputProps> = ({
       value={value ?? ''}
       onChange={(e) => onChange(paramKey, e.target.value)}
       placeholder={placeholder}
-      className="h-8 pr-6 text-sm"
+      className="h-8 pr-6"
       data-1p-ignore="true"
       data-bwignore="true"
     />

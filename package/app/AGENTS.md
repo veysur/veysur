@@ -51,11 +51,11 @@ Rules: always follow pattern order; use explicit action suffixes (`/edit`, `/vie
 
 ## Application Structure
 
-| App           | Purpose                                              |
-| ------------- | ---------------------------------------------------- |
-| `appAdmin`    | Survey management interface for project owners       |
-| `appSurvey`   | Survey-taking interface for participants             |
-| `appAccount`  | Account management, including profile                |
+| App          | Purpose                                        |
+| ------------ | ---------------------------------------------- |
+| `appAdmin`   | Survey management interface for project owners |
+| `appSurvey`  | Survey-taking interface for participants       |
+| `appAccount` | Account management, including profile          |
 
 An extension may add further sub-apps and API endpoints. Those trees are not part of this repo.
 
@@ -106,9 +106,11 @@ export function useSurveySnapshot(surveyId: string, snapshotId: string) {
 ```
 
 ### Query Persistence
+
 Queries persist via `BrowserPersister` (sessionStorage by default, localStorage with "Remember me"; override with `meta: { persistence: { storageType: 'local' } }` for non-sensitive UI preferences). Every persistent storage key uses the `veysur.` prefix so logout can sweep it.
 
 ### Cache Invalidation
+
 Build every mutation that invalidates a query with `useInvalidatingMutation` (`src/hook/useInvalidatingMutation.ts`), never a raw `useMutation` with manual `onSuccess` invalidation. A get-hook and every mutation hook affecting its data share one exported `KEY_STATE_*` constant from the sub-app's `keyState.ts`; invalidate the list and the detail. Shared key helpers are pure functions returning `QueryKey[]`. Full rules and reviewer checklist: [docs/data-fetching-rules.md](docs/data-fetching-rules.md) and [docs/mutation-cache-invalidation.md](docs/mutation-cache-invalidation.md).
 
 ## Dates & timezones
@@ -199,3 +201,22 @@ return (
 ```
 
 This makes future layout changes a single edit and reduces overall component size.
+
+## Design-system lint (`@shadcn/lint`)
+
+`pnpm lint` runs `@shadcn/lint` against the Tailwind design system. Design tokens and
+usage rules live in [TOKENS.md](../theme/TOKENS.md); do not duplicate the token table
+here.
+
+- **Errors:** `no-raw-colors`, `no-arbitrary-values`, `no-unknown-classes` and
+  `require-static-classes`. Use semantic tokens, the spacing/type scale and complete
+  static class strings.
+- **Errors:** `no-restyle` with `allow: ["layout"]`. Pages own layout; design-system
+  components own appearance. Use existing variants/props; recurring treatments are
+  variants and reviewed one-off exceptions are named contracts in `eslint.config.mjs`.
+- **Off:** `no-inline-styles` until the dynamic editor sizing/transform audit.
+- `src/component/shadcn/**` is exempt from `no-restyle`, `no-arbitrary-values` and
+  `require-static-classes`; token and unknown-class rules still apply there.
+- Add reviewed exceptions to the `allow` arrays in `eslint.config.mjs` with a comment
+  explaining them. Keep the list small; prefer fixing the class or component.
+- After changing a component or styles, run `pnpm lint` and fix all errors.

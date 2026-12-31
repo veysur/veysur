@@ -39,7 +39,7 @@ export const SurveyStatContainer: React.FC<Props> = ({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
+      <div className="flex items-center justify-center min-h-100">
         <div className="text-muted-foreground">Loading statistics...</div>
       </div>
     )

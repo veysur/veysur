@@ -496,9 +496,9 @@ export const AttributeManagementPage: React.FC = () => {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Button
-                variant="ghost"
+                variant="ghost-muted"
                 size="sm"
-                className="self-start -ml-2 text-muted-foreground"
+                className="self-start -ml-2"
                 onClick={() => setShowSystemAttributes((v) => !v)}
               >
                 {showSystemAttributes ? (

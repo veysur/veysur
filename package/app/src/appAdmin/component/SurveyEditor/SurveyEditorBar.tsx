@@ -2,14 +2,12 @@ import { useOutletContext } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import { SettingSurvey } from 'veysur-common'
 
-import { cn } from 'common/cn'
 import { useSidebar } from 'component/shadcn/sidebar'
 import { Button } from 'component/shadcn/button'
 import { ContentEditable } from 'appAdmin/component/ContentEditable'
 import {
   useSurveyEditor,
   useSurveyEditorOperations,
-  SURVEY_ENTITY_TYPE_SURVEY,
   SURVEY_ENTITY_TYPE_NAME,
 } from 'appAdmin/component/SurveyEditor'
 import { SurveyEditorPublish } from 'appAdmin/component/SurveyEditorPublish'
@@ -36,8 +34,7 @@ export function SurveyEditorBar({
     useOutletContext<OutletContext>()
   const { survey } = useSurveyEditorState
 
-  const { operations, surveyFocus, setSurveyFocus } =
-    useSurveyEditorOperationsState
+  const { operations, setSurveyFocus } = useSurveyEditorOperationsState
 
   // Get toggle for right sidebar (innermost provider)
   const { toggleSidebar: toggleRightSidebar } = useSidebar()
@@ -62,13 +59,7 @@ export function SurveyEditorBar({
   }
 
   const nameInput = survey ? (
-    <div
-      className={cn('survey-name-input', 'p-1 w-full', {
-        'survey-name-focused':
-          surveyFocus?.entityType == SURVEY_ENTITY_TYPE_SURVEY &&
-          surveyFocus?.id == 'name',
-      })}
-    >
+    <div className="survey-name-input p-1 w-full">
       <ContentEditable
         value={survey.name ?? ''}
         placeholder="Enter survey name..."
@@ -78,7 +69,7 @@ export function SurveyEditorBar({
       />
     </div>
   ) : (
-    <div className="survey-name-placeholder">
+    <div>
       <span className="text-muted-foreground">Loading survey...</span>
     </div>
   )

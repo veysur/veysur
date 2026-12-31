@@ -182,10 +182,10 @@ export const SurveyEditorContent: React.FC = () => {
       </div>
 
       <div
-        className="survey-content-wrapper mt-2 mb-40 mx-4 md:mx-14"
+        className="mt-2 mb-40 mx-4 md:mx-14"
         data-testid="survey-content-wrapper"
       >
-        <section className="survey-main-section">
+        <section>
           {survey?.sections.groups() && survey.sections.groups().length > 0 ? (
             <>
               {scrollParent && (
@@ -198,10 +198,7 @@ export const SurveyEditorContent: React.FC = () => {
                   itemContent={(_index, item) => {
                     if (item.type === 'title') {
                       return (
-                        <section
-                          key="title"
-                          className="survey-header-section mb-10"
-                        >
+                        <section key="title" className="mb-10">
                           <SurveyTitleInput />
                         </section>
                       )
@@ -261,10 +258,7 @@ export const SurveyEditorContent: React.FC = () => {
 
                     if (item.type === 'thank-you-footer') {
                       return (
-                        <section
-                          key="thank-you-footer"
-                          className="survey-footer-section my-10"
-                        >
+                        <section key="thank-you-footer" className="my-10">
                           <SurveyThankYouMessage />
                         </section>
                       )

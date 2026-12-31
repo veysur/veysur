@@ -35,9 +35,9 @@ export const QuestionTypeDate: React.FC<QuestionTypeProps> = ({
       <Popover>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant="picker"
             className={cn(
-              'w-full min-w-0 justify-start text-left font-normal',
+              'w-full min-w-0 justify-start text-left',
               !date && 'text-muted-foreground',
             )}
           >

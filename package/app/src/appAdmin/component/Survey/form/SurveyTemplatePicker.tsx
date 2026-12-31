@@ -74,8 +74,8 @@ export const SurveyTemplatePicker: React.FC<Props> = ({ value, onChange }) => {
         </span>
       </button>
       {expanded && (
-        <div className="mt-2">
-          <p className="mb-3 text-sm text-muted-foreground">
+        <div className="mt-4">
+          <p className="mb-4 text-sm text-muted-foreground">
             Choose a category or search to find a template, or keep the blank
             survey. You can change everything once the survey is created.
           </p>
@@ -96,7 +96,7 @@ export const SurveyTemplatePicker: React.FC<Props> = ({ value, onChange }) => {
                     templates.find((template) => template.id === id)?.name,
                   )
             }
-            className="grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2"
+            className="grid max-h-80 gap-3 overflow-y-auto pr-1 sm:grid-cols-2"
             data-testid="survey-template-picker"
           >
             {options.map((option) => (

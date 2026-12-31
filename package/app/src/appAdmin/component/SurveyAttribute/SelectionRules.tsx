@@ -127,7 +127,7 @@ export const SelectionRules: AttributeConfig['component'] = function ({
               placeholder="no min"
               onChange={handleChangeMin}
               value={minDisplayValue}
-              className={!isValid && !!errorsMin ? 'border-destructive' : ''}
+              invalid={!isValid && !!errorsMin}
             />
             {!isValid && errorsMin && (
               <FieldError className="mt-1">{errorsMin}</FieldError>
@@ -140,7 +140,7 @@ export const SelectionRules: AttributeConfig['component'] = function ({
               placeholder="no max"
               onChange={handleChangeMax}
               value={maxDisplayValue}
-              className={!isValid && !!errorsMax ? 'border-destructive' : ''}
+              invalid={!isValid && !!errorsMax}
             />
             {!isValid && errorsMax && (
               <FieldError className="mt-1">{errorsMax}</FieldError>

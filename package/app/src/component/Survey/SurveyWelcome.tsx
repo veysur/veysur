@@ -149,20 +149,20 @@ export const SurveyWelcome: React.FC<Props> = ({
   return (
     <div className="survey-welcome-container mt-5 space-y-6">
       {showWelcomeMessage && (
-        <Card className="welcome-message-section border shadow-sm bg-muted dark:border-muted">
+        <Card className="border shadow-sm bg-muted dark:border-muted">
           <CardContent>
             <SurveyContent
               raw={welcomeMessage}
               format={contentFormat.format}
               scriptTagsAllowed={contentFormat.scriptTagsAllowed}
-              className="welcome-content html-content text-base"
+              className="html-content text-base"
             />
           </CardContent>
         </Card>
       )}
 
       {showDataPolicy && (
-        <Card className="policy-section data-policy-section hover:shadow-md transition-shadow">
+        <Card className="hover:shadow-md transition-shadow">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-primary" />
@@ -179,7 +179,7 @@ export const SurveyWelcome: React.FC<Props> = ({
                 href={dataPolicyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="policy-content-link text-sm mb-4 inline-block underline"
+                className="text-sm mb-4 inline-block underline"
               >
                 {t('welcome.dataPolicyBadge')}
               </a>
@@ -188,7 +188,7 @@ export const SurveyWelcome: React.FC<Props> = ({
                 raw={dataPolicy.text?.getLang?.(lang, langDefault)}
                 format={contentFormat.format}
                 scriptTagsAllowed={contentFormat.scriptTagsAllowed}
-                className="policy-content html-content text-sm mb-4"
+                className="html-content text-sm mb-4"
               />
             )}
             <div className="flex items-center space-x-2">
@@ -199,10 +199,7 @@ export const SurveyWelcome: React.FC<Props> = ({
                   setDataPolicyAccepted(checked === true)
                 }
               />
-              <Label
-                htmlFor="data-policy-checkbox"
-                className="text-sm cursor-pointer"
-              >
+              <Label htmlFor="data-policy-checkbox" className="cursor-pointer">
                 {t('welcome.dataPolicyAgree')}
               </Label>
             </div>
@@ -211,7 +208,7 @@ export const SurveyWelcome: React.FC<Props> = ({
       )}
 
       {showLegalNotice && (
-        <Card className="policy-section legal-notice-section hover:shadow-md transition-shadow">
+        <Card className="hover:shadow-md transition-shadow">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Info className="h-5 w-5 text-primary" />
@@ -228,7 +225,7 @@ export const SurveyWelcome: React.FC<Props> = ({
                 href={legalNoticeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="policy-content-link text-sm mb-4 inline-block underline"
+                className="text-sm mb-4 inline-block underline"
               >
                 {t('welcome.legalNoticeBadge')}
               </a>
@@ -237,7 +234,7 @@ export const SurveyWelcome: React.FC<Props> = ({
                 raw={legalNotice.text?.getLang?.(lang, langDefault)}
                 format={contentFormat.format}
                 scriptTagsAllowed={contentFormat.scriptTagsAllowed}
-                className="policy-content html-content text-sm mb-4"
+                className="html-content text-sm mb-4"
               />
             )}
             <div className="flex items-center space-x-2">
@@ -248,10 +245,7 @@ export const SurveyWelcome: React.FC<Props> = ({
                   setLegalNoticeAccepted(checked === true)
                 }
               />
-              <Label
-                htmlFor="legal-notice-checkbox"
-                className="text-sm cursor-pointer"
-              >
+              <Label htmlFor="legal-notice-checkbox" className="cursor-pointer">
                 {t('welcome.legalNoticeAgree')}
               </Label>
             </div>
@@ -261,7 +255,7 @@ export const SurveyWelcome: React.FC<Props> = ({
 
       {botCheck && <BotProtectionGate {...botCheck} />}
 
-      <div className="welcome-navigation flex justify-end mt-8">
+      <div className="flex justify-end mt-8">
         <Button
           size="lg"
           className="survey-welcome-continue-btn shadow-lg"

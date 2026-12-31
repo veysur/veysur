@@ -23,7 +23,7 @@ export const PatternInput: AttributeConfig['component'] = function ({
         placeholder={EXAMPLE_PATTERN}
         onChange={(e) => onChange(e.target.value)}
         value={value}
-        className={!isValid ? 'border-destructive' : ''}
+        invalid={!isValid}
       />
       <p className="mt-1 text-xs text-muted-foreground">
         Example: <code>{EXAMPLE_PATTERN}</code> accepts AB1234.

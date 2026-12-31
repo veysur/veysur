@@ -188,7 +188,7 @@ export const PageSurveyEditShare: React.FC = () => {
 
   return (
     <SurveyEditorNavContainer surveyName={survey?.name}>
-      <div className="container-fluid p-4">
+      <div className="p-4">
         {!isPublished && survey?._id && (
           <div className="max-w-7xl mx-auto mb-4">
             <SurveyNotPublishedAlert
@@ -345,7 +345,7 @@ export const PageSurveyEditShare: React.FC = () => {
                       variant="link"
                       onClick={handleDownloadQR}
                       disabled={!isPublished}
-                      className="flex items-center gap-2"
+                      className="flex items-center"
                       tooltip={notPublishedTooltip(
                         'download the QR code',
                         'Download as PNG',

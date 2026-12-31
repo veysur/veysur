@@ -48,8 +48,8 @@ export const ResponseDetailsSection: React.FC<ResponseDetailsSectionProps> = ({
       : formatDateTimeLong(value, tz)
 
   return (
-    <AccordionItem value="response" className="border rounded-lg">
-      <AccordionTrigger className="px-6 hover:no-underline">
+    <AccordionItem value="response" variant="card">
+      <AccordionTrigger variant="card">
         <h3 className="text-lg font-semibold">
           Response Details{' '}
           <span className="text-sm font-normal text-muted-foreground">
@@ -57,13 +57,13 @@ export const ResponseDetailsSection: React.FC<ResponseDetailsSectionProps> = ({
           </span>
         </h3>
       </AccordionTrigger>
-      <AccordionContent className="px-6 pb-4">
+      <AccordionContent variant="card">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="text-sm font-medium text-muted-foreground">
               Response ID
             </div>
-            <div className="font-mono text-sm">{response._id}</div>
+            <div className="font-mono">{response._id}</div>
           </div>
           <div>
             <div className="text-sm font-medium text-muted-foreground">
@@ -96,7 +96,7 @@ export const ResponseDetailsSection: React.FC<ResponseDetailsSectionProps> = ({
               <div className="text-sm font-medium text-muted-foreground">
                 IP Address
               </div>
-              <div className="font-mono text-sm">{response.ip}</div>
+              <div className="font-mono">{response.ip}</div>
             </div>
           )}
           {response.referrerUrl && (

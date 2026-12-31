@@ -41,7 +41,7 @@ export function BaseEmailTemplateSettings({
 
   return (
     <Card className="max-w-3xl">
-      <CardHeader className="border-b">
+      <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span>📧</span>
@@ -132,7 +132,7 @@ export function BaseEmailTemplateSettings({
                         withToolbar={true}
                         toolbarExtra={true}
                         emailPreview={true}
-                        className="bg-white dark:bg-white text-stone-900 dark:text-stone-900"
+                        className="bg-white dark:bg-white text-black dark:text-black"
                       />
                     </div>
                     <VariablePicker

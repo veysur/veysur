@@ -11,8 +11,7 @@ type Props = {
   children: ReactNode
 }
 
-const WRAPPER_CLASS =
-  'flex items-center justify-center p-6 md:p-8 min-h-[400px]'
+const WRAPPER_CLASS = 'flex items-center justify-center p-6 md:p-8 min-h-100'
 
 /** Centred column with a heading, shared by the login, signup and two-factor forms. */
 export const AuthFormLayout: React.FC<Props> = ({
@@ -27,7 +26,9 @@ export const AuthFormLayout: React.FC<Props> = ({
       <div className="flex flex-col items-center text-center">
         <h1 className="text-2xl font-bold">{title}</h1>
         {description && (
-          <p className="text-balance text-muted-foreground">{description}</p>
+          <p className="mt-1 text-balance text-muted-foreground">
+            {description}
+          </p>
         )}
       </div>
       {children}

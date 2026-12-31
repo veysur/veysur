@@ -33,10 +33,7 @@ export const ImageColumnsSelect: AttributeConfig['component'] = function ({
     <div className="mb-4">
       <Label className="mb-2">{config.name}</Label>
       <Select value={stringValue} onValueChange={(v) => onChange(Number(v))}>
-        <SelectTrigger
-          className={!isValid ? 'border-destructive' : ''}
-          aria-label="Select columns"
-        >
+        <SelectTrigger invalid={!isValid} aria-label="Select columns">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

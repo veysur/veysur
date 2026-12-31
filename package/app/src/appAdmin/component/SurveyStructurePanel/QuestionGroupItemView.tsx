@@ -15,7 +15,8 @@ import { SortableItem } from './SortableItem'
 import { StructureRowMoveNav } from './StructureRowMoveNav'
 import { toGroupDndId } from './hook/dndId'
 import { STRUCTURE_ROW_ID_ATTRIBUTE } from './hook/useRevealFocusedRow'
-import { structureRowAria, structureRowClass } from './structureRowClass'
+import { structureRowAria } from './structureRowClass'
+import { cn } from 'common/cn'
 
 export interface QuestionGroupItemViewProps {
   questionGroup: SurveySection
@@ -78,33 +79,32 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
           isDragOverlay={isDragOverlay}
         >
           <ListGroupItem
-            className={structureRowClass(
-              { focused, tone: 'group' },
-              'pr-3 group group-item',
-              {
-                'has-questions': hasQuestions,
-              },
+            className={cn(
+              'cursor-pointer border-0 border-l-4 transition-colors text-xs font-semibold pr-3 group',
+              focused
+                ? 'border-primary bg-editor-focus font-medium'
+                : 'border-transparent',
             )}
             {...structureRowAria(focused)}
             {...{ [STRUCTURE_ROW_ID_ATTRIBUTE]: questionGroup._id }}
             onClick={handleGroupClick}
           >
-            <div className="flex justify-between items-center group-title">
+            <div className="flex justify-between items-center">
               <div className="flex min-w-0 grow justify-between" role="button">
                 <div className="flex min-w-0 grow items-center text-xs">
                   {!isDragOverlay && (
                     <Layers
-                      className="drag-handle h-4 w-4 mr-1"
+                      className="h-4 w-4 mr-1"
                       data-testid="section-drag-handle"
                     />
                   )}
                   {showQuestionDetails && questionGroup.code && (
-                    <Badge variant="outline" className="mr-1 py-0 group-count">
+                    <Badge variant="outline" className="mr-1 py-0">
                       {questionGroup.code}
                     </Badge>
                   )}
                   <span
-                    className="group-name min-w-0 flex-1 truncate"
+                    className="min-w-0 flex-1 truncate"
                     data-testid="section-name"
                     title={groupName}
                   >
@@ -112,10 +112,7 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
                   </span>
                 </div>
                 {showQuestionCount && hasQuestions && (
-                  <Badge
-                    variant="secondary"
-                    className="mx-1 py-0 question-count"
-                  >
+                  <Badge variant="secondary" className="mx-1 py-0">
                     {questions.length}
                   </Badge>
                 )}
@@ -126,7 +123,6 @@ export const QuestionGroupItemView: React.FC<QuestionGroupItemViewProps> =
                 )}
                 {hasQuestions && onToggleCollapse && (
                   <div
-                    className="collapse-toggle"
                     onClick={(e) => onToggleCollapse(questionGroup._id, e)}
                     role="button"
                     title={

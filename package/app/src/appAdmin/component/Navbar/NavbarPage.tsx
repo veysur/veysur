@@ -15,7 +15,7 @@ export const NavbarPage: React.FC<NavbarProps> = ({
 }) => {
   return (
     <nav className={cn(className, 'flex justify-between sticky top-0')}>
-      <div className={cn('container-fluid px-2', className)}>
+      <div className={cn('px-2', className)}>
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-3 xl:col-span-2 flex justify-start items-center">
             {left}

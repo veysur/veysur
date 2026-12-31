@@ -52,9 +52,7 @@ export const ContentVideoYoutubeEdit: React.FC<ContentTypeEditProps> = ({
   return (
     <div className="space-y-2">
       <div>
-        <Label htmlFor={`yt-url-${element._id}`} className="text-sm">
-          YouTube URL
-        </Label>
+        <Label htmlFor={`yt-url-${element._id}`}>YouTube URL</Label>
         <Input
           id={`yt-url-${element._id}`}
           value={youtube?.url ?? ''}
@@ -84,7 +82,7 @@ export const ContentVideoYoutubeEdit: React.FC<ContentTypeEditProps> = ({
         </div>
       )}
       <div>
-        <Label className="text-sm">Caption (optional)</Label>
+        <Label>Caption (optional)</Label>
         <ContentEditor
           key={langEditing}
           value={value}

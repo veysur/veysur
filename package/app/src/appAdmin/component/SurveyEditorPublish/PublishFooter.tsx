@@ -79,7 +79,7 @@ export const PublishFooter: React.FC<Props> = ({
           <Button
             variant="ghost"
             onClick={onCancel}
-            className="flex items-center gap-2"
+            className="flex items-center"
           >
             <span>Cancel</span>
           </Button>
@@ -90,7 +90,7 @@ export const PublishFooter: React.FC<Props> = ({
                 variant="destructive"
                 onClick={() => setShowUnpublishDialog(true)}
                 disabled={isSettingsSaving || isUnpublishPending}
-                className="flex items-center gap-2"
+                className="flex items-center"
               >
                 {isUnpublishPending ? (
                   <Spinner size="sm" />
@@ -109,7 +109,7 @@ export const PublishFooter: React.FC<Props> = ({
             variant="default"
             onClick={onPublish}
             disabled={publishDisabled}
-            className="flex items-center gap-2"
+            className="flex items-center"
             tooltip={publishTooltip}
           >
             {isPublishPending ? (
@@ -137,7 +137,7 @@ export const PublishFooter: React.FC<Props> = ({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
               onClick={() => {
                 setShowUnpublishDialog(false)
                 onUnpublish()

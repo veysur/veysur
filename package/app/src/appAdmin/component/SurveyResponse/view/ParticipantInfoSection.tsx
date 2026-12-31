@@ -29,8 +29,8 @@ export const ParticipantInfoSection: React.FC<ParticipantInfoSectionProps> = ({
   const deleted = participantId != null && !participant
   const tz = useDisplayTimezone()
   return (
-    <AccordionItem value="participant" className="border rounded-lg">
-      <AccordionTrigger className="px-6 hover:no-underline">
+    <AccordionItem value="participant" variant="card">
+      <AccordionTrigger variant="card">
         <h3 className="text-lg font-semibold">
           Participant
           {deleted && (
@@ -43,7 +43,7 @@ export const ParticipantInfoSection: React.FC<ParticipantInfoSectionProps> = ({
           </span>
         </h3>
       </AccordionTrigger>
-      <AccordionContent className="px-6 pb-4">
+      <AccordionContent variant="card">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="text-sm font-medium text-muted-foreground">

@@ -13,7 +13,7 @@ describe('AuthFormLayout', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Welcome back' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Login to your account')).toBeInTheDocument()
+    expect(screen.getByText('Login to your account')).toHaveClass('mt-1')
     expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument()
   })
 

@@ -62,8 +62,8 @@ export const LabelNotesEntityForm: React.FC<Props> = ({
         <CardHeader>
           <CardTitle>{title}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="mb-3">
+        <CardContent className="space-y-6">
+          <div className="grid gap-2">
             <Label htmlFor="label">Label</Label>
             <Input
               id="label"
@@ -74,7 +74,7 @@ export const LabelNotesEntityForm: React.FC<Props> = ({
             />
           </div>
 
-          <div className="mb-3">
+          <div className="grid gap-2">
             <Label htmlFor="notes">Notes</Label>
             <ContentEditor
               value={formData.notes}

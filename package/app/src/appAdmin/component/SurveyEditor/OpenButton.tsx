@@ -19,7 +19,7 @@ export const PublishButton: React.FC<Props> = ({
     <Button
       onClick={onClick}
       disabled={isLoading || isSettingsSaving}
-      className="flex items-center gap-2"
+      className="flex items-center"
     >
       {isLoading ? <Spinner size="sm" /> : <CloudUpload className="h-4 w-4" />}
       <span>Open</span>

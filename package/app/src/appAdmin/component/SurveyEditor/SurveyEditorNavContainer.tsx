@@ -25,6 +25,10 @@ interface Props {
 
 export type MobilePanelView = 'editor' | 'structure' | 'attributes'
 
+const bottomNavPadding: React.CSSProperties = {
+  paddingBottom: 'calc(3.25rem + var(--bottom-banner-height, 0px))',
+}
+
 const OuterSidebarWrapper: React.FC<{
   children: (toggleSidebar: () => void) => React.ReactNode
 }> = ({ children }) => {
@@ -107,14 +111,17 @@ export const SurveyEditorNavContainer: React.FC<Props> = ({
     const header = renderHeaderBar(toggleOuter, toggleLeft)
     const mainContent = rightSidebar ? (
       <SidebarProvider className="h-full min-h-0 flex-1">
-        <SidebarInset className="h-full flex flex-col min-w-0 pb-[3.25rem]">
+        <SidebarInset
+          className="h-full flex flex-col min-w-0"
+          style={bottomNavPadding}
+        >
           {header}
           {children}
         </SidebarInset>
         {rightSidebar}
       </SidebarProvider>
     ) : (
-      <div className="flex flex-col h-full min-w-0 pb-[3.25rem]">
+      <div className="flex flex-col h-full min-w-0" style={bottomNavPadding}>
         {header}
         {children}
       </div>
@@ -135,7 +142,7 @@ export const SurveyEditorNavContainer: React.FC<Props> = ({
                 leftSidebar ? (
                   <SidebarProvider>
                     {leftSidebar}
-                    <SidebarInset className="pb-[3.25rem]">
+                    <SidebarInset className="pb-13">
                       <LeftSidebarWrapper>
                         {(toggleLeft) => content(toggleOuter, toggleLeft)}
                       </LeftSidebarWrapper>

@@ -67,8 +67,8 @@ export const ProjectBotProtectionForm: React.FC<Props> = ({
   }
 
   const keyFields = (name: 'cloudflare' | 'google') => (
-    <CardContent className="space-y-3 max-w-sm">
-      <div className="space-y-1.5">
+    <CardContent className="grid max-w-sm gap-4">
+      <div className="grid gap-2">
         <Label htmlFor={`bot-${name}-site`}>Site key</Label>
         <Input
           id={`bot-${name}-site`}
@@ -80,7 +80,7 @@ export const ProjectBotProtectionForm: React.FC<Props> = ({
           }
         />
       </div>
-      <div className="space-y-1.5">
+      <div className="grid gap-2">
         <Label htmlFor={`bot-${name}-secret`}>Secret key</Label>
         <Input
           id={`bot-${name}-secret`}
@@ -119,7 +119,7 @@ export const ProjectBotProtectionForm: React.FC<Props> = ({
             requires it. VeySur Bot Detection sends nothing to a third party.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-1.5 max-w-sm">
+        <CardContent className="grid max-w-sm gap-2">
           <Label htmlFor="bot-provider">Provider</Label>
           <Select value={provider} onValueChange={setProvider}>
             <SelectTrigger id="bot-provider">

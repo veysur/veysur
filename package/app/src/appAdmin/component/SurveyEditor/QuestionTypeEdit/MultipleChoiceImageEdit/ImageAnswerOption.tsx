@@ -168,9 +168,9 @@ export const ImageAnswerOption: React.FC<ImageAnswerOptionProps> = React.memo(
           {/* Image box — bordered, contains drag handle, delete button, and image */}
           <div
             className={cn(
-              'relative rounded border overflow-hidden aspect-[4/3] transition-colors cursor-pointer',
+              'relative rounded border overflow-hidden aspect-4/3 transition-colors cursor-pointer',
               {
-                'ring-2 ring-yellow-500': isFocused,
+                'ring-2 ring-warning': isFocused,
               },
             )}
           >
@@ -178,11 +178,9 @@ export const ImageAnswerOption: React.FC<ImageAnswerOptionProps> = React.memo(
             <div
               {...listeners}
               {...attributes}
-              className={cn(
-                'drag-handle absolute top-3 left-3 z-10 text-white',
-              )}
+              className={cn('absolute top-3 left-3 z-10 text-white')}
             >
-              <Button variant="link" className="p-0">
+              <Button variant="link" size="auto">
                 <GripVertical className="h-4 w-4" />
               </Button>
             </div>
@@ -196,7 +194,7 @@ export const ImageAnswerOption: React.FC<ImageAnswerOptionProps> = React.memo(
               {hasLangSpecificImage ? (
                 <Button
                   variant="link"
-                  className="p-0"
+                  size="auto"
                   title="Preview image"
                   onClick={(e) => {
                     e.stopPropagation()

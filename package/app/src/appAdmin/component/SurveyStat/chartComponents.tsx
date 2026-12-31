@@ -96,7 +96,7 @@ export const GroupedBarChart: React.FC<{
 }> = ({ data, seriesKeys, valueMode, horizontal = false, stacked = false }) => (
   <ChartContainer
     config={buildConfigFromSeries(seriesKeys)}
-    className="min-h-[300px] w-full"
+    className="min-h-75 w-full"
   >
     <BarChart data={data} layout={horizontal ? 'vertical' : undefined}>
       <CartesianGrid strokeDasharray="3 3" />
@@ -139,7 +139,7 @@ export const DistributionBarChart: React.FC<{
   horizontal = false,
   valueLabels = false,
 }) => (
-  <ChartContainer config={config} className="min-h-[300px] w-full">
+  <ChartContainer config={config} className="min-h-75 w-full">
     <BarChart data={data} layout={horizontal ? 'vertical' : undefined}>
       <CartesianGrid strokeDasharray="3 3" />
       {axisPair(horizontal, valueMode)}
@@ -210,7 +210,7 @@ export const PieGridChart: React.FC<{
         <div className="text-sm font-medium text-center truncate">
           {cell.caption}
         </div>
-        <ChartContainer config={{}} className="min-h-[180px] w-full">
+        <ChartContainer config={{}} className="min-h-45 w-full">
           <PieChart>
             <Pie
               data={cell.slices}
@@ -241,7 +241,7 @@ export const ChartTypeSelect: React.FC<{
   options: ChartType[]
   onChange: (chartType: ChartType) => void
   triggerClassName?: string
-}> = ({ value, options, onChange, triggerClassName = 'w-[180px]' }) => {
+}> = ({ value, options, onChange, triggerClassName = 'w-45' }) => {
   if (options.length <= 1) {
     return null
   }
@@ -270,7 +270,7 @@ export const ChartValueModeSelect: React.FC<{
   value: ChartValueMode
   onChange: (valueMode: ChartValueMode) => void
   triggerClassName?: string
-}> = ({ value, onChange, triggerClassName = 'w-[150px]' }) => (
+}> = ({ value, onChange, triggerClassName = 'w-37.5' }) => (
   <Select
     value={value}
     onValueChange={(next) => onChange(next as ChartValueMode)}

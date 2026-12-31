@@ -189,7 +189,7 @@ export const AttributeRow: React.FC<Props> = ({
         <GripVertical
           {...listeners}
           {...attributes}
-          className="drag-handle mt-2 xl:mt-0 h-4 w-4 shrink-0 cursor-grab text-muted-foreground"
+          className="mt-2 xl:mt-0 h-4 w-4 shrink-0 cursor-grab text-muted-foreground"
         />
       ) : (
         <div className="mt-2 xl:mt-0 h-4 w-4 shrink-0" />
@@ -210,10 +210,8 @@ export const AttributeRow: React.FC<Props> = ({
             {isCustom ? (
               <>
                 <Input
-                  className={cn(
-                    'font-mono text-sm',
-                    showNameError && 'border-destructive',
-                  )}
+                  variant="mono"
+                  invalid={showNameError}
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   onBlur={handleNameBlur}
@@ -226,7 +224,7 @@ export const AttributeRow: React.FC<Props> = ({
                 )}
               </>
             ) : (
-              <span className="font-mono text-sm">{row.name}</span>
+              <span className="font-mono">{row.name}</span>
             )}
           </div>
         </div>

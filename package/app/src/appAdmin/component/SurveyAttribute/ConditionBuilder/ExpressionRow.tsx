@@ -155,11 +155,10 @@ export function ExpressionRow({
 
       {/* Delete button */}
       <Button
-        variant="ghost"
-        size="sm"
+        variant="ghost-destructive"
+        size="icon-xs"
         onClick={onDelete}
         disabled={!canDelete}
-        className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
       >
         <X className="h-4 w-4" />
       </Button>

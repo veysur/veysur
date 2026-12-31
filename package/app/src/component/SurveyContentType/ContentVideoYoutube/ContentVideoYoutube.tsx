@@ -24,7 +24,7 @@ export const ContentVideoYoutube: React.FC<ContentTypeProps> = ({
   const caption = rawText.trim()
 
   return (
-    <div className="survey-content survey-content-youtube">
+    <div className="survey-content">
       <div
         className="relative w-full overflow-hidden rounded-md bg-muted"
         style={{ aspectRatio: '16 / 9' }}

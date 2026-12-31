@@ -49,9 +49,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       <DialogBody>
         <DialogDescription>
           {message}{' '}
-          {comment && (
-            <span className="text-sm mt-2 muted block">{comment}</span>
-          )}
+          {comment && <span className="text-sm mt-2 block">{comment}</span>}
         </DialogDescription>
       </DialogBody>
       <DialogFooter>

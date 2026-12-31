@@ -53,7 +53,7 @@ export const ProjectMapsForm: React.FC<Props> = ({
             requires it.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-1.5 max-w-sm">
+        <CardContent className="grid max-w-sm gap-2">
           <Label htmlFor="google-maps-key">Google Maps API key</Label>
           <Input
             id="google-maps-key"

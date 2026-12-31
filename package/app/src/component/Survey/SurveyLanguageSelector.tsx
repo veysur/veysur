@@ -29,16 +29,12 @@ export const SurveyLanguageSelector: React.FC<Props> = ({
   if (!hasLanguageOptions) return null
 
   return (
-    <div className="language-selector">
+    <div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="language-toggle flex items-center gap-2"
-          >
+          <Button variant="outline" size="sm" className="language-toggle">
             <Globe className="h-4 w-4" />
-            <span className="language-text">
+            <span>
               {Iso639v1[langEditing as ObjectKeys<typeof Iso639v1>]?.name ||
                 langEditing ||
                 'Language'}
@@ -46,17 +42,17 @@ export const SurveyLanguageSelector: React.FC<Props> = ({
             <ChevronDown className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="language-menu">
+        <DropdownMenuContent>
           {availableLanguages.map((code) => (
             <DropdownMenuItem
               key={code}
               onClick={() => onLanguageChange(code)}
               className={cn(
-                'language-item flex items-center justify-between',
+                'flex items-center justify-between',
                 code === langEditing && 'bg-accent',
               )}
             >
-              <span className="language-name">
+              <span>
                 {Iso639v1[code as ObjectKeys<typeof Iso639v1>]?.name || code}
               </span>
               {code === langEditing && (

@@ -50,7 +50,7 @@ export const SettingSurveyLoading: React.FC<Props> = ({ header }) => {
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {/* Skeleton Card 1 */}
             <Card className="mb-4 h-full">
-              <CardHeader className="border-b">
+              <CardHeader>
                 <Skeleton className="h-6 w-1/2" />
               </CardHeader>
               <CardContent className="pt-6">
@@ -65,7 +65,7 @@ export const SettingSurveyLoading: React.FC<Props> = ({ header }) => {
 
             {/* Skeleton Card 2 */}
             <Card className="mb-4 h-full">
-              <CardHeader className="border-b">
+              <CardHeader>
                 <Skeleton className="h-6 w-2/3" />
               </CardHeader>
               <CardContent className="pt-6">
@@ -79,7 +79,7 @@ export const SettingSurveyLoading: React.FC<Props> = ({ header }) => {
 
             {/* Skeleton Card 3 */}
             <Card className="mb-4 h-full">
-              <CardHeader className="border-b">
+              <CardHeader>
                 <Skeleton className="h-6 w-1/3" />
               </CardHeader>
               <CardContent className="pt-6">

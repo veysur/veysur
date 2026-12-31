@@ -348,7 +348,7 @@ export const ConditionEditor: React.FC<ConditionEditorProps> = function ({
           <Button
             variant="outline"
             size="sm"
-            className="flex items-center gap-2 w-full"
+            className="flex items-center w-full"
           >
             <GitBranch className="h-4 w-4" />
             {hasCondition ? 'Edit' : 'Add'}
@@ -408,9 +408,9 @@ export const ConditionEditor: React.FC<ConditionEditorProps> = function ({
               <Collapsible open={showHelp} onOpenChange={setShowHelp}>
                 <CollapsibleTrigger asChild>
                   <Button
-                    variant="ghost"
-                    size="sm"
-                    className="flex items-center gap-2 text-muted-foreground hover:text-foreground p-0 h-auto has-[>svg]:ps-0 mb-1 mt-2"
+                    variant="ghost-muted"
+                    size="auto"
+                    className="flex items-center mb-1 mt-2"
                   >
                     {showHelp ? (
                       <ChevronDown className="h-4 w-4" />

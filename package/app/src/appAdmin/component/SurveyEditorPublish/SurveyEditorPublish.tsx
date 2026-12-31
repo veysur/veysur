@@ -312,7 +312,7 @@ export const SurveyEditorPublish: React.FC<Props> = ({ patchMutation }) => {
         onClick={handleOpenModal}
       />
       <Dialog open={showModal} onOpenChange={setShowModal}>
-        <DialogContent className="max-w-2xl max-h-sm overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex gap-2">
               <Globe className="h-4 w-4" />{' '}

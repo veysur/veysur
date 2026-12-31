@@ -9,11 +9,6 @@ import {
 // (matrix, multi-part, ranking, image select, point-scale rows) intentionally opt out.
 export const ANSWER_CONTROL_MAX_WIDTH = 'max-w-2xl'
 
-// Shared hover/active feedback for toggleable answer items (checkboxes, radio buttons)
-// to match the scale + colour affordance already used by the rating question types.
-export const TOGGLE_HOVER_CLASS =
-  'transition-transform duration-150 hover:scale-110 active:scale-95 data-[state=unchecked]:hover:border-primary data-[state=unchecked]:hover:bg-muted'
-
 export type QuestionTypeProps = {
   question: SurveyQuestion
   // value shape varies per question type (string, number, array, matrix object, etc.)

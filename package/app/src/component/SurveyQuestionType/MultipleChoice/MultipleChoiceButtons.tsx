@@ -85,8 +85,7 @@ export const MultipleChoiceButtons: React.FC<QuestionTypeProps> = ({
             <Button
               key={answerOption._id}
               type="button"
-              variant={isSelected ? 'default' : 'outline'}
-              className={`transition-transform duration-150 hover:scale-110 active:scale-95 ${isSelected ? 'ring-primary' : ''}`}
+              variant={isSelected ? 'answerSelected' : 'answer'}
               onClick={() => handleOptionClick(answerOption.code)}
             >
               {resolveLabelText(
@@ -102,8 +101,7 @@ export const MultipleChoiceButtons: React.FC<QuestionTypeProps> = ({
           <div>
             <Button
               type="button"
-              variant={isOtherSelected ? 'default' : 'outline'}
-              className={`transition-transform duration-150 hover:scale-110 active:scale-95 ${isOtherSelected ? 'ring-primary' : ''}`}
+              variant={isOtherSelected ? 'answerSelected' : 'answer'}
               onClick={() => handleOptionClick(CHOICE_OTHER_CODE)}
             >
               Other

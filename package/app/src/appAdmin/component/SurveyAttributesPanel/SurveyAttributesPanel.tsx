@@ -128,7 +128,7 @@ export const SurveyAttributesPanel: React.FC<SurveyAttributesPanelProps> =
               variant="ghost"
               size="sm"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className="w-full justify-start gap-2 h-8"
+              className="w-full justify-start h-8"
             >
               {showAdvanced ? (
                 <EyeOff className="h-3.5 w-3.5" />
@@ -138,7 +138,7 @@ export const SurveyAttributesPanel: React.FC<SurveyAttributesPanelProps> =
               <span className="text-xs">
                 {showAdvanced ? 'Hide Advanced' : 'Show Advanced'}
               </span>
-              <Badge variant="secondary" className="ml-auto text-xs">
+              <Badge variant="secondary" className="ml-auto">
                 {advancedSets.reduce(
                   (sum, set) => sum + (set.attributes?.length || 0),
                   0,

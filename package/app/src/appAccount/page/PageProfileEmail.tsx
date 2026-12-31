@@ -60,7 +60,7 @@ export const PageProfileEmail: React.FC = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={onSubmit}>
-              <div className="space-y-4">
+              <div className="space-y-6">
                 <div className="grid gap-2">
                   <Label htmlFor="newEmail">New Email Address</Label>
                   <Input

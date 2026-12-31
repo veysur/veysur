@@ -47,7 +47,7 @@ export const LoginCredentialsView: React.FC<Props> = ({
     {autoSigningIn && (
       <div
         role="status"
-        className="flex flex-col items-center justify-center gap-4 p-6 md:p-8 min-h-[400px]"
+        className="flex flex-col items-center justify-center gap-4 p-6 md:p-8 min-h-100"
       >
         <Spinner size="lg" />
         {autoSubmitMessage && (
@@ -104,10 +104,7 @@ export const LoginCredentialsView: React.FC<Props> = ({
           checked={rememberMe}
           onCheckedChange={(checked) => onRememberMeChange(checked === true)}
         />
-        <Label
-          htmlFor="rememberMe"
-          className="font-normal cursor-pointer leading-none mb-0"
-        >
+        <Label htmlFor="rememberMe" className="font-normal cursor-pointer mb-0">
           Remember me
         </Label>
       </div>

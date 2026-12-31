@@ -38,8 +38,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   // Show the back button whenever there's a tracked in-app predecessor page
   // (BackButton can navigate(-1) to it) or a fallback URL was provided —
   // hide it only when neither is available, or the caller opted out.
-  const showBack =
-    showBackProp && (Boolean(backUrl) || hasInAppBackHistory())
+  const showBack = showBackProp && (Boolean(backUrl) || hasInAppBackHistory())
   const hasSideNav = Boolean(showBack || rightNav)
   // Full-width headers have no side margin for the absolutely-positioned
   // back button/rightNav to sit in without overlapping the content, so show
@@ -62,30 +61,41 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           <div>{rightNav}</div>
         </div>
       )}
-      {/* The relative container wraps only the title/inlineNav row (not
-          the description), so top-1/2 centres the back button/rightNav
-          against that row's own height, not the whole header block. It
-          stays positioned at the header's full width, outside the
-          maxWidth box, so it never shifts the title's own left edge —
-          that edge has to stay aligned with content below (e.g. a card)
-          that shares the same maxWidth. */}
+      {/* The relative container wraps the title, description and
+          inlineNav. The back button/rightNav stay at the header's full
+          width, outside the maxWidth box, so they never shift the title's
+          own left edge (which has to align with content below, e.g. a
+          card sharing the same maxWidth). top-4 is half of the
+          text-2xl title's 2rem line height, so they stay centred on the
+          title even when a description sits underneath it. */}
       <div className={cn(!isFullWidth && 'relative')}>
         {!isFullWidth && showBack && (
-          <div className="hidden lg:flex items-center absolute left-0 top-1/2 -translate-y-1/2">
+          <div className="hidden lg:flex items-center absolute left-0 top-4 -translate-y-1/2">
             <BackButton fallbackUrl={backUrl} />
           </div>
         )}
         {!isFullWidth && rightNav && (
-          <div className="hidden lg:flex items-center absolute right-0 top-1/2 -translate-y-1/2">
+          <div className="hidden lg:flex items-center absolute right-0 top-4 -translate-y-1/2">
             {rightNav}
           </div>
         )}
         <div className={cn(maxWidth, 'mx-auto')}>
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            {title && (
-              <div className="flex items-center gap-3">
-                {Icon && <Icon className="h-6 w-6 text-muted-foreground" />}
-                <h1 className="text-2xl font-bold">{title}</h1>
+            {(title || description) && (
+              <div className="min-w-0">
+                {title && (
+                  <div className="flex items-center gap-3">
+                    {Icon && (
+                      <Icon className="h-6 w-6 shrink-0 text-muted-foreground" />
+                    )}
+                    <h1 className="text-2xl font-bold">{title}</h1>
+                  </div>
+                )}
+                {description && (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {description}
+                  </p>
+                )}
               </div>
             )}
             {(label || inlineNav) && (
@@ -101,11 +111,6 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           </div>
         </div>
       </div>
-      {description && (
-        <div className={cn(maxWidth, 'mx-auto')}>
-          <p className="text-sm text-muted-foreground mb-4">{description}</p>
-        </div>
-      )}
     </div>
   )
 }

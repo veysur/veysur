@@ -113,9 +113,9 @@ export const RankedItem: React.FC<RankedItemProps> = ({
         <div className="h-4 w-px bg-border mx-0.5" />
         <Button
           type="button"
-          variant="ghost"
+          variant="ghost-destructive"
           size="icon"
-          className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+          className="h-6 w-6 shrink-0"
           onClick={onRemove}
           title="Remove from ranking"
         >

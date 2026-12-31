@@ -12,7 +12,6 @@ type Props<T> = {
   layout?: {
     wrapInForm?: boolean
     wrapInRow?: boolean
-    cardClassName?: string
     showCard?: boolean
   }
 }
@@ -22,12 +21,7 @@ export function BaseAccessSettings<T>({ data, handlers, layout }: Props<T>) {
   const { canUse } = useFeatureGate()
   const canUseOpen = canUse('OPEN')
 
-  const {
-    wrapInForm = true,
-    wrapInRow = true,
-    cardClassName = 'mb-4',
-    showCard = true,
-  } = layout || {}
+  const { wrapInForm = true, wrapInRow = true, showCard = true } = layout || {}
 
   const switches = (
     <>
@@ -135,7 +129,7 @@ export function BaseAccessSettings<T>({ data, handlers, layout }: Props<T>) {
   )
 
   const cardContent = showCard ? (
-    <Card className={cardClassName}>
+    <Card className="mb-4">
       <CardHeader>
         <CardTitle>Access Control</CardTitle>
       </CardHeader>

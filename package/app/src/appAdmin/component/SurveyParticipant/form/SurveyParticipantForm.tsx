@@ -27,7 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from 'component/shadcn/card'
-import { Separator } from 'component/shadcn/separator'
 import { FieldError } from 'component/Form'
 
 import { SurveyParticipantAttributeRow } from '../hook/useSurveyParticipantAttributeList'
@@ -104,9 +103,9 @@ export const SurveyParticipantForm: React.FC<Props> = ({
         <CardHeader>
           <CardTitle>{title || 'Add/Edit Participant'}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="mb-3">
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
+            <div className="grid gap-2">
               <Label htmlFor="nameFirst">First Name</Label>
               <Input
                 id="nameFirst"
@@ -115,12 +114,10 @@ export const SurveyParticipantForm: React.FC<Props> = ({
                 {...form.register('nameFirst')}
               />
               {errors.nameFirst && (
-                <FieldError className="mt-1">
-                  {errors.nameFirst.message}
-                </FieldError>
+                <FieldError>{errors.nameFirst.message}</FieldError>
               )}
             </div>
-            <div className="mb-3">
+            <div className="grid gap-2">
               <Label htmlFor="nameLast">Last Name</Label>
               <Input
                 id="nameLast"
@@ -129,19 +126,15 @@ export const SurveyParticipantForm: React.FC<Props> = ({
                 {...form.register('nameLast')}
               />
               {errors.nameLast && (
-                <FieldError className="mt-1">
-                  {errors.nameLast.message}
-                </FieldError>
+                <FieldError>{errors.nameLast.message}</FieldError>
               )}
             </div>
-            <div className="mb-3">
+            <div className="grid gap-2">
               <Label htmlFor="email">Email Address</Label>
               <Input id="email" type="email" {...form.register('email')} />
-              {errors.email && (
-                <FieldError className="mt-1">{errors.email.message}</FieldError>
-              )}
+              {errors.email && <FieldError>{errors.email.message}</FieldError>}
             </div>
-            <div className="mb-3">
+            <div className="grid gap-2">
               <Label htmlFor="token">Token (Optional)</Label>
               <Controller
                 name="token"
@@ -159,14 +152,14 @@ export const SurveyParticipantForm: React.FC<Props> = ({
                 )}
               />
               {errors.token ? (
-                <FieldError className="mt-1">{errors.token.message}</FieldError>
+                <FieldError>{errors.token.message}</FieldError>
               ) : (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground">
                   Alphanumeric uppercase only. Auto-generated if left empty.
                 </p>
               )}
             </div>
-            <div className="mb-3">
+            <div className="grid gap-2">
               <Label htmlFor="language">Language</Label>
               <Controller
                 name="language"
@@ -190,14 +183,13 @@ export const SurveyParticipantForm: React.FC<Props> = ({
           </div>
 
           {!!customAttributes?.length && (
-            <>
-              <Separator className="my-4" />
-              <p className="text-sm font-semibold text-muted-foreground my-3">
+            <div className="space-y-4 border-t pt-6">
+              <p className="text-sm font-semibold text-muted-foreground">
                 Custom Attributes
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-2">
                 {customAttributes.map((attr) => (
-                  <div className="mb-3" key={attr.name}>
+                  <div className="grid gap-2" key={attr.name}>
                     <Label htmlFor={`attr-${attr.name}`}>{attr.label}</Label>
                     <Input
                       id={`attr-${attr.name}`}
@@ -206,14 +198,14 @@ export const SurveyParticipantForm: React.FC<Props> = ({
                       {...form.register(`attributes.${attr.name}`)}
                     />
                     {errors.attributes?.[attr.name] && (
-                      <FieldError className="mt-1">
+                      <FieldError>
                         {errors.attributes[attr.name]?.message}
                       </FieldError>
                     )}
                   </div>
                 ))}
               </div>
-            </>
+            </div>
           )}
         </CardContent>
         <CardFooter className="flex justify-end">

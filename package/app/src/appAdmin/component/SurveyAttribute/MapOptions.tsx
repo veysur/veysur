@@ -139,7 +139,7 @@ export const MapOptions: AttributeConfig['component'] = function ({
         value={valueInternal[field] ?? ''}
         placeholder="Automatic"
         onChange={handleNumber(field)}
-        className={errorFor(field) ? 'border-destructive' : ''}
+        invalid={!!errorFor(field)}
       />
       {errorFor(field) && (
         <FieldError className="mt-1">{errorFor(field)}</FieldError>

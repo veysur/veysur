@@ -55,9 +55,9 @@ export const ThankYouLinkUrlInput: AttributeConfig['component'] = function (
           <AlertDialogTrigger asChild>
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
-              className="h-auto p-0 text-xs text-muted-foreground -mt-3 mb-4"
+              variant="ghost-muted"
+              size="auto"
+              className="text-xs -mt-3 mb-4"
             >
               <X className="mr-1 h-3 w-3" />
               Clear All Languages

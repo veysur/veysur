@@ -10,11 +10,7 @@ import {
   ATTRIBUTE_MULTIPLE_CHOICE_CHECKBOX,
 } from 'component/constant'
 
-import {
-  QuestionTypeProps,
-  TOGGLE_HOVER_CLASS,
-  resolveLabelText,
-} from '../QuestionTypeProps'
+import { QuestionTypeProps, resolveLabelText } from '../QuestionTypeProps'
 import { ToggleCell } from '../ToggleCell'
 import { useChoiceMinMax } from './useChoiceMinMax'
 import { useAnswerOptionsRandomised } from './useAnswerOptionsRandomised'
@@ -67,7 +63,7 @@ export const MultipleChoiceCheckbox: React.FC<QuestionTypeProps> = ({
               <RadioGroupItem
                 value={answerOption.code}
                 id={`${question.code}-${answerOption.code}`}
-                className={TOGGLE_HOVER_CLASS}
+                variant="answer"
               />
             </ToggleCell>
             <label
@@ -88,7 +84,7 @@ export const MultipleChoiceCheckbox: React.FC<QuestionTypeProps> = ({
                 <RadioGroupItem
                   value={CHOICE_OTHER_CODE}
                   id={`${question.code}-${CHOICE_OTHER_CODE}`}
-                  className={TOGGLE_HOVER_CLASS}
+                  variant="answer"
                 />
               </ToggleCell>
               <label
@@ -127,7 +123,7 @@ export const MultipleChoiceCheckbox: React.FC<QuestionTypeProps> = ({
                 onCheckedChange={(checked) =>
                   handleOptionChange(answerOption.code, !!checked)
                 }
-                className={TOGGLE_HOVER_CLASS}
+                variant="answer"
               />
             </ToggleCell>
             <label
@@ -152,7 +148,7 @@ export const MultipleChoiceCheckbox: React.FC<QuestionTypeProps> = ({
                 onCheckedChange={(checked) =>
                   handleOptionChange(CHOICE_OTHER_CODE, !!checked)
                 }
-                className={TOGGLE_HOVER_CLASS}
+                variant="answer"
               />
             </ToggleCell>
             <label

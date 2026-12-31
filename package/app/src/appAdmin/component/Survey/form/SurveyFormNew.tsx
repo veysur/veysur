@@ -100,35 +100,37 @@ export const SurveyFormNew: React.FC = () => {
           <CardTitle>Survey Details</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="mb-3 relative">
-            <Label htmlFor="name" className="mb-2">
-              Name{' '}
-              <span className="text-destructive" aria-hidden="true">
-                *
-              </span>
-              <span className="sr-only">(required)</span>
-            </Label>
-            <Input
-              id="name"
-              type="text"
-              name="name"
-              placeholder="New survey name"
-              value={formState.name}
-              onChange={handleNameChange}
-              className={errors?.name ? 'border-destructive' : ''}
-            />
-            {errors?.name && (
-              <FieldError className="mt-1">{errors.name.join(', ')}</FieldError>
-            )}
-          </div>
-          <div className="mt-6 border-t pt-4">
-            <SurveyTemplatePicker
-              value={formState.templateId}
-              onChange={handleTemplateChange}
-            />
+          <div className="space-y-6">
+            <div className="grid gap-2">
+              <Label htmlFor="name">
+                Name{' '}
+                <span className="text-destructive" aria-hidden="true">
+                  *
+                </span>
+                <span className="sr-only">(required)</span>
+              </Label>
+              <Input
+                id="name"
+                type="text"
+                name="name"
+                placeholder="New survey name"
+                value={formState.name}
+                onChange={handleNameChange}
+                invalid={!!errors?.name}
+              />
+              {errors?.name && (
+                <FieldError>{errors.name.join(', ')}</FieldError>
+              )}
+            </div>
+            <div className="border-t pt-6">
+              <SurveyTemplatePicker
+                value={formState.templateId}
+                onChange={handleTemplateChange}
+              />
+            </div>
           </div>
         </CardContent>
-        <CardFooter className="flex justify-end">
+        <CardFooter className="flex justify-end border-t">
           <Button type="submit" disabled={formIsLoading}>
             {formIsLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Create Survey

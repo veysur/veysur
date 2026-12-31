@@ -27,8 +27,11 @@ const STATUS_LABEL: Record<DataTransferJobStatus, string> = {
   failed: 'Failed',
 }
 
-const jobStatusOf = (notification: NotificationListItem): DataTransferJobStatus => {
-  if (notification.dataTransferJobStatus) return notification.dataTransferJobStatus
+const jobStatusOf = (
+  notification: NotificationListItem,
+): DataTransferJobStatus => {
+  if (notification.dataTransferJobStatus)
+    return notification.dataTransferJobStatus
   if (notification.level === 'success') return 'completed'
   if (notification.level === 'error') return 'failed'
   return 'pending'
@@ -46,8 +49,9 @@ export const DataTransferNotificationBell: React.FC = () => {
   const { markRead } = useMarkNotificationRead()
 
   const unreadCount = useMemo(
-    () => notifications.filter((notification) => notification.status === 'unread')
-      .length,
+    () =>
+      notifications.filter((notification) => notification.status === 'unread')
+        .length,
     [notifications],
   )
 
@@ -63,16 +67,12 @@ export const DataTransferNotificationBell: React.FC = () => {
   return (
     <DropdownMenu open={open} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger tooltip="Notifications" asChild>
-        <Button
-          variant="link"
-          size="icon-sm"
-          className="relative text-header-foreground/70 hover:text-primary"
-        >
+        <Button variant="header" size="icon-sm" className="relative">
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
             <Badge
               variant="destructive"
-              className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none"
+              className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 leading-none"
             >
               {unreadCount}
             </Badge>

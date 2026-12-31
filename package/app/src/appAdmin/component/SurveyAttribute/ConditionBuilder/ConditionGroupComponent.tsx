@@ -71,10 +71,10 @@ export function ConditionGroupComponent({
         ) : (
           <div className="relative border border-dashed rounded-lg p-3 bg-muted/10">
             <Button
-              variant="ghost"
-              size="sm"
+              variant="ghost-destructive"
+              size="icon-xxs"
               onClick={() => onDeleteNode(node.group.id)}
-              className="absolute top-1 right-1 h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+              className="absolute top-1 right-1"
             >
               <X className="h-3 w-3" />
             </Button>
@@ -101,9 +101,8 @@ export function ConditionGroupComponent({
       <div className="flex gap-2 pt-1 justify-end">
         <Button
           variant="outline"
-          size="sm"
+          size="xs"
           onClick={() => onAddExpression(group.id)}
-          className="h-7 text-xs"
         >
           <Plus className="h-3 w-3 mr-1" />
           Add Condition
@@ -111,9 +110,8 @@ export function ConditionGroupComponent({
         {canAddGroups && (
           <Button
             variant="outline"
-            size="sm"
+            size="xs"
             onClick={() => onAddGroup(group.id)}
-            className="h-7 text-xs"
           >
             <Group className="h-3 w-3 mr-1" />
             Add Group

@@ -11,7 +11,7 @@ import { Button } from 'component/shadcn/button'
 export const PageSurveyNew: React.FC = () => {
   usePageTitle('New Survey', { suffix: 'Veysur Admin' })
   return (
-    <AdminPageLayout className="container-lg p-4">
+    <AdminPageLayout>
       <PageHeader
         icon={FilePlus}
         title="New Survey"
@@ -26,9 +26,7 @@ export const PageSurveyNew: React.FC = () => {
           </Button>
         }
       />
-      <div className="mt-10">
-        <SurveyFormNew />
-      </div>
+      <SurveyFormNew />
     </AdminPageLayout>
   )
 }

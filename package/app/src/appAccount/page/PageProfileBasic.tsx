@@ -63,8 +63,8 @@ export const PageProfileBasic: React.FC = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={onSubmit}>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 items-start">
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-4 items-start sm:grid-cols-2">
                   <div className="grid gap-2">
                     <Label htmlFor="nameFirst">First Name</Label>
                     <Input

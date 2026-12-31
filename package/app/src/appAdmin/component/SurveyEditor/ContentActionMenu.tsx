@@ -20,7 +20,7 @@ export const ContentActionMenu: React.FC<ContentActionMenuProps> = ({
   <ActionMenu
     title={undefined}
     className={cn(
-      'content-action-menu transition-opacity hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
+      'transition-opacity hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
       alwaysVisible ? 'opacity-100' : 'opacity-0',
     )}
   >

@@ -7,7 +7,10 @@ import {
 } from 'component/shadcn/accordion'
 import { Survey } from 'veysur-common'
 
-import { SurveyAnswersSummary, ResponseFileSummary } from 'component/SurveyResponse'
+import {
+  SurveyAnswersSummary,
+  ResponseFileSummary,
+} from 'component/SurveyResponse'
 import { useFileDownload } from 'appAdmin/component/SurveyResponse/hook'
 
 interface AnswersSectionProps {
@@ -30,11 +33,11 @@ export const AnswersSection: React.FC<AnswersSectionProps> = ({
   const downloadFile = useFileDownload()
 
   return (
-    <AccordionItem value="answers" className="border rounded-lg">
-      <AccordionTrigger className="px-6 hover:no-underline">
+    <AccordionItem value="answers" variant="card">
+      <AccordionTrigger variant="card">
         <h3 className="text-lg font-semibold">Answers</h3>
       </AccordionTrigger>
-      <AccordionContent className="px-6 pb-4">
+      <AccordionContent variant="card">
         {snapshotData?.survey ? (
           <SurveyAnswersSummary
             survey={snapshotData.survey}

@@ -40,7 +40,7 @@ const ImageOptionCard: React.FC<ImageOptionCardProps> = ({
         {/* Bordered image card */}
         <div
           className={cn(
-            'group relative rounded border-2 overflow-hidden aspect-[4/3] bg-gray-200 dark:bg-gray-950 transition-all',
+            'group relative rounded border-2 overflow-hidden aspect-4/3 bg-muted dark:bg-background transition-all',
             {
               'border-primary shadow-md': isSelected,
               'border-border hover:border-primary/50 hover:shadow-sm':
@@ -85,7 +85,7 @@ const ImageOptionCard: React.FC<ImageOptionCardProps> = ({
                 loading="lazy"
               />
             ) : (
-              <div className="w-full h-full bg-gray-200 dark:bg-gray-950 flex items-center justify-center">
+              <div className="w-full h-full bg-muted dark:bg-background flex items-center justify-center">
                 <span className="text-xs text-muted-foreground">No image</span>
               </div>
             )}
@@ -122,10 +122,10 @@ const OtherOptionCard: React.FC<OtherOptionCardProps> = ({
   <div className="flex flex-col cursor-pointer" onClick={onClick}>
     <div
       className={cn(
-        'relative rounded border-2 overflow-hidden aspect-[4/3] transition-all flex items-center justify-center',
+        'relative rounded border-2 overflow-hidden aspect-4/3 transition-all flex items-center justify-center',
         {
           'border-primary shadow-md bg-primary/5': isSelected,
-          'border-border hover:border-primary/50 hover:shadow-sm bg-gray-200 dark:bg-gray-950':
+          'border-border hover:border-primary/50 hover:shadow-sm bg-muted dark:bg-background':
             !isSelected,
         },
       )}

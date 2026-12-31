@@ -4,7 +4,10 @@ import { Switch } from 'component/shadcn/switch'
 
 import { getExtraCookies } from 'registry'
 
-import { cookieCatalog as coreCookieCatalog, mergeExtraCookies } from './cookieCatalog'
+import {
+  cookieCatalog as coreCookieCatalog,
+  mergeExtraCookies,
+} from './cookieCatalog'
 import { useCookieConsent } from './useCookieConsent'
 
 export const CookieConsentBanner: React.FC = () => {
@@ -51,7 +54,7 @@ export const CookieConsentBanner: React.FC = () => {
               Privacy policy
             </a>
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <Button
               size="sm"
               variant="outline"
@@ -62,7 +65,11 @@ export const CookieConsentBanner: React.FC = () => {
             <Button size="sm" variant="outline" onClick={acceptEssentialOnly}>
               Essential Only
             </Button>
-            <Button size="sm" onClick={acceptAll}>
+            <Button
+              size="sm"
+              onClick={acceptAll}
+              className="col-span-2 sm:col-span-1"
+            >
               Accept All
             </Button>
           </div>

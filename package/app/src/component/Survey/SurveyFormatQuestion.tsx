@@ -73,7 +73,7 @@ export const SurveyFormatQuestion: React.FC<Props> = ({
   )
 
   return (
-    <div className="survey-question-format animate-in slide-in-from-right-5 duration-300">
+    <div className="animate-in slide-in-from-right-5 duration-300">
       <SurveyGroupHeader
         group={section}
         presentation={presentation}

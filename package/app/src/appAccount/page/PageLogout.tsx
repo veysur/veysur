@@ -44,11 +44,9 @@ export const PageLogout: React.FC = () => {
 
   // Show brief loading state while redirecting
   return (
-    <div className="container-sm vh-100">
-      <div className="row flex h-1/2 flex-col justify-center items-center">
-        <div className="col-lg-4 col-md-6 col-sm-12 mx-auto flex justify-center">
-          Logging out...
-        </div>
+    <div>
+      <div className="flex h-1/2 flex-col justify-center items-center">
+        <div className="mx-auto flex justify-center">Logging out...</div>
       </div>
     </div>
   )

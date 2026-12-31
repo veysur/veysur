@@ -17,20 +17,18 @@ export function CombinatorToggle({
   return (
     <ButtonGroup>
       <Button
-        size="sm"
+        size="xs"
         variant={value === '&&' ? 'default' : 'outline'}
         onClick={() => onChange('&&')}
         disabled={disabled}
-        className="h-7 px-2 text-xs"
       >
         AND
       </Button>
       <Button
-        size="sm"
+        size="xs"
         variant={value === '||' ? 'default' : 'outline'}
         onClick={() => onChange('||')}
         disabled={disabled}
-        className="h-7 px-2 text-xs"
       >
         OR
       </Button>

@@ -105,7 +105,7 @@ export const SettingsSidebar: React.FC<Props> = ({
             <SidebarGroup key={categoryKey}>
               <SidebarGroupLabel className="flex items-center gap-2">
                 <span>{category.label}</span>
-                <Badge variant={category.variant} className="text-xs ml-auto">
+                <Badge variant={category.variant} className="ml-auto">
                   {settings.length}
                 </Badge>
               </SidebarGroupLabel>

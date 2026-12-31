@@ -2,6 +2,7 @@ import React from 'react'
 import { PartyPopper } from 'lucide-react'
 import { Survey } from 'veysur-common'
 
+import { cn } from 'common/cn'
 import { ListGroupItem } from 'component/shadcn/list-group'
 import {
   useSurveyEditorFocus,
@@ -9,7 +10,7 @@ import {
   SURVEY_ENTITY_TYPE_THANK_YOU,
 } from 'appAdmin/component/SurveyEditor'
 
-import { structureRowAria, structureRowClass } from './structureRowClass'
+import { structureRowAria } from './structureRowClass'
 
 export interface SurveyThankYouItemViewProps {
   survey: Survey
@@ -39,9 +40,11 @@ export const SurveyThankYouItemView: React.FC<SurveyThankYouItemViewProps> = ({
 
   return (
     <ListGroupItem
-      className={structureRowClass(
-        { focused, tone: 'bookend' },
-        'flex justify-between items-center survey-completed',
+      className={cn(
+        'cursor-pointer border-0 border-l-4 transition-colors text-xs flex justify-between items-center',
+        focused
+          ? 'border-primary bg-editor-focus font-medium text-foreground'
+          : 'border-transparent text-muted-foreground',
       )}
       {...structureRowAria(focused)}
       onClick={handleGroupClick}

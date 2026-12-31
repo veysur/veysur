@@ -95,7 +95,7 @@ const ContentViewComponent: React.FC<ContentViewProps> = ({
       id={`${CONTENT_ID_PREFIX}${element._id}`}
       data-testid="content-container"
       className={cn(
-        'content mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
+        'mb-10 group relative transition-colors rounded-md p-4 mb-4 border-l-4 border-transparent',
         focused
           ? 'border-editor-focus bg-editor-focus'
           : 'hover:bg-editor-hover',

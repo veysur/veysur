@@ -87,7 +87,6 @@ export const SettingSurvey: React.FC<Props> = ({
       data={data}
       handlers={handlers}
       renderSectionContent={ContentRenderer}
-      className="survey-setting-settings-enhanced"
       header={header}
       activeSection={activeSection}
       onSectionChange={onSectionChange}

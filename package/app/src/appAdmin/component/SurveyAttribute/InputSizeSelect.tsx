@@ -31,10 +31,7 @@ export const InputSizeSelect: AttributeConfig['component'] = function ({
     <div className="mb-4">
       <Label className="mb-2">{config.name}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger
-          className={!isValid ? 'border-destructive' : ''}
-          aria-label="Select input size"
-        >
+        <SelectTrigger invalid={!isValid} aria-label="Select input size">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

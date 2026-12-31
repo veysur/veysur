@@ -55,9 +55,9 @@ export const NavbarBrandAdmin: React.FC<NavbarBrandAdminProps> = (props) => {
     <DropdownMenu>
       <DropdownMenuTrigger tooltip="Menu" asChild>
         <Button
-          variant="link"
+          variant="header"
           size="icon"
-          className="text-header-foreground/70 hover:text-primary md:hidden"
+          className="md:hidden"
           aria-label="Menu"
         >
           <Menu className="h-5 w-5" />
@@ -100,9 +100,9 @@ export const NavbarBrandAdmin: React.FC<NavbarBrandAdminProps> = (props) => {
     <nav className="flex items-center space-x-1 md:space-x-4">
       {mobileMenu}
       <Button
-        variant="link"
+        variant="header"
         tooltip="Surveys"
-        className="text-header-foreground/70 hover:text-primary gap-1.5 max-md:hidden"
+        className="max-md:hidden"
         asChild
       >
         <AuthLink {...navLinkProps('/survey')}>
@@ -112,9 +112,9 @@ export const NavbarBrandAdmin: React.FC<NavbarBrandAdminProps> = (props) => {
       </Button>
       {isOwner && (
         <Button
-          variant="link"
+          variant="header"
           tooltip="Team"
-          className="text-header-foreground/70 hover:text-primary gap-1.5 max-md:hidden"
+          className="max-md:hidden"
           asChild
         >
           <AuthLink {...navLinkProps('/team')}>
@@ -125,10 +125,7 @@ export const NavbarBrandAdmin: React.FC<NavbarBrandAdminProps> = (props) => {
       )}
       <DropdownMenu>
         <DropdownMenuTrigger tooltip="Settings" asChild>
-          <Button
-            variant="link"
-            className="text-header-foreground/70 hover:text-primary gap-1.5 max-md:hidden"
-          >
+          <Button variant="header" className="max-md:hidden">
             <Settings className="h-4 w-4 shrink-0" />
             <span className="hidden lg:inline">Settings</span>
           </Button>

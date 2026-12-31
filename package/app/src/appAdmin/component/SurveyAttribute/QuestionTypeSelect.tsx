@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { SurveyAttributes } from 'veysur-common'
 import { ChevronsUpDown } from 'lucide-react'
 
-import { cn } from 'common/cn'
 import { Label } from 'component/shadcn/label'
 import { Button } from 'component/shadcn/button'
 import { ConfirmDialog } from 'component/DialogConfirmClickable'
@@ -65,10 +64,8 @@ export const QuestionTypeSelect: AttributeConfig['component'] = function ({
         <Label className="mb-2">{config.name}</Label>
         <Button
           variant="outline"
-          className={cn(
-            'w-full justify-start gap-2',
-            !isValid && 'border-destructive',
-          )}
+          invalid={!isValid}
+          className="w-full justify-start"
           aria-haspopup="dialog"
           onClick={() => setIsModalOpen(true)}
         >

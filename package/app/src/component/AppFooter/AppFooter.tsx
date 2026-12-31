@@ -46,7 +46,12 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   const isNavbarLogoVisible = useHideWhileNavbarLogoVisible()
 
   return (
-    <footer className="border-t border-border bg-footer text-footer-foreground py-6">
+    <footer
+      className="border-t border-border bg-footer text-footer-foreground py-6"
+      style={{
+        paddingBottom: 'calc(1.5rem + var(--bottom-banner-height, 0px))',
+      }}
+    >
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-6 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center">
           <div
@@ -62,8 +67,8 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           <nav className="flex flex-wrap justify-center gap-6 text-sm text-footer-foreground/70">
             {!hideContactLink && (
               <Button
-                variant="ghost"
-                className={footerNavClass}
+                variant="footerLink"
+
                 tooltip="Contact"
                 asChild
               >

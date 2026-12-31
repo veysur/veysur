@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import { FieldError } from 'component/Form'
-import { cn } from 'common/cn'
 import { Label } from 'component/shadcn/label'
 import { Button } from 'component/shadcn/button'
 
@@ -35,10 +34,8 @@ export const ContentTypeSelect: AttributeConfig['component'] = function ({
         <Label className="mb-2">{config.name}</Label>
         <Button
           variant="outline"
-          className={cn(
-            'w-full justify-start gap-2',
-            !isValid && 'border-red-500',
-          )}
+          invalid={!isValid}
+          className="w-full justify-start"
           onClick={() => setIsModalOpen(true)}
         >
           {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}

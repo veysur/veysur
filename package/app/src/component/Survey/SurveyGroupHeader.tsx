@@ -61,7 +61,7 @@ export const SurveyGroupHeader: React.FC<Props> = ({
     : null
 
   return (
-    <div className="survey-group-header mb-6">
+    <div className="mb-6">
       {presentation.groupName && (
         <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-3">
           {groupName}

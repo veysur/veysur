@@ -114,38 +114,39 @@ export const SurveyProgressBar: React.FC<Props> = ({
     }
   }
 
+  const progressLabel = presentation.progressBar
+    ? `${Math.round(getProgressPercentage())}%`
+    : null
+
+  // A content page has no question number to show.
+  const questionCountLabel =
+    presentation.questionCount && !(format === 'question' && currentIsContent)
+      ? getQuestionCountText()
+      : null
+
   const renderProgressBar = () => {
     if (!presentation.progressBar) return null
 
-    const progressPercentage = getProgressPercentage()
-
     return (
-      <div className="relative">
-        <Progress
-          value={progressPercentage}
-          className="h-7 w-full transition-all duration-300 [&>*]:bg-primary/60"
-          aria-valuenow={getAnsweredCount()}
-          aria-valuemin={0}
-          aria-valuemax={getTotalItems()}
-        />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-foreground">
-            {Math.round(progressPercentage)}%
-          </span>
-        </div>
-      </div>
+      <Progress
+        value={getProgressPercentage()}
+        className="h-2 w-full"
+        aria-valuenow={getAnsweredCount()}
+        aria-valuemin={0}
+        aria-valuemax={getTotalItems()}
+      />
     )
   }
 
-  const renderQuestionCount = () => {
-    if (!presentation.questionCount) return null
-    // A content page has no question number to show.
-    if (format === 'question' && currentIsContent) return null
+  const renderStatus = () => {
+    if (!progressLabel && !questionCountLabel) return null
 
     return (
-      <div className="survey-question-count mt-4 mb-4">
+      <div className="mt-4 mb-4">
         <p className="text-sm text-muted-foreground text-center">
-          {getQuestionCountText()}
+          {progressLabel && <span>{progressLabel}</span>}
+          {progressLabel && questionCountLabel && ' · '}
+          {questionCountLabel && <span>{questionCountLabel}</span>}
         </p>
       </div>
     )
@@ -154,7 +155,7 @@ export const SurveyProgressBar: React.FC<Props> = ({
   return (
     <>
       {renderProgressBar()}
-      {renderQuestionCount()}
+      {renderStatus()}
     </>
   )
 }

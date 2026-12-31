@@ -191,9 +191,7 @@ export const PageTestFileUpload: React.FC = () => {
 
             {/* File Context Selector */}
             <div className="space-y-3">
-              <Label className="text-sm font-medium text-gray-700">
-                File Context
-              </Label>
+              <Label className="text-foreground">File Context</Label>
               <RadioGroup
                 value={fileContext}
                 onValueChange={(value) =>
@@ -226,9 +224,7 @@ export const PageTestFileUpload: React.FC = () => {
             {/* Survey ID Input (shown for survey and response contexts) */}
             {(fileContext === 'survey' || fileContext === 'response') && (
               <div className="space-y-2">
-                <Label htmlFor="survey-id" className="text-sm font-medium">
-                  Survey ID *
-                </Label>
+                <Label htmlFor="survey-id">Survey ID *</Label>
                 <Input
                   id="survey-id"
                   type="text"
@@ -244,9 +240,7 @@ export const PageTestFileUpload: React.FC = () => {
             {/* Response ID Input (shown only for response context) */}
             {fileContext === 'response' && (
               <div className="space-y-2">
-                <Label htmlFor="response-id" className="text-sm font-medium">
-                  Response ID *
-                </Label>
+                <Label htmlFor="response-id">Response ID *</Label>
                 <Input
                   id="response-id"
                   type="text"
@@ -263,7 +257,7 @@ export const PageTestFileUpload: React.FC = () => {
             <div className="space-y-2">
               <label
                 htmlFor="file-upload"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-foreground"
               >
                 Select File (Max {formatFileSize(MAX_FILE_SIZE)})
               </label>
@@ -273,25 +267,25 @@ export const PageTestFileUpload: React.FC = () => {
                 type="file"
                 onChange={handleFileSelect}
                 disabled={isUploading || !project}
-                className="block w-full text-sm text-gray-500
+                className="block w-full text-sm text-muted-foreground
                   file:mr-4 file:py-2 file:px-4
                   file:rounded-md file:border-0
                   file:text-sm file:font-semibold
-                  file:bg-blue-50 file:text-blue-700
-                  hover:file:bg-blue-100
+                  file:bg-secondary file:text-secondary-foreground
+                  hover:file:bg-secondary/80
                   disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
 
             {/* Selected File Info */}
             {selectedFile && (
-              <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
-                <FileIcon className="h-8 w-8 text-blue-600" />
+              <div className="flex items-center gap-3 p-4 bg-muted rounded-lg">
+                <FileIcon className="h-8 w-8 text-primary" />
                 <div className="flex-1">
-                  <p className="font-medium text-gray-900">
+                  <p className="font-medium text-foreground">
                     {selectedFile.name}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     {formatFileSize(selectedFile.size)} •{' '}
                     {selectedFile.type || 'Unknown type'}
                   </p>
@@ -302,12 +296,12 @@ export const PageTestFileUpload: React.FC = () => {
             {/* Upload Progress */}
             {isUploading && uploadProgress && (
               <div className="space-y-2">
-                <div className="flex justify-between text-sm text-gray-700">
+                <div className="flex justify-between text-sm text-foreground">
                   <span>Uploading...</span>
                   <span>{uploadProgress.percentage}%</span>
                 </div>
                 <Progress value={uploadProgress.percentage} className="h-2" />
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {formatFileSize(uploadProgress.loaded)} /{' '}
                   {formatFileSize(uploadProgress.total)}
                 </p>
@@ -367,7 +361,7 @@ export const PageTestFileUpload: React.FC = () => {
                     )}
                     <li>
                       <strong>File Path:</strong>{' '}
-                      <code className="text-xs bg-green-100 px-1 rounded">
+                      <code className="text-xs bg-success/10 px-1 rounded">
                         {uploadResult.file.filePath}
                       </code>
                     </li>
@@ -406,7 +400,7 @@ export const PageTestFileUpload: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleOpenUploadedFile}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors text-sm font-medium"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-success text-success-foreground rounded-md hover:bg-success/90 transition-colors text-sm font-medium"
                   >
                     <ExternalLink className="h-4 w-4" />
                     Open Uploaded File

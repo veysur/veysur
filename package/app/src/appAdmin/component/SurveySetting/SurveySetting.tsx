@@ -173,7 +173,6 @@ export const SurveySetting: React.FC<Props> = ({
       data={surveyAdapter}
       handlers={handlers}
       renderSectionContent={ContentRenderer}
-      className="survey-settings-enhanced"
       activeSection={activeSection}
       onSectionChange={onSectionChange}
       emailTemplateProps={{

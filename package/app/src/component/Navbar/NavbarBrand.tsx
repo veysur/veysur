@@ -42,14 +42,14 @@ export function NavbarBrand({
             href={href}
             linkPath={linkPath}
             id="navbar-logo"
-            className="flex items-center navbar-brand-custom"
+            className="flex items-center"
             aria-label="VeySur home"
           >
             {logoImages}
           </BrandLink>
           {title &&
             (typeof title === 'string' ? (
-              <span className="text-lg font-large text-header-foreground/80 hidden sm:inline">
+              <span className="text-lg text-header-foreground/80 hidden sm:inline">
                 <span className="ml-3 mr-3">|</span>
                 <BrandLink href={href} linkPath={linkPath} aria-label={title}>
                   {title}

@@ -94,7 +94,8 @@ export const SurveyEmbedCard: React.FC<Props> = ({
                   value={snippet}
                   readOnly
                   rows={3}
-                  className="flex-1 font-mono text-xs"
+                  className="flex-1 text-xs"
+                  variant="mono"
                 />
                 <div className="flex flex-col gap-2">
                   <Button

@@ -104,6 +104,7 @@
     "@rsbuild/core": "^1.7.6",
     "@rsbuild/plugin-react": "^1.4.6",
     "@rsbuild/plugin-sass": "^1.5.3",
+    "@shadcn/lint": "^0.2.5",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",

@@ -3,7 +3,6 @@ import { CheckCircle2, Circle, AlertTriangle, CloudUpload } from 'lucide-react'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { type Patch, type PatchBuffer } from 'veysur-common'
 
-import { cn } from 'common/cn'
 import { Badge } from 'component/shadcn/badge'
 import { Spinner } from 'component/shadcn/spinner'
 import { useSurveyEditorStore } from 'appAdmin/component/SurveyEditor'
@@ -25,7 +24,8 @@ type SurveySaveStatusData = {
 
 type StatusTest = (data: SurveySaveStatusData) => boolean | undefined
 
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
+type BadgeVariant =
+  'default' | 'secondary' | 'destructive' | 'success' | 'warning'
 
 type SurveySaveStatusConfig = {
   status: SurveySaveStatus
@@ -34,7 +34,6 @@ type SurveySaveStatusConfig = {
   spinner: boolean
   statusTest: StatusTest
   variant: BadgeVariant
-  className?: string
 }
 
 const statusConfig: Record<string, SurveySaveStatusConfig> = {
@@ -44,7 +43,6 @@ const statusConfig: Record<string, SurveySaveStatusConfig> = {
     text: 'Saving',
     spinner: true,
     variant: 'default',
-    className: 'save-status-saving',
     statusTest: ({ patchMutation }) => patchMutation?.isPending,
   },
   // "Modified" must be checked before "Saved": when a previous save completed
@@ -56,9 +54,7 @@ const statusConfig: Record<string, SurveySaveStatusConfig> = {
     icon: <Circle className="h-4 w-4" />,
     text: 'Modified',
     spinner: false,
-    variant: 'default',
-    className:
-      'save-status-pending bg-warning text-warning-foreground hover:bg-warning/90 rounded-md',
+    variant: 'warning',
     statusTest: ({ patchBuffer }) => patchBuffer?.hasPending(),
   },
   [SURVEY_SAVE_STATUS_SUCCESS]: {
@@ -66,9 +62,7 @@ const statusConfig: Record<string, SurveySaveStatusConfig> = {
     icon: <CheckCircle2 className="h-4 w-4" />,
     text: 'Saved',
     spinner: false,
-    variant: 'default',
-    className:
-      'save-status-success bg-success text-success-foreground hover:bg-success/90 rounded-md',
+    variant: 'success',
     statusTest: ({ patchMutation }) => patchMutation?.isSuccess,
   },
   [SURVEY_SAVE_STATUS_FETCHING]: {
@@ -77,7 +71,6 @@ const statusConfig: Record<string, SurveySaveStatusConfig> = {
     text: 'Loading',
     spinner: true,
     variant: 'secondary',
-    className: 'save-status-fetching',
     statusTest: ({ isLoading, isFetching }) => isLoading || isFetching,
   },
   [SURVEY_SAVE_STATUS_ERROR]: {
@@ -86,7 +79,6 @@ const statusConfig: Record<string, SurveySaveStatusConfig> = {
     text: 'Save Failed',
     spinner: false,
     variant: 'destructive',
-    className: 'save-status-error',
     statusTest: ({ patchBuffer }) => patchBuffer?.hasError(),
   },
 }
@@ -112,20 +104,14 @@ export const SurveySaveStatus: React.FC = () => {
   if (!saveStatus) return null
 
   return (
-    <div
-      className={cn('survey-save-status text-xs', saveStatus.className)}
-      data-testid="save-status"
-    >
+    <div className="text-xs" data-testid="save-status">
       <Badge
         variant={saveStatus.variant}
-        className={cn(
-          'flex items-center gap-2 px-2 py-1',
-          saveStatus.className,
-        )}
+        className="flex items-center gap-2 px-2 py-1"
       >
         {saveStatus.icon}
-        <span className="save-status-text">{saveStatus.text}</span>
-        {saveStatus.spinner && <Spinner size="sm" className="text-current" />}
+        <span>{saveStatus.text}</span>
+        {saveStatus.spinner && <Spinner size="sm" />}
       </Badge>
     </div>
   )

@@ -68,7 +68,7 @@ export const ContentEditable: React.FC<ContentEditableProps> = ({
     <div className="relative w-full">
       {showPlaceholder && (
         <div
-          className="absolute inset-0 pointer-events-none text-gray-400"
+          className="absolute inset-0 pointer-events-none text-muted-foreground"
           style={{ minHeight: '1em' }}
         >
           {placeholder}

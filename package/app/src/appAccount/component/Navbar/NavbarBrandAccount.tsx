@@ -65,9 +65,9 @@ export const NavbarBrandAccount: React.FC<NavbarBrandAccountProps> = (
       {navItems.map(({ label, icon: Icon, path, tooltip, external }) => (
         <Button
           key={path}
-          variant="link"
+          variant="header"
           tooltip={tooltip}
-          className="text-header-foreground/70 hover:text-primary gap-1.5"
+
           asChild
         >
           <AuthLink
@@ -83,9 +83,9 @@ export const NavbarBrandAccount: React.FC<NavbarBrandAccountProps> = (
       ))}
       {isSelfHosted() && isOwner && (
         <Button
-          variant="link"
+          variant="header"
           tooltip="Team"
-          className="text-header-foreground/70 hover:text-primary gap-1.5"
+
           asChild
         >
           <AuthLink
@@ -101,10 +101,7 @@ export const NavbarBrandAccount: React.FC<NavbarBrandAccountProps> = (
       {isSelfHosted() && (
         <DropdownMenu>
           <DropdownMenuTrigger tooltip="Settings" asChild>
-            <Button
-              variant="link"
-              className="text-header-foreground/70 hover:text-primary gap-1.5"
-            >
+            <Button variant="header">
               <Settings className="h-4 w-4 shrink-0" />
               <span className="hidden lg:inline">Settings</span>
             </Button>
@@ -187,9 +184,9 @@ export const NavbarBrandAccount: React.FC<NavbarBrandAccountProps> = (
         <div className="flex items-center space-x-2">
           {!isEmailVerified && auth?.user?.email && (
             <Button
-              variant="ghost"
+              variant="ghost-warning"
               size="icon"
-              className="h-8 w-8 text-warning hover:text-warning/80"
+              className="h-8 w-8"
               onClick={() =>
                 navigate(
                   `/verify-email?${new URLSearchParams({ email: auth.user.email }).toString()}`,
@@ -197,7 +194,7 @@ export const NavbarBrandAccount: React.FC<NavbarBrandAccountProps> = (
               }
               tooltip="Verify your email address"
             >
-              <MailWarning className="h-[1.2rem] w-[1.2rem]" />
+              <MailWarning className="size-5" />
             </Button>
           )}
           <ModeToggle />

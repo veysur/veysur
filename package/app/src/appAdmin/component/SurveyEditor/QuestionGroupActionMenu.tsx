@@ -31,10 +31,7 @@ export const QuestionGroupActionMenu: React.FC<
   groupLabel = '',
 }) => {
   return (
-    <ActionMenu
-      title={undefined}
-      className="group-action-menu opacity-50 hover:opacity-100"
-    >
+    <ActionMenu title={undefined} className="opacity-50 hover:opacity-100">
       {onAddDescription && !group?.desc && (
         <DropdownMenuItem
           className="flex items-center gap-2 py-1"

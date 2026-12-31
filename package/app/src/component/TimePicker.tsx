@@ -46,9 +46,9 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant="picker"
           className={cn(
-            'w-full min-w-0 justify-start text-left font-normal',
+            'w-full min-w-0 justify-start text-left',
             !timeValue && 'text-muted-foreground',
           )}
           disabled={disabled}

@@ -21,9 +21,9 @@ export const FileInfoDisplay: React.FC<FileInfoDisplayProps> = ({
         <FileText size={20} className="mr-2 text-primary" />
         <span className="mr-3">{fileName}</span>
         <Button
-          variant="ghost"
+          variant="ghost-danger"
           size="sm"
-          className="ml-auto text-destructive"
+          className="ml-auto"
           onClick={onClear}
         >
           <X size={16} /> Clear

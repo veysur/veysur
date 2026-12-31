@@ -22,7 +22,6 @@ import { cn } from 'common/cn'
 import {
   ANSWER_CONTROL_MAX_WIDTH,
   QuestionTypeProps,
-  TOGGLE_HOVER_CLASS,
   resolveLabelText,
 } from '../QuestionTypeProps'
 import { useChoiceMinMax } from './useChoiceMinMax'
@@ -132,15 +131,15 @@ export const MultipleChoiceDropdown: React.FC<QuestionTypeProps> = ({
         <PopoverTrigger asChild>
           <Button
             type="button"
-            variant="outline"
-            className="w-full justify-between font-normal"
+            variant="picker"
+            className="w-full justify-between"
           >
             <span className="truncate">{summaryText}</span>
             <ChevronDownIcon className="h-4 w-4 opacity-50 shrink-0" />
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className="w-[var(--radix-popover-trigger-width)] p-2"
+          className="w-(--radix-popover-trigger-width) p-2"
           align="start"
         >
           <div className={cn('grid gap-2', ANSWER_CONTROL_MAX_WIDTH)}>
@@ -158,7 +157,7 @@ export const MultipleChoiceDropdown: React.FC<QuestionTypeProps> = ({
                     onCheckedChange={(checked) =>
                       handleOptionChange(answerOption.code, !!checked)
                     }
-                    className={TOGGLE_HOVER_CLASS}
+                    variant="answer"
                   />
                   <label
                     htmlFor={`${question.code}-${answerOption.code}`}
@@ -180,7 +179,7 @@ export const MultipleChoiceDropdown: React.FC<QuestionTypeProps> = ({
                   onCheckedChange={(checked) =>
                     handleOptionChange(CHOICE_OTHER_CODE, !!checked)
                   }
-                  className={TOGGLE_HOVER_CLASS}
+                  variant="answer"
                 />
                 <label
                   htmlFor={`${question.code}-${CHOICE_OTHER_CODE}`}

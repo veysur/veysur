@@ -94,10 +94,7 @@ export const BotProtectionCheck: React.FC<Props> = ({
   }
 
   return (
-    <section
-      className="bot-protection-gate flex flex-col gap-2"
-      aria-label={labels.label}
-    >
+    <section className="flex flex-col gap-2" aria-label={labels.label}>
       <div ref={containerRef} />
       <input
         ref={honeypotRef}
@@ -106,7 +103,7 @@ export const BotProtectionCheck: React.FC<Props> = ({
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+        className="sr-only"
       />
       <div role="status" aria-live="polite" className="text-sm">
         {status === 'checking' && (

@@ -27,8 +27,7 @@ export const CollapsibleSection: React.FC<Props> = ({
     <div className={cn('mb-4', className)}>
       <Button
         type="button"
-        variant="ghost"
-        className="w-full justify-between px-3 py-2 h-auto hover:bg-muted/50 rounded-none border-b border-border"
+        variant="sectionHeader"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center gap-2">

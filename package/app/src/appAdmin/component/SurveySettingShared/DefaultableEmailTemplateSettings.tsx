@@ -84,7 +84,7 @@ export function DefaultableEmailTemplateSettings({
   if (isLoading) {
     return (
       <Card className="max-w-3xl">
-        <CardHeader className="border-b">
+        <CardHeader>
           <div className="flex items-center gap-2">
             <span>📧</span>
             <span className="font-semibold">Email Templates</span>
@@ -101,7 +101,7 @@ export function DefaultableEmailTemplateSettings({
 
   return (
     <Card className="max-w-3xl">
-      <CardHeader className="border-b">
+      <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span>📧</span>

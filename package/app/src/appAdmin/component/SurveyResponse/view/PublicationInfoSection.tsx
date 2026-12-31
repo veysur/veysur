@@ -25,8 +25,8 @@ export const PublicationInfoSection: React.FC<PublicationInfoSectionProps> = ({
 }) => {
   const tz = useDisplayTimezone()
   return (
-    <AccordionItem value="publication" className="border rounded-lg">
-      <AccordionTrigger className="px-6 hover:no-underline">
+    <AccordionItem value="publication" variant="card">
+      <AccordionTrigger variant="card">
         <h3 className="text-lg font-semibold">
           Publication{' '}
           <span className="text-sm font-normal text-muted-foreground">
@@ -34,13 +34,13 @@ export const PublicationInfoSection: React.FC<PublicationInfoSectionProps> = ({
           </span>
         </h3>
       </AccordionTrigger>
-      <AccordionContent className="px-6 pb-4">
+      <AccordionContent variant="card">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="text-sm font-medium text-muted-foreground">
               Publication ID
             </div>
-            <div className="font-mono text-sm">{publication._id}</div>
+            <div className="font-mono">{publication._id}</div>
           </div>
           {publication.label && (
             <div>

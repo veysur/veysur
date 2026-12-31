@@ -26,8 +26,8 @@ export const StructureAddMenu: React.FC<StructureAddMenuProps> = ({
       variant === 'header' ? (
         <Button
           variant="ghost"
-          size="sm"
-          className="h-7 w-7 p-0"
+          size="icon-xs"
+
           aria-label="Add element"
           data-testid="structure-add-header"
         >
@@ -35,9 +35,9 @@ export const StructureAddMenu: React.FC<StructureAddMenuProps> = ({
         </Button>
       ) : (
         <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 w-full justify-start gap-1 pl-6 text-xs text-muted-foreground"
+          variant="ghost-muted"
+          size="xs"
+          className="w-full justify-start pl-6"
           data-testid="structure-add-group-row"
         >
           <Plus className="h-3.5 w-3.5" />

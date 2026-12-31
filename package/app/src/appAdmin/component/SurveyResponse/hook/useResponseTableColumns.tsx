@@ -136,7 +136,7 @@ export const useResponseTableColumns = ({
         render: (response: SurveyResponse) =>
           response.merge?.fromSnapshotId ? (
             <div className="flex items-center gap-1">
-              <Badge variant="secondary" className="text-xs">
+              <Badge variant="secondary">
                 <Merge className="h-3 w-3 mr-1" />
                 Merged
               </Badge>

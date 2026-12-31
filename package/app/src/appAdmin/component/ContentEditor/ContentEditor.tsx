@@ -263,7 +263,7 @@ const RichContentEditorComponent: React.FC<ContentEditorProps> = ({
         attributes: {
           class: cn(
             'tiptap-editor-content html-content outline-none w-full',
-            variant === 'styled' && 'min-h-[60px]',
+            variant === 'styled' && 'min-h-15',
             emailPreview && EMAIL_PREVIEW_CONTENT_CLASS,
           ),
           ...(testId ? { 'data-testid': testId } : {}),

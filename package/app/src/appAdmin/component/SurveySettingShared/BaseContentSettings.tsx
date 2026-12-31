@@ -9,7 +9,6 @@ type Props<T> = {
   layout?: {
     wrapInForm?: boolean
     wrapInRow?: boolean
-    cardClassName?: string
     showCard?: boolean
   }
 }
@@ -17,12 +16,7 @@ type Props<T> = {
 export function BaseContentSettings<T>({ data, handlers, layout }: Props<T>) {
   const hasDefaults = !!data.getDefault
 
-  const {
-    wrapInForm = true,
-    wrapInRow = true,
-    cardClassName = 'mb-4',
-    showCard = true,
-  } = layout || {}
+  const { wrapInForm = true, wrapInRow = true, showCard = true } = layout || {}
 
   const htmlAllowed = data.contentFormat?.htmlAllowed
   const markdownAllowed = data.contentFormat?.markdownAllowed
@@ -102,7 +96,7 @@ export function BaseContentSettings<T>({ data, handlers, layout }: Props<T>) {
   )
 
   const cardContent = showCard ? (
-    <Card className={cardClassName}>
+    <Card className="mb-4">
       <CardHeader>
         <CardTitle>Content Format</CardTitle>
       </CardHeader>

@@ -53,7 +53,7 @@ export const AttributeSet: React.FC<AttributeSetProps> = ({
   const showSectionHeadings = sections.length > 1
 
   const header = collapsible ? (
-    <div className="attribute-set-header flex items-center justify-between p-3 border-bottom">
+    <div className="flex items-center justify-between p-3">
       <div className="flex items-center">
         {isAdvanced && (
           <Settings className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
@@ -65,7 +65,7 @@ export const AttributeSet: React.FC<AttributeSetProps> = ({
       </div>
       {showCollapseToggle && onToggleCollapse && (
         <button
-          className="btn btn-sm btn-link p-0 text-muted-foreground"
+          className="p-0 text-muted-foreground"
           onClick={onToggleCollapse}
           title={isCollapsed ? 'Expand section' : 'Collapse section'}
         >
@@ -80,15 +80,15 @@ export const AttributeSet: React.FC<AttributeSetProps> = ({
   ) : null
 
   return (
-    <div className={`attribute-set ${isAdvanced ? 'advanced-set' : ''}`}>
+    <div>
       {header}
       {!isCollapsed && (
         <TooltipProvider delayDuration={TOOLTIP_DELAY_MS}>
-          <div className="attribute-set-content p-3">
+          <div className="p-3">
             {sections.map((section) => (
               <div
                 key={section.name}
-                className="attribute-section"
+
                 data-testid="attribute-section"
               >
                 {showSectionHeadings && (
@@ -99,9 +99,7 @@ export const AttributeSet: React.FC<AttributeSetProps> = ({
                 {section.attributes.map((attributeConfig) => (
                   <Tooltip key={`${setConfig.id}-${attributeConfig.id}`}>
                     <TooltipTrigger asChild>
-                      <div
-                        className={`attribute-item ${isAdvanced ? 'advanced-attribute' : ''}`}
-                      >
+                      <div>
                         <AttributeCard
                           key={`${entity._id}-${attributeConfig.id}`}
                           attributeConfig={attributeConfig}

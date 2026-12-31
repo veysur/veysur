@@ -97,7 +97,7 @@ export const ContentTypeModal: React.FC<Props> = ({
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="space-y-3">
-          <Label className="text-sm font-medium">Select content type</Label>
+          <Label>Select content type</Label>
           <div className="grid grid-cols-2 gap-3">
             {contentTypeOptions.map((option) => (
               <ContentTypeCard

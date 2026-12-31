@@ -1,6 +1,6 @@
 # Implementation Patterns: VeySur App src/
 
-Reference for the recurring patterns used across all four sub-apps. Auto-discovered by Claude Code when working inside `src/`, not loaded in unrelated (API, infra) conversations.
+Reference for the recurring patterns used across all four sub-apps. Auto-discovered by coding agents when working inside `src/`, not loaded in unrelated (API, infra) conversations.
 
 ## API Class Pattern
 

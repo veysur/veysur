@@ -59,12 +59,12 @@ export const SurveyIndex: React.FC<Props> = ({
   )
 
   return (
-    <div className="survey-question-index">
+    <div>
       <h2 className="text-2xl font-bold mb-6">{t('index.title')}</h2>
 
       <Card>
         <CardContent>
-          <div className="question-index-list space-y-6">
+          <div className="space-y-6">
             {Object.entries(groupedQuestions).map(([groupName, questions]) => (
               <div key={groupName}>
                 <h3 className="text-primary mb-3">{groupName}</h3>
@@ -73,8 +73,7 @@ export const SurveyIndex: React.FC<Props> = ({
                   {questions.map(({ question, originalIndex }) => (
                     <Button
                       key={question._id}
-                      variant="ghost"
-                      className="w-full justify-start h-auto py-3 px-3 hover:bg-muted"
+                      variant="listRow"
                       style={{
                         cursor: onQuestionClick ? 'pointer' : 'default',
                       }}

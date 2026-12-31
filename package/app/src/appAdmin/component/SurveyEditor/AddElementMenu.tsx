@@ -47,7 +47,7 @@ export const AddElementMenu: React.FC<Props> = ({
             {sectionId && (
               <Button
                 variant="ghost"
-                className="w-full justify-start gap-2"
+                className="w-full justify-start"
                 data-testid="add-question-trigger"
                 onClick={() => {
                   setIsPopoverOpen(false)
@@ -61,7 +61,7 @@ export const AddElementMenu: React.FC<Props> = ({
             {sectionId && (
               <Button
                 variant="ghost"
-                className="w-full justify-start gap-2"
+                className="w-full justify-start"
                 data-testid="add-content-trigger"
                 onClick={() => {
                   setIsPopoverOpen(false)
@@ -74,7 +74,7 @@ export const AddElementMenu: React.FC<Props> = ({
             )}
             <Button
               variant="ghost"
-              className="w-full justify-start gap-2"
+              className="w-full justify-start"
               data-testid="add-group-trigger"
               onClick={() => {
                 setIsPopoverOpen(false)

@@ -38,7 +38,7 @@ export function BaseSettingsNested<T>({
   data,
   handlers,
   renderSectionContent,
-  className = 'survey-settings-enhanced',
+  className,
   activeSection = 'language',
   emailTemplateProps,
 }: Props<T>) {

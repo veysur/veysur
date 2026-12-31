@@ -21,7 +21,7 @@ export const SurveyTemplateFilters: React.FC<Props> = ({
   categories,
 }) => (
   <div
-    className="mb-3 flex flex-col gap-2"
+    className="mb-4 flex flex-col gap-3"
     onKeyDown={(e) => {
       if (e.key === 'Enter') e.preventDefault()
     }}

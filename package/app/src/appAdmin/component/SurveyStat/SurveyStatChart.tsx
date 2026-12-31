@@ -94,7 +94,7 @@ const FlatOptionChart: React.FC<{
   return (
     <>
       {chartType === 'pie' ? (
-        <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
+        <ChartContainer config={chartConfig} className="min-h-75 w-full">
           <PieChart>
             <Pie
               data={chartData}

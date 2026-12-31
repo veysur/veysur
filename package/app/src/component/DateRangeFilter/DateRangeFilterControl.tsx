@@ -98,7 +98,7 @@ export const DateRangeFilterControl: React.FC<DateRangeFilterControlProps> = ({
             onValueChange={handlePresetChange}
             disabled={disabled}
           >
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="w-35">
               <SelectValue placeholder="Select range" />
             </SelectTrigger>
             <SelectContent>
@@ -117,7 +117,7 @@ export const DateRangeFilterControl: React.FC<DateRangeFilterControlProps> = ({
               onValueChange={handleDateFieldChange}
               disabled={disabled}
             >
-              <SelectTrigger className="w-[150px]">
+              <SelectTrigger className="w-37.5">
                 <SelectValue placeholder="Date field" />
               </SelectTrigger>
               <SelectContent>

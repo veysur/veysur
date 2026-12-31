@@ -1,6 +1,5 @@
 import { FieldError } from 'component/Form'
 import { useState } from 'react'
-import { cn } from 'common/cn'
 
 import { Label } from 'component/shadcn/label'
 import { Button } from 'component/shadcn/button'
@@ -35,10 +34,7 @@ export const YesNo: AttributeConfig['component'] = function ({
       <div role="group">
         <Button
           type="button"
-          className={cn(
-            'rounded-r-none',
-            selectedValue && 'bg-primary text-primary-foreground',
-          )}
+          className="rounded-r-none"
           variant={selectedValue ? 'default' : 'outline'}
           value={ANSWER_YES}
           onClick={handleChange}
@@ -47,10 +43,7 @@ export const YesNo: AttributeConfig['component'] = function ({
         </Button>
         <Button
           type="button"
-          className={cn(
-            'rounded-l-none',
-            !selectedValue && 'bg-primary text-primary-foreground',
-          )}
+          className="rounded-l-none"
           variant={!selectedValue ? 'default' : 'outline'}
           value={ANSWER_NO}
           onClick={handleChange}

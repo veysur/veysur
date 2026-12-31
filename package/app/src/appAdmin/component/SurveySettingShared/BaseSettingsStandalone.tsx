@@ -39,7 +39,7 @@ export function BaseSettingsStandalone<T>({
   data,
   handlers,
   renderSectionContent,
-  className = 'survey-settings-enhanced',
+  className,
   header,
   activeSection: activeSection_prop,
   onSectionChange: onSectionChange_prop,

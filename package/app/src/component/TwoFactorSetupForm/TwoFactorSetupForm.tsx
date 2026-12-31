@@ -189,11 +189,7 @@ export const TwoFactorSetupForm: React.FC<Props> = ({
           <div className="grid gap-1">
             <Label>Secret Key (manual entry)</Label>
             <div className="flex gap-2">
-              <Input
-                value={setupData.secret}
-                readOnly
-                className="font-mono text-sm"
-              />
+              <Input value={setupData.secret} readOnly variant="mono" />
               <Button
                 type="button"
                 variant="outline"

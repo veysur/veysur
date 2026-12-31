@@ -128,7 +128,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-auto min-w-[320px] bg-card text-card-foreground"
+        className="w-auto min-w-80 bg-card text-card-foreground"
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">

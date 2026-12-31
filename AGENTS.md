@@ -1,7 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) and other AI
-coding agents working in this repository.
+This file provides guidance to AI coding agents working in this repository.
 
 ## What this repository is
 

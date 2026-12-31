@@ -31,36 +31,32 @@ type ResetFormData = {
 }
 
 const emailSchema = new Schema(
-  sb
-    .object()
-    .shape({
-      email: sb
-        .string()
-        .required({ message: 'Email is required' })
-        .email({ message: 'Invalid email address' }),
-    }),
+  sb.object().shape({
+    email: sb
+      .string()
+      .required({ message: 'Email is required' })
+      .email({ message: 'Invalid email address' }),
+  }),
 )
 
 const resetSchema = new Schema(
-  sb
-    .object()
-    .shape({
-      token: sb
-        .string()
-        .required({ message: 'Verification code is required' })
-        .minLength(6, {
-          message: 'Verification code must be at least 6 characters',
-        }),
-      password: sb
-        .string()
-        .required({ message: 'Password is required' })
-        .minLength(8, {
-          message: 'Password must be at least 8 characters',
-        }),
-      passwordConfirm: sb
-        .string()
-        .required({ message: 'Please confirm your password' }),
-    }),
+  sb.object().shape({
+    token: sb
+      .string()
+      .required({ message: 'Verification code is required' })
+      .minLength(6, {
+        message: 'Verification code must be at least 6 characters',
+      }),
+    password: sb
+      .string()
+      .required({ message: 'Password is required' })
+      .minLength(8, {
+        message: 'Password must be at least 8 characters',
+      }),
+    passwordConfirm: sb
+      .string()
+      .required({ message: 'Please confirm your password' }),
+  }),
 )
 
 type Step = 'request' | 'verify' | 'success'
@@ -77,7 +73,7 @@ const errorMessages: Record<string, string> = {
 const PageLayout: React.FC<{
   children: React.ReactNode
   minHeight?: string
-}> = ({ children, minHeight = 'min-h-[300px]' }) => (
+}> = ({ children, minHeight = 'min-h-75' }) => (
   <>
     <NavbarBrand />
     <Container>

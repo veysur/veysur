@@ -25,23 +25,27 @@ export const SurveyTemplateOption: React.FC<Props> = ({
 }) => {
   const inputId = `survey-template-${option.id}`
   return (
-    <Label
-      htmlFor={inputId}
+    <div
       className={cn(
-        'flex cursor-pointer items-start gap-3 rounded-md border p-3 font-normal hover:bg-accent',
+        'rounded-md border p-4 hover:bg-accent',
         selected && 'border-primary bg-accent',
       )}
     >
-      <RadioGroupItem id={inputId} value={option.id} className="mt-1" />
-      <span className="flex flex-col gap-1">
-        <span className="flex items-center gap-2">
-          <span className="font-medium">{option.name}</span>
-          {option.category && showCategory && (
-            <Badge variant="secondary">{option.category}</Badge>
-          )}
+      <Label
+        htmlFor={inputId}
+        className="mb-0 flex cursor-pointer items-start gap-3 font-normal"
+      >
+        <RadioGroupItem id={inputId} value={option.id} className="mt-1" />
+        <span className="flex flex-col gap-1.5">
+          <span className="flex items-center gap-2">
+            <span className="font-medium">{option.name}</span>
+            {option.category && showCategory && (
+              <Badge variant="secondary">{option.category}</Badge>
+            )}
+          </span>
+          <span className="text-sm text-muted-foreground">{option.detail}</span>
         </span>
-        <span className="text-sm text-muted-foreground">{option.detail}</span>
-      </span>
-    </Label>
+      </Label>
+    </div>
   )
 }

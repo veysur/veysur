@@ -9,7 +9,7 @@ export const RequiredKey: React.FC = () => {
 
   return (
     <p
-      className="required-key mb-4 flex items-center gap-1 text-xs text-muted-foreground"
+      className="mb-4 flex items-center gap-1 text-xs text-muted-foreground"
       data-testid="required-key"
     >
       <BadgeRequired />

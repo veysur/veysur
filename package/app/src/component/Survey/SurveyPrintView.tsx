@@ -16,7 +16,7 @@ export const SurveyPrintView: React.FC<Props> = ({ survey, answers, lang }) => {
   const { t } = useTranslation('app-survey')
 
   return (
-    <div className="survey-print-page">
+    <div>
       <div className="print:hidden flex items-center justify-between mb-6">
         <h1 className="text-xl font-semibold">{t('print.title')}</h1>
         <Button onClick={() => window.print()}>

@@ -23,10 +23,7 @@ export const Dropdown: AttributeConfig['component'] = function ({
     <div className="mb-4">
       <Label className="mb-2">{config.name}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger
-          className={!isValid ? 'border-destructive' : ''}
-          aria-label="Default select example"
-        >
+        <SelectTrigger invalid={!isValid} aria-label="Default select example">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

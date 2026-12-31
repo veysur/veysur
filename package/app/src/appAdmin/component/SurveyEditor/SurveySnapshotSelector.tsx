@@ -52,7 +52,7 @@ export const SurveySnapshotSelector: React.FC<SurveySnapshotSelectorProps> = ({
           onValueChange={onSnapshotChange}
           disabled={isSnapshotsLoading}
         >
-          <SelectTrigger className="w-max-[400px]">
+          <SelectTrigger className="max-w-100">
             <SelectValue placeholder="Select a snapshot" />
           </SelectTrigger>
           <SelectContent>
@@ -86,7 +86,7 @@ export const SurveySnapshotSelector: React.FC<SurveySnapshotSelectorProps> = ({
         </Select>
       </div>
       {isFetching && (
-        <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
+        <div className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-muted-foreground" />
       )}
     </div>
   )

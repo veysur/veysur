@@ -27,7 +27,7 @@ export const NumberInput: AttributeConfig['component'] = function ({
         placeholder=""
         onChange={handleChange}
         value={value}
-        className={!isValid ? 'border-destructive' : ''}
+        invalid={!isValid}
       />
       {!isValid && attributeErrors && (
         <FieldError className="mt-1">{attributeErrors}</FieldError>

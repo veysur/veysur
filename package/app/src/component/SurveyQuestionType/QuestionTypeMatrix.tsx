@@ -23,11 +23,7 @@ import { useQuestionRandomisation } from 'component/Survey/hook/useQuestionRando
 import { Checkbox } from 'component/shadcn/checkbox'
 import { RadioGroup, RadioGroupItem } from 'component/shadcn/radio-group'
 
-import {
-  QuestionTypeProps,
-  TOGGLE_HOVER_CLASS,
-  resolveLabelText,
-} from './QuestionTypeProps'
+import { QuestionTypeProps, resolveLabelText } from './QuestionTypeProps'
 import { ToggleCell } from './ToggleCell'
 import { QuestionTypeText } from './QuestionTypeText'
 import { QuestionTypeNumber } from './QuestionTypeNumber'
@@ -102,7 +98,7 @@ const renderMatrixTable = <Col extends MatrixEntity, Row extends MatrixEntity>(
         <thead>
           <tr>
             <td
-              className={`text-left p-2 min-w-[80px] ${MATRIX_STICKY_CORNER_CLASS}`}
+              className={`text-left p-2 min-w-20 ${MATRIX_STICKY_CORNER_CLASS}`}
             />
             {columns.map((col) => (
               <td key={col._id} className="text-center p-2 break-normal">
@@ -123,7 +119,7 @@ const renderMatrixTable = <Col extends MatrixEntity, Row extends MatrixEntity>(
           {rows.map((row) => (
             <tr key={row._id} className="border-t">
               <td
-                className={`p-2 break-normal min-w-[80px] ${MATRIX_STICKY_LABEL_CLASS}`}
+                className={`p-2 break-normal min-w-20 ${MATRIX_STICKY_LABEL_CLASS}`}
               >
                 {getRowLabel(row)}
               </td>
@@ -338,7 +334,7 @@ export const QuestionTypeMatrix: React.FC<QuestionTypeProps> = ({
               <RadioGroupItem
                 value={ao.code}
                 id={`matrix-radio-${sq._id}-${ao._id}`}
-                className={TOGGLE_HOVER_CLASS}
+                variant="answer"
               />
             </RadioGroup>
           ) : (
@@ -349,7 +345,7 @@ export const QuestionTypeMatrix: React.FC<QuestionTypeProps> = ({
                 onCheckedChange={(checked) =>
                   handleCellChange(sq.code, ao.code, checked ? true : undefined)
                 }
-                className={TOGGLE_HOVER_CLASS}
+                variant="answer"
               />
             </ToggleCell>
           )}

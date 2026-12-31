@@ -76,8 +76,8 @@ export const SurveyResponseForm: React.FC<Props> = ({
         <CardHeader>
           <CardTitle>{title || 'Add/Edit Response'}</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="mb-3">
+        <CardContent className="space-y-6">
+          <div className="grid gap-2">
             <Label htmlFor="participantId">Participant ID (Optional)</Label>
             <Input
               id="participantId"
@@ -86,13 +86,13 @@ export const SurveyResponseForm: React.FC<Props> = ({
               onChange={(e) => setParticipantId(e.target.value)}
               placeholder="Enter participant ID"
             />
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground">
               Leave empty if this response is not linked to a specific
               participant
             </p>
           </div>
 
-          <div className="mb-3">
+          <div className="grid gap-2">
             <Label htmlFor="answers">Answers (JSON)</Label>
             <Textarea
               id="answers"
@@ -100,9 +100,9 @@ export const SurveyResponseForm: React.FC<Props> = ({
               value={answers}
               onChange={(e) => setAnswers(e.target.value)}
               placeholder='{"questionCode": "answer", "anotherQuestion": ["option1", "option2"]}'
-              className="font-mono"
+              variant="mono"
             />
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground">
               Enter response data as JSON. Keys should be question codes, values
               depend on question type.
             </p>

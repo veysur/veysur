@@ -16,6 +16,13 @@ const { path, title, poster } = Astro.props
   aria-label={title}
 >
   <source src={`/media/${path}.mp4`} type="video/mp4" />
+  <track
+    kind="captions"
+    src={`/media/${path}.vtt`}
+    srclang="en"
+    label="English"
+    default
+  />
 </video>
 
 <style>

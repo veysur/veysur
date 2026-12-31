@@ -52,9 +52,10 @@ export const BackButton: React.FC<BackButtonProps> = ({
     <div className={`flex items-start ${className}`}>
       <Button
         variant="link"
-        className="h-auto p-0 has-[>svg]:px-0"
+
         onClick={handleClick}
         tooltip="Back"
+        size="auto"
       >
         <ArrowLeft className="h-4 w-4" />
         {label}

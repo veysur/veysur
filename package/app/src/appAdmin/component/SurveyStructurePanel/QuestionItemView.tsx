@@ -8,7 +8,6 @@ import {
 
 import { Badge } from 'component/shadcn/badge'
 import { ListGroupItem } from 'component/shadcn/list-group'
-import { cn } from 'common/cn'
 import { stripHtml } from 'common'
 import {
   useSurveyEditorFocus,
@@ -23,7 +22,8 @@ import { SortableItem } from './SortableItem'
 import { StructureRowMoveNav } from './StructureRowMoveNav'
 import { toQuestionDndId } from './hook/dndId'
 import { STRUCTURE_ROW_ID_ATTRIBUTE } from './hook/useRevealFocusedRow'
-import { structureRowAria, structureRowClass } from './structureRowClass'
+import { cn } from 'common/cn'
+import { structureRowAria } from './structureRowClass'
 
 export interface QuestionItemViewProps {
   questionGroup: SurveySection
@@ -75,9 +75,11 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
         isDragOverlay={isDragOverlay}
       >
         <ListGroupItem
-          className={structureRowClass(
-            { focused, tone: 'question' },
-            'flex justify-between items-center question',
+          className={cn(
+            'cursor-pointer border-0 border-l-4 transition-colors text-xs pl-6 flex justify-between items-center',
+            focused
+              ? 'border-primary bg-editor-focus font-medium'
+              : 'border-transparent',
           )}
           {...structureRowAria(focused)}
           data-testid="structure-question-row"
@@ -89,7 +91,7 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
               {!isDragOverlay && (
                 <GripVertical
                   className={cn(
-                    'drag-handle h-4 w-4 mr-1 transition-opacity',
+                    'h-4 w-4 mr-1 transition-opacity',
                     'opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100',
                     focused && 'opacity-100',
                   )}
@@ -101,18 +103,12 @@ export const QuestionItemView: React.FC<QuestionItemViewProps> = React.memo(
               ) : (
                 showQuestionDetails &&
                 question.code && (
-                  <Badge
-                    variant="secondary"
-                    className="question-code mr-1 py-0"
-                  >
+                  <Badge variant="secondary" className="mr-1 py-0">
                     {question.code}
                   </Badge>
                 )
               )}
-              <span
-                className="question-text min-w-0 flex-1 truncate"
-                title={label}
-              >
+              <span className="min-w-0 flex-1 truncate" title={label}>
                 {label}
               </span>
             </div>

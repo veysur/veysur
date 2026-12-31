@@ -37,7 +37,7 @@ export function BaseLegalNoticeSettings<T>({
     <form>
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         <Card className="mb-4 lg:col-span-1 h-full">
-          <CardHeader className="border-b">
+          <CardHeader>
             <CardTitle>Display Options</CardTitle>
           </CardHeader>
           <CardContent>
@@ -75,7 +75,7 @@ export function BaseLegalNoticeSettings<T>({
           </CardContent>
         </Card>
         <Card className="mb-4 lg:col-span-1 h-full">
-          <CardHeader className="border-b">
+          <CardHeader>
             <div className="flex justify-between items-center relative">
               <CardTitle>Content</CardTitle>
               <div className="absolute right-0">
@@ -128,7 +128,12 @@ export function BaseLegalNoticeSettings<T>({
                 section="legalNotice"
                 field="url"
                 handler={(section, field, value) =>
-                  handlers.handleL10nChange?.(section, field, value, langEditing)
+                  handlers.handleL10nChange?.(
+                    section,
+                    field,
+                    value,
+                    langEditing,
+                  )
                 }
                 hasDefaults={hasDefaults}
                 placeholder="https://example.com/legal-notice"

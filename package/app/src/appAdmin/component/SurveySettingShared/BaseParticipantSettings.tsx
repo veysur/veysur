@@ -16,7 +16,7 @@ export function BaseParticipantSettings<T>({ data, handlers }: Props<T>) {
     <form>
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         <Card className="mb-4 h-full">
-          <CardHeader className="border-b">
+          <CardHeader>
             <div className="flex items-center gap-2">
               <span>📧</span>
               <span className="mb-0 font-semibold">Emails</span>
@@ -48,7 +48,7 @@ export function BaseParticipantSettings<T>({ data, handlers }: Props<T>) {
         </Card>
 
         <Card className="mb-4 h-full">
-          <CardHeader className="bg-info/10 border-b border-info/25">
+          <CardHeader className="bg-muted/50">
             <div className="flex items-center gap-2">
               <span>🔑</span>
               <span className="mb-0 font-semibold">Token Settings</span>

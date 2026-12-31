@@ -41,8 +41,7 @@ export const ParticipantTokenCell: React.FC<ParticipantTokenCellProps> = ({
       <span>{participant.token}</span>
       <Button
         variant="ghost"
-        size="icon-sm"
-        className="h-auto w-auto p-1"
+        size="icon-xxs"
         onClick={handleCopyUrl}
         disabled={disabled}
         tooltip={

@@ -109,10 +109,7 @@ export const PointScaleInlineEdit: React.FC<QuestionTypeProps> = (props) => {
     POINT_SCALE_LAYOUT[layoutKey]
 
   return (
-    <div
-      className="point-scale-inline-edit"
-      data-testid="point-scale-inline-edit"
-    >
+    <div data-testid="point-scale-inline-edit">
       {/* End labels only: sized to the scale, so they sit above its ends */}
       <div
         className={`flex flex-col gap-2 ${labelEveryPoint ? '' : rowMaxWidthClassName}`}
@@ -166,8 +163,8 @@ export const PointScaleInlineEdit: React.FC<QuestionTypeProps> = (props) => {
       <Button
         type="button"
         variant="link"
-        size="sm"
-        className="mt-3 h-auto p-0 text-xs"
+        size="auto"
+        className="mt-3 text-xs"
         aria-pressed={labelEveryPoint}
         onClick={() => setLabelEveryPoint((current) => !current)}
       >

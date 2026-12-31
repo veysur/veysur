@@ -24,8 +24,8 @@ export const SnapshotDetailsForm: React.FC<Props> = ({
   notesPlaceholder = 'Add notes about this snapshot...',
 }) => {
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="space-y-6">
+      <div className="grid gap-2">
         <Label htmlFor={`${idPrefix}-label`}>Label</Label>
         <Input
           id={`${idPrefix}-label`}
@@ -34,7 +34,7 @@ export const SnapshotDetailsForm: React.FC<Props> = ({
           onChange={(e) => onLabelChange(e.target.value)}
         />
       </div>
-      <div className="space-y-2">
+      <div className="grid gap-2">
         <Label htmlFor={`${idPrefix}-notes`}>Notes</Label>
         <ContentEditor
           value={notes}

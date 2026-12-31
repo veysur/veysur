@@ -59,9 +59,10 @@ export const CountryMultiSelect: AttributeConfig['component'] = function ({
       <Popover>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant="picker"
             role="combobox"
-            className={`w-full justify-between font-normal ${!isValid ? 'border-destructive' : ''}`}
+            invalid={!isValid}
+            className="w-full justify-between"
           >
             {selected.length ? `${selected.length} selected` : 'Any country'}
             <ChevronDown className="h-4 w-4 opacity-50" />

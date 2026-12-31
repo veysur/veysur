@@ -90,7 +90,7 @@ export function makeMinMaxAttribute<T>(
               placeholder="no min"
               onChange={handleChangeMin}
               value={minDisplayValue}
-              className={!isValid && !!errorsMin ? 'border-destructive' : ''}
+              invalid={!isValid && !!errorsMin}
             />
             {variant.errorLayout === 'inline' && errorMin}
           </div>
@@ -101,7 +101,7 @@ export function makeMinMaxAttribute<T>(
               placeholder="no max"
               onChange={handleChangeMax}
               value={maxDisplayValue}
-              className={!isValid && !!errorsMax ? 'border-destructive' : ''}
+              invalid={!isValid && !!errorsMax}
             />
             {variant.errorLayout === 'inline' && errorMax}
           </div>

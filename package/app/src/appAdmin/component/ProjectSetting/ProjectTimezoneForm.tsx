@@ -57,7 +57,7 @@ export const ProjectTimezoneForm: React.FC<Props> = ({
             &ldquo;Today&rdquo;.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-1.5 max-w-sm">
+        <CardContent className="grid max-w-sm gap-2">
           <Label htmlFor="timezone">Timezone</Label>
           <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
             <SelectTrigger id="timezone">

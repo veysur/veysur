@@ -74,7 +74,7 @@ export const SurveyIndexMenu: React.FC<Props> = ({
 
   return (
     <Sheet open={show} onOpenChange={onHide}>
-      <SheetContent side="left" className="w-[350px] sm:w-[400px]">
+      <SheetContent side="left" className="w-87.5 sm:w-100">
         <SheetHeader>
           <SheetTitle>Question Index</SheetTitle>
         </SheetHeader>
@@ -90,11 +90,12 @@ export const SurveyIndexMenu: React.FC<Props> = ({
                   <Button
                     key={question._id}
                     variant={
-                      currentQuestionIndex === index ? 'default' : 'ghost'
+                      currentQuestionIndex === index
+                        ? 'listRowSelected'
+                        : 'listRow'
                     }
                     onClick={() => handleQuestionClick(index)}
                     disabled={!onQuestionClick}
-                    className="w-full justify-start h-auto py-3 px-3 text-left"
                   >
                     <div className="flex items-start gap-3 w-full">
                       <Badge

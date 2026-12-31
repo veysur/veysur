@@ -39,7 +39,7 @@ export function SettingsContent<T>({
   data,
   handlers,
   renderSectionContent,
-  className = 'survey-settings-enhanced',
+  className,
   activeSection,
   emailTemplateProps,
 }: Props<T>) {

@@ -603,10 +603,7 @@ export const Survey: React.FC<Props> = ({
       : ''
 
   const title = titleText ? (
-    <h1
-      className="survey-title"
-      dangerouslySetInnerHTML={{ __html: sanitizeHtml(titleText) }}
-    ></h1>
+    <h1 dangerouslySetInnerHTML={{ __html: sanitizeHtml(titleText) }}></h1>
   ) : null
 
   const saveResponseIfParticipant = async (completed?: boolean) => {
@@ -905,7 +902,7 @@ export const Survey: React.FC<Props> = ({
         <>
           {(showMenuButton || title || showLangSelector) && (
             <>
-              <div className="survey-header py-6 flex row justify-between items-center">
+              <div className="py-6 flex justify-between items-center">
                 <div className="flex items-center gap-3">
                   {showMenuButton && (
                     <Button
@@ -932,7 +929,7 @@ export const Survey: React.FC<Props> = ({
             </>
           )}
 
-          <div className="survey-body pb-6">
+          <div className="pb-6">
             {saveError && (
               <Alert variant="destructive" className="mb-4 relative">
                 <AlertDescription>{saveError}</AlertDescription>
@@ -949,7 +946,7 @@ export const Survey: React.FC<Props> = ({
             )}
 
             {showProgressBar && (
-              <div className="survey-progress-section mb-6">
+              <div className="mb-6">
                 <SurveyProgressBar
                   format={format}
                   presentation={presentation}
@@ -967,13 +964,13 @@ export const Survey: React.FC<Props> = ({
 
             {showSurveyNavigation && hasRequiredQuestion && <RequiredKey />}
 
-            <div className="survey-content-section">{renderContent()}</div>
+            <div>{renderContent()}</div>
           </div>
 
           {showSurveyNavigation && (
             <>
               <Separator className="mb-6" />
-              <div className="survey-footer pb-8">
+              <div className="pb-8">
                 <SurveyNavigation
                   format={format}
                   presentation={presentation}

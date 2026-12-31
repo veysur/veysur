@@ -25,8 +25,8 @@ export const SnapshotInfoSection: React.FC<SnapshotInfoSectionProps> = ({
 }) => {
   const tz = useDisplayTimezone()
   return (
-    <AccordionItem value="snapshot" className="border rounded-lg">
-      <AccordionTrigger className="px-6 hover:no-underline">
+    <AccordionItem value="snapshot" variant="card">
+      <AccordionTrigger variant="card">
         <h3 className="text-lg font-semibold">
           Snapshot{' '}
           <span className="text-sm font-normal text-muted-foreground">
@@ -34,13 +34,13 @@ export const SnapshotInfoSection: React.FC<SnapshotInfoSectionProps> = ({
           </span>
         </h3>
       </AccordionTrigger>
-      <AccordionContent className="px-6 pb-4">
+      <AccordionContent variant="card">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="text-sm font-medium text-muted-foreground">
               Snapshot ID
             </div>
-            <div className="font-mono text-sm">{snapshot._id}</div>
+            <div className="font-mono">{snapshot._id}</div>
           </div>
           {snapshot.label && (
             <div>

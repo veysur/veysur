@@ -68,15 +68,13 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
     if (comparison.isEquivalent || !hasChanges) {
       if (isComparingWithPublished) {
         return {
-          icon: (
-            <CheckCircle className="h-4 w-4 text-[var(--alert-success-icon)]" />
-          ),
+          icon: <CheckCircle className="h-4 w-4 text-(--alert-success-icon)" />,
           text: 'No changes detected',
           variant: 'default' as const,
         }
       } else {
         return {
-          icon: <Info className="h-4 w-4 text-[var(--alert-info-icon)]" />,
+          icon: <Info className="h-4 w-4 text-(--alert-info-icon)" />,
           text: 'No changes since last snapshot',
           variant: 'default' as const,
         }
@@ -103,7 +101,7 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
           : `${summary.totalChanges} change${summary.totalChanges !== 1 ? 's' : ''}`
 
       return {
-        icon: <Info className="h-4 w-4 text-[var(--alert-info-icon)]" />,
+        icon: <Info className="h-4 w-4 text-(--alert-info-icon)" />,
         text: `${summaryText} - Compatible`,
         variant: 'default' as const,
       }
@@ -125,12 +123,11 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
       <div className="mb-4">
         <Button
           type="button"
-          variant="ghost"
-          className={cn(
-            'w-full justify-between px-3 py-2 h-auto hover:bg-muted/40 text-left',
-            summaryInfo.variant === 'destructive' &&
-              'border-2 text-[var(--alert-error-fg)] border-destructive/50',
-          )}
+          variant={
+            summaryInfo.variant === 'destructive'
+              ? 'sectionHeaderDestructive'
+              : 'sectionHeader'
+          }
           onClick={() => setIsExpanded(true)}
         >
           <div className="flex items-center gap-2">
@@ -153,22 +150,22 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
   // Expanded view — incompatible: single unified red panel
   if (!comparison.isCompatible && comparison.compatibility) {
     return (
-      <div className="mb-4 rounded-lg border border-[var(--alert-error-border)] bg-[var(--alert-error-bg)] overflow-hidden">
+      <div className="mb-4 rounded-lg border border-(--alert-error-border) bg-(--alert-error-bg) overflow-hidden">
         <button
           type="button"
-          className="w-full flex items-center justify-between px-3 py-2 border-b border-[var(--alert-error-border)] bg-black/5 hover:bg-muted/40 dark:bg-white/5 dark:hover:bg-white/10 text-left"
+          className="w-full flex items-center justify-between px-3 py-2 border-b border-(--alert-error-border) bg-black/5 hover:bg-muted/40 dark:bg-white/5 dark:hover:bg-white/10 text-left"
           onClick={() => setIsExpanded(false)}
         >
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-[var(--alert-error-icon)] shrink-0" />
-            <span className="font-medium text-sm text-[var(--alert-error-fg)]">
+            <AlertCircle className="h-4 w-4 text-(--alert-error-icon) shrink-0" />
+            <span className="font-medium text-sm text-(--alert-error-fg)">
               Incompatible changes detected
             </span>
           </div>
-          <ChevronDown className="h-4 w-4 text-[var(--alert-error-icon)] shrink-0" />
+          <ChevronDown className="h-4 w-4 text-(--alert-error-icon) shrink-0" />
         </button>
 
-        <div className="px-4 py-3 text-sm text-[var(--alert-error-fg)] space-y-3">
+        <div className="px-4 py-3 text-sm text-(--alert-error-fg) space-y-3">
           <div>
             The following changes produce incompatible data:
             <ul className="list-disc pl-5 mt-2 space-y-1">
@@ -182,7 +179,7 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
             </ul>
           </div>
 
-          <div className="border-l-2 border-[var(--alert-error-border)] pl-3">
+          <div className="border-l-2 border-(--alert-error-border) pl-3">
             Existing responses may be missing data for fields affected by these
             changes. You can still publish, but historical response data for
             changed fields cannot be recovered.
@@ -196,11 +193,12 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
                 onCheckedChange={(checked) =>
                   onIncompatibleConfirmChange(checked === true)
                 }
-                className="mt-0.5 border-destructive/60 data-[state=checked]:bg-destructive data-[state=checked]:border-destructive"
+                variant="destructive"
+                className="mt-0.5"
               />
               <Label
                 htmlFor="incompatible-confirm"
-                className="font-normal cursor-pointer leading-snug mb-0 text-[var(--alert-error-fg)]"
+                className="font-normal cursor-pointer leading-snug mb-0 text-(--alert-error-fg)"
               >
                 I understand that existing response data cannot be recovered for
                 the affected fields.
@@ -217,8 +215,8 @@ export const CollapsibleCompatibilityStatus: React.FC<Props> = ({
     <div className="mb-4">
       <Button
         type="button"
-        variant="ghost"
-        className="w-full justify-between px-3 py-2 h-auto hover:bg-muted/50 mb-2"
+        variant="sectionHeader"
+        className="mb-2"
         onClick={() => setIsExpanded(false)}
       >
         <div className="flex items-center gap-2">

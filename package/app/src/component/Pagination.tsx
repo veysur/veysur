@@ -57,7 +57,7 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-center gap-y-2 sm:justify-between">
-      <div className="flex items-center gap-4 sm:min-w-[10rem]">
+      <div className="flex items-center gap-4 sm:min-w-40">
         <div className="text-sm text-muted-foreground">
           Showing {startItem} to {endItem} of {total}
         </div>
@@ -104,7 +104,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         </PaginationContent>
       </PaginationShadCn>
 
-      <div className="flex items-center gap-4 sm:min-w-[10rem] justify-end">
+      <div className="flex items-center gap-4 sm:min-w-40 justify-end">
         {showPerPage && pagination.setPerPage && (
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground">Per page:</span>
@@ -114,7 +114,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                 pagination.setPerPage(Number(value))
               }}
             >
-              <SelectTrigger className="w-[70px] h-8">
+              <SelectTrigger className="w-17.5 h-8">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

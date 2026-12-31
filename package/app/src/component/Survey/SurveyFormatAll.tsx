@@ -78,7 +78,7 @@ export const SurveyFormatAll: React.FC<Props> = ({
         )
         let inSectionQuestionCount = 0
         return (
-          <div key={section._id} className="survey-group">
+          <div key={section._id}>
             <SurveyGroupHeader
               group={section}
               presentation={presentation}

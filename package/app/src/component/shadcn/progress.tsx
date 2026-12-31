@@ -3,10 +3,18 @@ import { Progress as ProgressPrimitive } from 'radix-ui'
 
 import { cn } from '@/common/cn'
 
+const progressIndicatorVariants = {
+  default: 'bg-primary',
+  warning: 'bg-warning',
+  destructive: 'bg-destructive/80',
+}
+
 const Progress = React.forwardRef<
   React.ElementRef<typeof ProgressPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> & {
+    variant?: keyof typeof progressIndicatorVariants
+  }
+>(({ className, value, variant = 'default', ...props }, ref) => (
   <ProgressPrimitive.Root
     ref={ref}
     className={cn(
@@ -16,7 +24,10 @@ const Progress = React.forwardRef<
     {...props}
   >
     <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary transition-all"
+      className={cn(
+        'h-full w-full flex-1 transition-all',
+        progressIndicatorVariants[variant],
+      )}
       style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
     />
   </ProgressPrimitive.Root>

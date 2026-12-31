@@ -163,7 +163,7 @@ export const PageSurveyImport: React.FC = () => {
   }
 
   return (
-    <AdminPageLayout className="container-lg p-4">
+    <AdminPageLayout className="p-4">
       <PageHeader
         icon={Upload}
         title="Import Survey"
@@ -184,7 +184,7 @@ export const PageSurveyImport: React.FC = () => {
         }
       />
 
-      <div className="row mt-3 justify-center">
+      <div className="mt-3 justify-center">
         <div className="mt-10 w-md mx-auto">
           {importState.status === 'idle' && (
             <>

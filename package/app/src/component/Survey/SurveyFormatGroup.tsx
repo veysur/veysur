@@ -81,7 +81,7 @@ export const SurveyFormatGroup: React.FC<Props> = ({
   )
 
   return (
-    <div className="survey-group-format animate-in fade-in-50 duration-300">
+    <div className="animate-in fade-in-50 duration-300">
       <SurveyGroupHeader
         group={currentSection}
         presentation={presentation}

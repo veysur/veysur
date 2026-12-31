@@ -41,10 +41,7 @@ export const UsageMeter: React.FC<Props> = ({
       </div>
       <Progress
         value={pct}
-        className={cn(
-          isAtLimit && '[&>div]:bg-destructive/80',
-          isWarning && !isAtLimit && '[&>div]:bg-warning',
-        )}
+        variant={isAtLimit ? 'destructive' : isWarning ? 'warning' : 'default'}
       />
     </div>
   )

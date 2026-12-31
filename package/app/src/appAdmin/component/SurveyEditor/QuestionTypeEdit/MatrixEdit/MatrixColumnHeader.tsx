@@ -128,7 +128,7 @@ export const MatrixColumnHeader: React.FC<MatrixColumnHeaderProps> = React.memo(
         ref={setNodeRef}
         style={style}
         className={cn(
-          'p-1 min-w-[200px] align-middle border-b-1 transition-colors',
+          'p-1 min-w-50 align-middle border-b-1 transition-colors',
           {
             'border-primary bg-editor-active': isFocused,
           },
@@ -140,7 +140,7 @@ export const MatrixColumnHeader: React.FC<MatrixColumnHeaderProps> = React.memo(
             <GripHorizontal
               {...listeners}
               {...attributes}
-              className="drag-handle h-4 w-4 cursor-grab flex-shrink-0"
+              className="h-4 w-4 cursor-grab flex-shrink-0"
             />
           </div>
           <div className="min-w-0 flex-1 text-base text-center">

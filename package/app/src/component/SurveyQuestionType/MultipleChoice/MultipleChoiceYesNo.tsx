@@ -51,8 +51,7 @@ export const MultipleChoiceYesNo: React.FC<QuestionTypeProps> = ({
           <Button
             key={option.label}
             type="button"
-            variant={isSelected ? 'default' : 'outline'}
-            className={`transition-transform duration-150 hover:scale-110 active:scale-95 ${isSelected ? 'ring-primary' : ''}`}
+            variant={isSelected ? 'answerSelected' : 'answer'}
             onClick={() => handleOptionClick(option.value)}
           >
             {option.label}

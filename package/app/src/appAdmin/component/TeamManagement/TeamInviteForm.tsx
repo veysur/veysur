@@ -58,9 +58,9 @@ export const TeamInviteForm: React.FC<Props> = ({
         <CardHeader>
           <CardTitle>Invite a Team Member</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
               <Label htmlFor="nameFirst">First Name</Label>
               <Input
                 id="nameFirst"
@@ -70,7 +70,7 @@ export const TeamInviteForm: React.FC<Props> = ({
                 placeholder="First name"
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="grid gap-2">
               <Label htmlFor="nameLast">Last Name</Label>
               <Input
                 id="nameLast"
@@ -80,7 +80,7 @@ export const TeamInviteForm: React.FC<Props> = ({
               />
             </div>
           </div>
-          <div className="space-y-1.5">
+          <div className="grid gap-2">
             <Label htmlFor="email">Email Address</Label>
             <Input
               id="email"

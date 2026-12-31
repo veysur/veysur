@@ -204,7 +204,7 @@ export const SurveyStructurePanel: React.FC = () => {
     return (
       <div
         key={group._id}
-        className="question-group-container"
+
         data-testid="section-container"
       >
         <QuestionGroupItemView
@@ -303,9 +303,9 @@ export const SurveyStructurePanel: React.FC = () => {
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon-xs"
                   onClick={() => setShowQuestionDetails(!showQuestionDetails)}
-                  className="h-7 w-7 p-0"
+
                   aria-label={detailsLabel}
                   aria-pressed={showQuestionDetails}
                 >
@@ -344,7 +344,7 @@ export const SurveyStructurePanel: React.FC = () => {
             items={groupOrder.map(toGroupDndId)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="survey-groups">
+            <div>
               {scrollParent && (
                 <Virtuoso
                   ref={virtuosoRef}

@@ -97,7 +97,7 @@ const MatrixEditComponent: React.FC<QuestionTypeProps> = ({
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
-              <th className="p-1 min-w-[260px]" />
+              <th className="p-1 min-w-65" />
               <SortableContext
                 items={colIds}
                 strategy={horizontalListSortingStrategy}

@@ -76,7 +76,6 @@ export const MoveNav: React.FC<MoveNavProps> = ({
               disabled={!onMoveUp}
               aria-label={upTooltipText}
               className={cn([
-                'move-nav-btn move-nav-up',
                 'size-6 m-0.5',
                 classnameTouchTarget,
                 moveUpOpacity,
@@ -100,7 +99,6 @@ export const MoveNav: React.FC<MoveNavProps> = ({
               disabled={!onMoveDown}
               aria-label={downTooltipText}
               className={cn([
-                'move-nav-btn move-nav-down',
                 'size-6 m-0.5',
                 classnameTouchTarget,
                 moveDownOpacity,

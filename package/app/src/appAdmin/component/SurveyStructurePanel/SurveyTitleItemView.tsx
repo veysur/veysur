@@ -2,6 +2,7 @@ import React from 'react'
 import { Type } from 'lucide-react'
 import { Survey } from 'veysur-common'
 
+import { cn } from 'common/cn'
 import { ListGroupItem } from 'component/shadcn/list-group'
 import {
   useSurveyEditorFocus,
@@ -9,7 +10,7 @@ import {
   SURVEY_ENTITY_TYPE_TITLE,
 } from 'appAdmin/component/SurveyEditor'
 
-import { structureRowAria, structureRowClass } from './structureRowClass'
+import { structureRowAria } from './structureRowClass'
 
 export interface SurveyTitleItemViewProps {
   survey: Survey
@@ -34,9 +35,11 @@ export const SurveyTitleItemView: React.FC<SurveyTitleItemViewProps> = ({
 
   return (
     <ListGroupItem
-      className={structureRowClass(
-        { focused, tone: 'bookend' },
-        'flex justify-between items-center survey-title',
+      className={cn(
+        'cursor-pointer border-0 border-l-4 transition-colors text-xs flex justify-between items-center',
+        focused
+          ? 'border-primary bg-editor-focus font-medium text-foreground'
+          : 'border-transparent text-muted-foreground',
       )}
       {...structureRowAria(focused)}
       onClick={handleOnClick}

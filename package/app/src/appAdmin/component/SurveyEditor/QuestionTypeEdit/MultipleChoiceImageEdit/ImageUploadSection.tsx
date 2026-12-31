@@ -83,7 +83,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
   return (
     <>
       {hasLangSpecificImage ? (
-        <div className="w-full h-full relative overflow-hidden bg-gray-200 dark:bg-gray-950">
+        <div className="w-full h-full relative overflow-hidden bg-muted dark:bg-background">
           <img
             src={thumbnailUrl!}
             alt="Answer option"

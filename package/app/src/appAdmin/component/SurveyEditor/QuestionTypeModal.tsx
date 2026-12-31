@@ -370,7 +370,7 @@ export const QuestionTypeModal: React.FC<Props> = ({
                   size="sm"
                   onClick={() => setEditingStep('type')}
                   autoFocus
-                  className="-ml-2 px-2"
+                  className="-ml-2"
                 >
                   <ChevronLeft className="h-4 w-4 mr-1" />
                   Back
@@ -404,7 +404,7 @@ export const QuestionTypeModal: React.FC<Props> = ({
               </div>
             ) : !category ? (
               <div className="space-y-3">
-                <Label className="text-sm font-medium">Select Category</Label>
+                <Label>Select Category</Label>
                 <div className="space-y-2">
                   {questionCategories.map((c) => (
                     <CategoryRow
@@ -424,7 +424,7 @@ export const QuestionTypeModal: React.FC<Props> = ({
                   size="sm"
                   onClick={handleBack}
                   autoFocus
-                  className="-ml-2 px-2"
+                  className="-ml-2"
                 >
                   <ChevronLeft className="h-4 w-4 mr-1" />
                   All categories
@@ -435,7 +435,7 @@ export const QuestionTypeModal: React.FC<Props> = ({
                 {Object.entries(subcategoryGroups).map(
                   ([subcategory, cards]) => (
                     <div key={subcategory} className="space-y-2">
-                      <Label className="text-xs font-medium text-muted-foreground">
+                      <Label className="text-xs text-muted-foreground">
                         {subcategory}
                       </Label>
                       {renderTypeGrid(cards)}
