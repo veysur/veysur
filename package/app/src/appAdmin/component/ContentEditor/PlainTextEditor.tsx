@@ -46,7 +46,7 @@ export const PlainTextEditor: React.FC<PlainTextEditorProps> = ({
       className={cn(
         'w-full',
         variant === 'styled' &&
-          'rounded-md border border-input bg-transparent dark:bg-input/30 px-3 py-2 text-base shadow-xs transition-[color,box-shadow] md:text-sm',
+          'rounded-md border border-input bg-input/15 dark:bg-input/30 px-3 py-2 text-base shadow-xs transition-[color,box-shadow] md:text-sm',
         className,
         variant === 'styled' &&
           !disabled &&

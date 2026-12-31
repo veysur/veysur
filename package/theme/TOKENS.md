@@ -190,9 +190,9 @@ The most-used token. Two distinct jobs:
 ### `input`
 
 - Utilities: `border-input`, `bg-input`.
-- Use for: form-control borders (`border border-input`). In dark mode also a
-  translucent field fill (`dark:bg-input/23` to `/30`) and the "off" state of a switch
-  track.
+- Use for: form-control borders (`border border-input`). Also a translucent field
+  fill (`bg-input/15`, `dark:bg-input/23` to `/30`) so fields read as distinct from
+  the card in both modes, and the "off" state of a switch track.
 - Note: neutral warm-88, darker than `--border` for visible definition
   on interactive controls. Was green-tinted (`oklch(0.62 0.08 155)`, matching
   `--success-base`) in light mode until it read as a permanent focus/error
