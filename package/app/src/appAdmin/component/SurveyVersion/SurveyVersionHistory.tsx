@@ -35,6 +35,7 @@ import { useDisplayTimezone } from 'appAdmin/hook'
 import { Alert, AlertDescription } from 'component/shadcn/alert'
 import { Badge } from 'component/shadcn/badge'
 import { Button } from 'component/shadcn/button'
+import { Card, CardContent } from 'component/shadcn/card'
 import { Input } from 'component/shadcn/input'
 import { Label } from 'component/shadcn/label'
 import {
@@ -477,249 +478,257 @@ const VersionDetail: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Badge variant="outline">
-            <KindIcon className="mr-1 h-3 w-3" />
-            {meta.label}
-          </Badge>
-          <span>{actorName(version)}</span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {formatDateTimeLong(version.createdAt, tz)}
-          </span>
-          {pinned && (
+      <Card className="gap-0 py-4">
+        <CardContent className="space-y-2 px-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Badge variant="outline">
-              <Pin className="mr-1 h-3 w-3" />
-              Pinned
+              <KindIcon className="mr-1 h-3 w-3" />
+              {meta.label}
             </Badge>
+            <span>{actorName(version)}</span>
+            <span className="flex items-center gap-1">
+              <Clock className="h-3 w-3" />
+              {formatDateTimeLong(version.createdAt, tz)}
+            </span>
+            {pinned && (
+              <Badge variant="outline">
+                <Pin className="mr-1 h-3 w-3" />
+                Pinned
+              </Badge>
+            )}
+            {!pinnedReason && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void handlePinToggle()}
+              >
+                <Pin className="h-4 w-4" />
+                Pin
+              </Button>
+            )}
+            {pinnedReason === 'manual' && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void handlePinToggle()}
+              >
+                <PinOff className="h-4 w-4" />
+                Unpin
+              </Button>
+            )}
+            {pinnedReason === 'kind' && (
+              <span>Kept automatically by retention</span>
+            )}
+          </div>
+          {wasEdited && (
+            <p className="text-xs text-muted-foreground">
+              Last edited {formatDateTimeLong(version.updatedAt, tz)}
+            </p>
           )}
-          {!pinnedReason && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void handlePinToggle()}
-            >
-              <Pin className="h-4 w-4" />
-              Pin
-            </Button>
+          {version.provenance && (
+            <p className="text-xs text-muted-foreground">
+              Automated write:{' '}
+              {[version.provenance.provider, version.provenance.model]
+                .filter(Boolean)
+                .join(' / ') || version.provenance.source}
+            </p>
           )}
-          {pinnedReason === 'manual' && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void handlePinToggle()}
-            >
-              <PinOff className="h-4 w-4" />
-              Unpin
-            </Button>
+          {retentionLabel && (
+            <p className="text-xs text-muted-foreground">{retentionLabel}</p>
           )}
-          {pinnedReason === 'kind' && (
-            <span>Kept automatically by retention</span>
-          )}
-        </div>
-        {wasEdited && (
-          <p className="text-xs text-muted-foreground">
-            Last edited {formatDateTimeLong(version.updatedAt, tz)}
-          </p>
-        )}
-        {version.provenance && (
-          <p className="text-xs text-muted-foreground">
-            Automated write:{' '}
-            {[version.provenance.provider, version.provenance.model]
-              .filter(Boolean)
-              .join(' / ') || version.provenance.source}
-          </p>
-        )}
-        {retentionLabel && (
-          <p className="text-xs text-muted-foreground">{retentionLabel}</p>
-        )}
-        {pinError && <p className="text-xs text-destructive">{pinError}</p>}
-        <div className="flex flex-wrap gap-3 text-xs">
-          {version.sourceVersionId && (
-            <button
-              type="button"
-              className="text-primary underline-offset-4 hover:underline"
-              onClick={() => onSelectVersion(version.sourceVersionId!)}
-            >
-              Restored from{' '}
-              {sourceVersion
-                ? versionLabel(sourceVersion)
-                : version.sourceVersionId}
-            </button>
-          )}
-          {version.publishSnapshotId && surveyId && (
-            <a
-              className="text-primary underline-offset-4 hover:underline"
-              href={`/survey/${surveyId}/snapshot/${version.publishSnapshotId}/edit`}
-            >
-              View publish snapshot
-            </a>
-          )}
-        </div>
-      </div>
+          {pinError && <p className="text-xs text-destructive">{pinError}</p>}
+          <div className="flex flex-wrap gap-3 text-xs">
+            {version.sourceVersionId && (
+              <button
+                type="button"
+                className="text-primary underline-offset-4 hover:underline"
+                onClick={() => onSelectVersion(version.sourceVersionId!)}
+              >
+                Restored from{' '}
+                {sourceVersion
+                  ? versionLabel(sourceVersion)
+                  : version.sourceVersionId}
+              </button>
+            )}
+            {version.publishSnapshotId && surveyId && (
+              <a
+                className="text-primary underline-offset-4 hover:underline"
+                href={`/survey/${surveyId}/snapshot/${version.publishSnapshotId}/edit`}
+              >
+                View publish snapshot
+              </a>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
-      <div className="space-y-3 rounded-md border p-3">
-        <div className="grid gap-2">
-          <Label htmlFor={`version-label-${version._id}`}>Label</Label>
-          <Input
-            id={`version-label-${version._id}`}
-            value={draft.label}
-            onChange={(event) => {
-              setSavedMessage(false)
-              setSaveError(null)
-              onDraftChange({ ...draft, label: event.target.value })
-            }}
-            placeholder="Name this version"
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor={`version-notes-${version._id}`}>Notes</Label>
-          <Textarea
-            id={`version-notes-${version._id}`}
-            value={draft.notes}
-            onChange={(event) => {
-              setSavedMessage(false)
-              setSaveError(null)
-              onDraftChange({ ...draft, notes: event.target.value })
-            }}
-            placeholder="Optional notes"
-          />
-        </div>
-        {dirty && (
-          <p className="text-xs text-muted-foreground">Unsaved changes</p>
-        )}
-        {(saveError || updateError) && (
-          <Alert variant="destructive">
-            <AlertDescription>{saveError || updateError}</AlertDescription>
-          </Alert>
-        )}
-        {savedMessage && (
-          <Alert variant="success">
-            <AlertDescription>Label and notes saved.</AlertDescription>
-          </Alert>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void handleSave()}
-            disabled={!dirty || isSaving}
-          >
-            <Save className="h-4 w-4" />
-            {isSaving ? 'Saving...' : 'Save label and notes'}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onDiscard}
-            disabled={!dirty || isSaving}
-          >
-            Cancel
-          </Button>
-        </div>
-      </div>
-
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="changes">Changes</TabsTrigger>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-        </TabsList>
-        <TabsContent value="details" className="space-y-2">
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-            <dt className="text-muted-foreground">Kind</dt>
-            <dd>{meta.label}</dd>
-            <dt className="text-muted-foreground">Actor</dt>
-            <dd>{actorName(version)}</dd>
-            <dt className="text-muted-foreground">Created</dt>
-            <dd>{formatDateTimeLong(version.createdAt, tz)}</dd>
-            {wasEdited && (
-              <>
-                <dt className="text-muted-foreground">Last edited</dt>
-                <dd>{formatDateTimeLong(version.updatedAt, tz)}</dd>
-              </>
-            )}
-            {retentionLabel && (
-              <>
-                <dt className="text-muted-foreground">Retention</dt>
-                <dd>{retentionLabel}</dd>
-              </>
-            )}
-            {pinnedReason && (
-              <>
-                <dt className="text-muted-foreground">Pinned</dt>
-                <dd>
-                  {pinnedReason === 'kind'
-                    ? 'Kept automatically by kind'
-                    : 'Pinned manually'}
-                </dd>
-              </>
-            )}
-          </dl>
-        </TabsContent>
-        <TabsContent value="changes">
-          <div className="rounded-md border p-3">
-            <div className="text-sm font-medium">
-              Changes from this version to the current draft
-            </div>
-            <DiffPanel
-              comparison={comparison}
-              isLoading={isLoadingComparison}
-              error={comparisonError}
-              onRetry={refetchComparison}
+      <Card className="gap-0 py-0">
+        <CardContent className="space-y-3 p-4">
+          <div className="grid gap-2">
+            <Label htmlFor={`version-label-${version._id}`}>Label</Label>
+            <Input
+              id={`version-label-${version._id}`}
+              value={draft.label}
+              onChange={(event) => {
+                setSavedMessage(false)
+                setSaveError(null)
+                onDraftChange({ ...draft, label: event.target.value })
+              }}
+              placeholder="Name this version"
             />
           </div>
-        </TabsContent>
-        <TabsContent value="preview">
-          {tab === 'preview' && (
-            <div className="rounded-md border p-3">
-              <VersionPreview surveyId={surveyId} versionId={version._id} />
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
-
-      {confirmingRestore ? (
-        <div className="space-y-2 rounded-md border border-destructive/50 p-3">
-          <p className="text-sm font-medium">Restore this version?</p>
-          <p className="text-sm">{`Restoring replaces the current draft. ${restoreImpact}`}</p>
-          {hasOpenEditSession && (
-            <p className="text-xs text-muted-foreground">
-              Restoring closes the current editing session.
-            </p>
-          )}
+          <div className="grid gap-2">
+            <Label htmlFor={`version-notes-${version._id}`}>Notes</Label>
+            <Textarea
+              id={`version-notes-${version._id}`}
+              value={draft.notes}
+              onChange={(event) => {
+                setSavedMessage(false)
+                setSaveError(null)
+                onDraftChange({ ...draft, notes: event.target.value })
+              }}
+              placeholder="Optional notes"
+            />
+          </div>
           {dirty && (
-            <p className="text-xs text-muted-foreground">
-              Unsaved label and notes changes will be discarded.
-            </p>
+            <p className="text-xs text-muted-foreground">Unsaved changes</p>
           )}
-          {(restoreError || restoreHookError) && (
+          {(saveError || updateError) && (
             <Alert variant="destructive">
-              <AlertDescription>
-                {restoreError || restoreHookError}
-              </AlertDescription>
+              <AlertDescription>{saveError || updateError}</AlertDescription>
             </Alert>
           )}
-          <div className="flex gap-2">
+          {savedMessage && (
+            <Alert variant="success">
+              <AlertDescription>Label and notes saved.</AlertDescription>
+            </Alert>
+          )}
+          <div className="flex flex-wrap gap-2">
             <Button
-              ref={confirmRef}
-              variant="destructive"
+              variant="outline"
               size="sm"
-              onClick={() => void handleRestore()}
-              disabled={isRestoring}
+              onClick={() => void handleSave()}
+              disabled={!dirty || isSaving}
             >
-              {isRestoring ? 'Restoring...' : 'Confirm restore'}
+              <Save className="h-4 w-4" />
+              {isSaving ? 'Saving...' : 'Save label and notes'}
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setConfirmingRestore(false)}
+              onClick={onDiscard}
+              disabled={!dirty || isSaving}
             >
-              Cancel restore
+              Cancel
             </Button>
           </div>
-        </div>
+        </CardContent>
+      </Card>
+
+      <Card className="gap-0 py-4">
+        <CardContent className="space-y-3 px-4">
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList>
+              <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="changes">Changes</TabsTrigger>
+              <TabsTrigger value="preview">Preview</TabsTrigger>
+            </TabsList>
+            <TabsContent value="details" className="space-y-2">
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                <dt className="text-muted-foreground">Kind</dt>
+                <dd>{meta.label}</dd>
+                <dt className="text-muted-foreground">Actor</dt>
+                <dd>{actorName(version)}</dd>
+                <dt className="text-muted-foreground">Created</dt>
+                <dd>{formatDateTimeLong(version.createdAt, tz)}</dd>
+                {wasEdited && (
+                  <>
+                    <dt className="text-muted-foreground">Last edited</dt>
+                    <dd>{formatDateTimeLong(version.updatedAt, tz)}</dd>
+                  </>
+                )}
+                {retentionLabel && (
+                  <>
+                    <dt className="text-muted-foreground">Retention</dt>
+                    <dd>{retentionLabel}</dd>
+                  </>
+                )}
+                {pinnedReason && (
+                  <>
+                    <dt className="text-muted-foreground">Pinned</dt>
+                    <dd>
+                      {pinnedReason === 'kind'
+                        ? 'Kept automatically by kind'
+                        : 'Pinned manually'}
+                    </dd>
+                  </>
+                )}
+              </dl>
+            </TabsContent>
+            <TabsContent value="changes">
+              <div className="space-y-1">
+                <div className="text-sm font-medium">
+                  Changes from this version to the current draft
+                </div>
+                <DiffPanel
+                  comparison={comparison}
+                  isLoading={isLoadingComparison}
+                  error={comparisonError}
+                  onRetry={refetchComparison}
+                />
+              </div>
+            </TabsContent>
+            <TabsContent value="preview">
+              {tab === 'preview' && (
+                <VersionPreview surveyId={surveyId} versionId={version._id} />
+              )}
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+
+      {confirmingRestore ? (
+        <Card className="gap-0 border-destructive/50 py-0">
+          <CardContent className="space-y-2 p-4">
+            <p className="text-sm font-medium">Restore this version?</p>
+            <p className="text-sm">{`Restoring replaces the current draft. ${restoreImpact}`}</p>
+            {hasOpenEditSession && (
+              <p className="text-xs text-muted-foreground">
+                Restoring closes the current editing session.
+              </p>
+            )}
+            {dirty && (
+              <p className="text-xs text-muted-foreground">
+                Unsaved label and notes changes will be discarded.
+              </p>
+            )}
+            {(restoreError || restoreHookError) && (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  {restoreError || restoreHookError}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex gap-2">
+              <Button
+                ref={confirmRef}
+                variant="destructive"
+                size="sm"
+                onClick={() => void handleRestore()}
+                disabled={isRestoring}
+              >
+                {isRestoring ? 'Restoring...' : 'Confirm restore'}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setConfirmingRestore(false)}
+              >
+                Cancel restore
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       ) : (
         <Button
           variant="outline"
@@ -826,87 +835,89 @@ const FilterBar: React.FC<{
     filters.pinnedOnly
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border p-3 md:flex-row md:flex-wrap md:items-end">
-      <div className="grid min-w-0 flex-1 gap-1">
-        <Label htmlFor="version-search" className="text-xs">
-          Search labels and notes
-        </Label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="version-search"
-            type="search"
-            value={searchInput}
-            onChange={(event) => onSearchInput(event.target.value)}
-            placeholder="Search versions"
-            className="pl-8"
-          />
+    <Card className="gap-0 py-4">
+      <CardContent className="flex flex-col gap-3 px-4 md:flex-row md:flex-wrap md:items-end">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <Label htmlFor="version-search" className="text-xs">
+            Search labels and notes
+          </Label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="version-search"
+              type="search"
+              value={searchInput}
+              onChange={(event) => onSearchInput(event.target.value)}
+              placeholder="Search versions"
+              className="pl-8"
+            />
+          </div>
         </div>
-      </div>
-      <div className="grid gap-1 md:w-44">
-        <Label htmlFor="version-kind-filter" className="text-xs">
-          Kind
-        </Label>
-        <Select
-          value={filters.kind || 'all'}
-          onValueChange={(value) =>
-            onChange({
-              kind: value === 'all' ? '' : (value as SurveyVersionKind),
-            })
-          }
-        >
-          <SelectTrigger id="version-kind-filter">
-            <SelectValue placeholder="All kinds" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All kinds</SelectItem>
-            {Object.entries(KIND_META).map(([kind, meta]) => (
-              <SelectItem key={kind} value={kind}>
-                {meta.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="grid gap-1 md:w-48">
-        <Label htmlFor="version-actor-filter" className="text-xs">
-          Actor
-        </Label>
-        <Select
-          value={filters.actorId || 'all'}
-          onValueChange={(value) =>
-            onChange({ actorId: value === 'all' ? '' : value })
-          }
-        >
-          <SelectTrigger id="version-actor-filter">
-            <SelectValue placeholder="All actors" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All actors</SelectItem>
-            {actors.map((actor) => (
-              <SelectItem key={actor._id} value={actor._id}>
-                {actor.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex items-center gap-2 pb-2">
-        <Switch
-          id="version-pinned-only"
-          checked={filters.pinnedOnly}
-          onCheckedChange={(checked) => onChange({ pinnedOnly: checked })}
-        />
-        <Label htmlFor="version-pinned-only" className="text-xs">
-          Pinned only
-        </Label>
-      </div>
-      {hasFilters && (
-        <Button variant="outline" size="sm" onClick={onClear}>
-          Clear filters
-        </Button>
-      )}
-    </div>
+        <div className="grid gap-1 md:w-44">
+          <Label htmlFor="version-kind-filter" className="text-xs">
+            Kind
+          </Label>
+          <Select
+            value={filters.kind || 'all'}
+            onValueChange={(value) =>
+              onChange({
+                kind: value === 'all' ? '' : (value as SurveyVersionKind),
+              })
+            }
+          >
+            <SelectTrigger id="version-kind-filter">
+              <SelectValue placeholder="All kinds" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All kinds</SelectItem>
+              {Object.entries(KIND_META).map(([kind, meta]) => (
+                <SelectItem key={kind} value={kind}>
+                  {meta.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="grid gap-1 md:w-48">
+          <Label htmlFor="version-actor-filter" className="text-xs">
+            Actor
+          </Label>
+          <Select
+            value={filters.actorId || 'all'}
+            onValueChange={(value) =>
+              onChange({ actorId: value === 'all' ? '' : value })
+            }
+          >
+            <SelectTrigger id="version-actor-filter">
+              <SelectValue placeholder="All actors" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All actors</SelectItem>
+              {actors.map((actor) => (
+                <SelectItem key={actor._id} value={actor._id}>
+                  {actor.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-center gap-2 pb-2">
+          <Switch
+            id="version-pinned-only"
+            checked={filters.pinnedOnly}
+            onCheckedChange={(checked) => onChange({ pinnedOnly: checked })}
+          />
+          <Label htmlFor="version-pinned-only" className="text-xs">
+            Pinned only
+          </Label>
+        </div>
+        {hasFilters && (
+          <Button variant="outline" size="sm" onClick={onClear}>
+            Clear filters
+          </Button>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -1115,17 +1126,19 @@ const SurveyVersionHistoryContent: React.FC<ContentProps> = ({
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2 md:max-h-96 md:overflow-y-auto md:pr-1">
-          <div className="rounded-md border border-dashed p-3 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">Current draft</span>
-              <Badge variant="secondary">Live</Badge>
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {draftUpdatedAt
-                ? `Last saved ${formatDateTimeLong(draftUpdatedAt, tz)}`
-                : 'Latest saved draft state'}
-            </div>
-          </div>
+          <Card className="gap-0 border-dashed py-4">
+            <CardContent className="space-y-1 px-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium">Current draft</span>
+                <Badge variant="secondary">Live</Badge>
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {draftUpdatedAt
+                  ? `Last saved ${formatDateTimeLong(draftUpdatedAt, tz)}`
+                  : 'Latest saved draft state'}
+              </div>
+            </CardContent>
+          </Card>
 
           {isError && (
             <Alert variant="destructive">
@@ -1141,10 +1154,12 @@ const SurveyVersionHistoryContent: React.FC<ContentProps> = ({
           {isLoading && versions.length === 0 && (
             <div className="space-y-2" aria-label="Loading versions">
               {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="space-y-2 rounded-md border p-3">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-3 w-48" />
-                </div>
+                <Card key={index} className="gap-0 py-4">
+                  <CardContent className="space-y-2 px-4">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-48" />
+                  </CardContent>
+                </Card>
               ))}
             </div>
           )}
@@ -1153,19 +1168,21 @@ const SurveyVersionHistoryContent: React.FC<ContentProps> = ({
             !isError &&
             versions.length === 0 &&
             (hasFilters ? (
-              <div className="space-y-2 rounded-md border p-3 text-sm">
-                <p>No versions match</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSearchInput('')
-                    onClearFilters()
-                  }}
-                >
-                  Clear filters
-                </Button>
-              </div>
+              <Card className="gap-0 py-4">
+                <CardContent className="space-y-2 px-4 text-sm">
+                  <p>No versions match</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearchInput('')
+                      onClearFilters()
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                </CardContent>
+              </Card>
             ) : (
               <p className="text-sm text-muted-foreground">
                 No versions recorded yet.
@@ -1192,10 +1209,10 @@ const SurveyVersionHistoryContent: React.FC<ContentProps> = ({
                 const retentionLabel = retentionText(version, retention, tz)
                 const rename = renamingId === version._id
                 return (
-                  <div
+                  <Card
                     key={version._id}
                     className={cn(
-                      'relative rounded-md border text-sm transition-colors',
+                      'relative gap-0 py-0 transition-colors',
                       isSelected
                         ? 'border-primary bg-accent'
                         : 'border-border hover:bg-muted',
@@ -1214,7 +1231,7 @@ const SurveyVersionHistoryContent: React.FC<ContentProps> = ({
                         }}
                         type="button"
                         aria-current={isSelected ? 'true' : undefined}
-                        className="w-full rounded-md p-3 pr-24 text-left"
+                        className="w-full rounded-xl p-3 pr-24 text-left text-sm"
                         onClick={() => selectVersion(version._id)}
                         onKeyDown={(event) => handleCardKeyDown(event, index)}
                       >
@@ -1288,7 +1305,7 @@ const SurveyVersionHistoryContent: React.FC<ContentProps> = ({
                         </Button>
                       )}
                     </div>
-                  </div>
+                  </Card>
                 )
               })}
             </div>
