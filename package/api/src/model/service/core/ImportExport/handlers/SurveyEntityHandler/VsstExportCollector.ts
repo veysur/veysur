@@ -8,6 +8,8 @@ import { createStorageAdaptor, contextForProject } from 'common'
 import {
   RepoEmailTemplate,
   RepoFile,
+  RepoSurveyVersion,
+  RepoSurveyVersionData,
   RepoSurvey,
   RepoSurveyLanguage,
   RepoSurveyParticipantAttribute,
@@ -21,7 +23,12 @@ import {
   EntityEmbeddedFileManifestEntry,
 } from '../../EntityHandlerInterface'
 import { collectReferencedFileIds } from '../util/collectReferencedFileIds'
-import { EmailTemplateEntry, VsstParticipantAttribute } from './types'
+import { serializeSurveyVersionRecord } from '../util/surveyVersionArchive'
+import {
+  EmailTemplateEntry,
+  SurveyVersionArchiveRecord,
+  VsstParticipantAttribute,
+} from './types'
 
 export class VsstExportCollector {
   constructor(
@@ -32,6 +39,8 @@ export class VsstExportCollector {
     private repoSurveyParticipantAttribute?: RepoSurveyParticipantAttribute,
     private repoSurveyParticipantAttributeLanguage?: RepoSurveyParticipantAttributeLanguage,
     private repoEmailTemplate?: RepoEmailTemplate,
+    private repoSurveyVersion?: RepoSurveyVersion,
+    private repoSurveyVersionData?: RepoSurveyVersionData,
   ) {}
 
   async collect(
@@ -44,6 +53,7 @@ export class VsstExportCollector {
     embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
     participantAttributes: VsstParticipantAttribute[]
     emailTemplates: EmailTemplateEntry[]
+    versions: SurveyVersionArchiveRecord[]
   }> {
     const dsContext = contextForProject(context.projectId)
 
@@ -60,12 +70,6 @@ export class VsstExportCollector {
       ? await this.repoSurveyLanguage.find({ surveyId }, { context: dsContext })
       : []
 
-    const embeddedFileEntries = await this.collectAnswerOptionFileEntries(
-      survey,
-      surveyLanguages,
-      dsContext,
-    )
-
     const participantAttributes = await this.collectParticipantAttributes(
       surveyId,
       dsContext,
@@ -73,13 +77,55 @@ export class VsstExportCollector {
 
     const emailTemplates = await this.collectEmailTemplates(surveyId, dsContext)
 
+    const versions = await this.collectVersions(
+      surveyId,
+      dsContext,
+      _options?.includeVersions !== false,
+    )
+
+    const embeddedFileEntries = await this.collectAnswerOptionFileEntries(
+      survey,
+      surveyLanguages,
+      dsContext,
+      versions,
+    )
+
     return {
       survey,
       surveyLanguages,
       embeddedFileEntries,
       participantAttributes,
       emailTemplates,
+      versions,
     }
+  }
+
+  private async collectVersions(
+    surveyId: string,
+    dsContext: DataSourceContext,
+    includeVersions: boolean,
+  ): Promise<SurveyVersionArchiveRecord[]> {
+    if (
+      !includeVersions ||
+      !this.repoSurveyVersion ||
+      !this.repoSurveyVersionData
+    ) {
+      return []
+    }
+    const versions = await this.repoSurveyVersion.find(
+      { surveyId },
+      { context: dsContext, sort: { createdAt: 1 } },
+    )
+    const records: SurveyVersionArchiveRecord[] = []
+    for (const version of versions) {
+      const data = await this.repoSurveyVersionData.findOne(
+        { versionId: version._id },
+        { context: dsContext },
+      )
+      if (!data) continue
+      records.push(serializeSurveyVersionRecord(version, data))
+    }
+    return records
   }
 
   private async collectEmailTemplates(
@@ -172,10 +218,20 @@ export class VsstExportCollector {
     survey: Survey,
     surveyLanguages: SurveyLanguage[],
     dsContext: DataSourceContext,
+    versions: SurveyVersionArchiveRecord[] = [],
   ): Promise<EntityEmbeddedFileManifestEntry[]> {
     if (!this.storageConfig || !this.repoFile) return []
 
     const referencedFileIds = collectReferencedFileIds(survey, surveyLanguages)
+    for (const version of versions) {
+      const versionSurvey = new Survey(version.data.survey ?? {})
+      for (const fileId of collectReferencedFileIds(
+        versionSurvey,
+        version.data.languages ?? [],
+      )) {
+        referencedFileIds.add(fileId)
+      }
+    }
     const seenImageSets = new Set<string>()
     const entries: EntityEmbeddedFileManifestEntry[] = []
 

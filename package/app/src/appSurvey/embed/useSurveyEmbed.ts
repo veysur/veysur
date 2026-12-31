@@ -48,7 +48,7 @@ export function useSurveyEmbed(
     queryKey: [
       KEY_STATE_SURVEY_EMBED_ARTEFACT,
       surveyId,
-      pointer?.snapshotId,
+      pointer?.publishSnapshotId,
       language,
     ],
     queryFn: () => {
@@ -56,7 +56,12 @@ export function useSurveyEmbed(
         return Promise.reject(new Error('Embed pointer not loaded'))
       }
       return fetchJson<SurveyEmbedArtefact>(
-        embedArtefactUrl(projectId, surveyId, pointer.snapshotId, language),
+        embedArtefactUrl(
+          projectId,
+          surveyId,
+          pointer.publishSnapshotId,
+          language,
+        ),
       )
     },
     enabled: !!pointer && !!language,

@@ -8,7 +8,7 @@ describe('ServiceSurveyParticipantCache', () => {
   })
 
   test('getLive loads once per survey and keeps projects apart', async () => {
-    const load = jest.fn().mockResolvedValue({ snapshotId: 's1' })
+    const load = jest.fn().mockResolvedValue({ publishSnapshotId: 's1' })
 
     await service.getLive('p1', 'survey', load)
     await service.getLive('p1', 'survey', load)
@@ -19,7 +19,7 @@ describe('ServiceSurveyParticipantCache', () => {
   })
 
   test('invalidateSurvey drops the live entry', async () => {
-    const load = jest.fn().mockResolvedValue({ snapshotId: 's1' })
+    const load = jest.fn().mockResolvedValue({ publishSnapshotId: 's1' })
     await service.getLive('p1', 'survey', load)
 
     await service.invalidateSurvey('p1', 'survey')
@@ -61,13 +61,13 @@ describe('ServiceSurveyParticipantCache', () => {
     const load = jest
       .fn()
       .mockRejectedValueOnce(new Error('not published'))
-      .mockResolvedValueOnce({ snapshotId: 's1' })
+      .mockResolvedValueOnce({ publishSnapshotId: 's1' })
 
     await expect(service.getLive('p1', 'survey', load)).rejects.toThrow(
       'not published',
     )
     expect(await service.getLive('p1', 'survey', load)).toEqual({
-      snapshotId: 's1',
+      publishSnapshotId: 's1',
     })
   })
 })

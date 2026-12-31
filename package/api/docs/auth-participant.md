@@ -64,7 +64,7 @@ becomes unreachable just because the survey was republished:
    `publicationId` to the new live one (see `ServiceSurveyParticipantResponse.save()`).
 2. **In-progress response references a different snapshot, and that snapshot
    still exists**, the JWT is issued for that **original**
-   `snapshotId`/`publicationId` instead of the current live one, so the
+   `publishSnapshotId`/`publicationId` instead of the current live one, so the
    participant keeps answering (and can submit) against the survey structure
    they started with, even though it's no longer the live publication.
 3. **In-progress response references a different snapshot that no longer
@@ -82,7 +82,7 @@ re-hit this endpoint to "return", the frontend simply keeps using the JWT
 
 In practice, case 3 shouldn't be reachable via normal admin actions today,
 deleting a publication or snapshot (`ServiceSurveyPublication.deleteMany`,
-`ServiceSurveySnapshot.deleteMany`) already cascades to delete any responses
+`ServicePublishSnapshot.deleteMany`) already cascades to delete any responses
 tied to it in the same transaction. The check exists as defence-in-depth.
 
 See also:

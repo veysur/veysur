@@ -29,7 +29,7 @@
   "error.invalidToken": "Token tidak valid",
   "error.invalidCredentials": "Kredensial tidak valid",
   "error.registrationNotOpen": "Pendaftaran belum dibuka untuk survei ini",
-  "error.surveySnapshotNotFound": "Cuplikan survei tidak ditemukan",
+  "error.publishSnapshotNotFound": "Cuplikan survei tidak ditemukan",
   "error.registrationSuccessful": "Pendaftaran berhasil. Periksa email Anda untuk tautan survei.",
   "error.authenticationFailed": "Autentikasi gagal",
   "error.loadAnswersFailed": "Gagal memuat jawaban Anda sebelumnya",

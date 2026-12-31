@@ -1,5 +1,9 @@
 import { SurveyPublication } from 'veysur-common'
-import { Repo, RepoRelationBuilder as relb, RepoIndexBuilder as repib } from '@datacapy/server'
+import {
+  Repo,
+  RepoRelationBuilder as relb,
+  RepoIndexBuilder as repib,
+} from '@datacapy/server'
 
 export class RepoSurveyPublication extends Repo<SurveyPublication> {
   constructor() {
@@ -8,7 +12,9 @@ export class RepoSurveyPublication extends Repo<SurveyPublication> {
       dataSource: 'project', // Use dynamic datasource routing
       autoIndex: false,
       relations: {
-        snapshot: relb.belongsToOne('surveySnapshot').key('snapshotId'),
+        snapshot: relb
+          .belongsToOne('publishSnapshotData')
+          .key('publishSnapshotId'),
         responseCount: relb
           .hasManyCount('surveyResponse')
           .pkey('_id')
@@ -21,8 +27,8 @@ export class RepoSurveyPublication extends Repo<SurveyPublication> {
           .asc('surveyId')
           .asc('publishedAt')
           .timestamp('publishedAt'),
-        snapshotId: repib
-          .asc('snapshotId')
+        publishSnapshotId: repib
+          .asc('publishSnapshotId')
           .desc('createdAt')
           .timestamp('createdAt'),
         stoppedAt: repib
@@ -40,8 +46,8 @@ export class RepoSurveyPublication extends Repo<SurveyPublication> {
     })
   }
 
-  async getPublicationsBySnapshot({ snapshotId }) {
-    return await this.find({ snapshotId }, { sort: { createdAt: -1 } })
+  async getPublicationsBySnapshot({ publishSnapshotId }) {
+    return await this.find({ publishSnapshotId }, { sort: { createdAt: -1 } })
   }
 }
 

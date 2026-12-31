@@ -89,7 +89,7 @@ activeLang = lang (from query param or participant record)
 defaultLang = snapshot.surveyPartial.language.default  // frozen at publish time
 ```
 
-It then fetches `SurveyLanguageSnapshot` records for those two language codes and merges them into the survey data using the same `mergeSurveyLanguageIntoSurvey` logic.
+It then fetches `PublishSnapshotLanguage` records for those two language codes and merges them into the survey data using the same `mergeSurveyLanguageIntoSurvey` logic.
 
 The default language comes from the snapshot, not the current survey settings, so the participant always sees the language that was configured when the survey was published.
 
@@ -103,5 +103,5 @@ Key files:
 ## Related
 
 - [ADR: survey language lazy loading](decisions/2026/2026-04-30_survey-language-lazy-loading.md)
-- [Survey publishing](survey-publishing.md): how `SurveyLanguageSnapshot` records are created at publish time
+- [Survey publishing](survey-publishing.md): how `PublishSnapshotLanguage` records are created at publish time
 - [Import/export](../package/api/docs/import-export/import-export-system.md): how all language variants are handled in bulk exports

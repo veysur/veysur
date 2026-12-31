@@ -59,3 +59,14 @@ describe('SidebarSurvey Share item', () => {
     )
   })
 })
+
+describe('SidebarSurvey History item', () => {
+  it('links to the version history page', () => {
+    renderSidebar()
+
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+      'href',
+      '/survey/S1/history',
+    )
+  })
+})

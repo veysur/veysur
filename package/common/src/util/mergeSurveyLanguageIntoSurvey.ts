@@ -19,7 +19,7 @@ interface LanguageLike {
 }
 
 /**
- * Merge one or more SurveyLanguage (or SurveyLanguageSnapshot) records into a
+ * Merge one or more SurveyLanguage (or PublishSnapshotLanguage) records into a
  * Survey's sparse L10n fields.
  *
  * Pre-condition: both the survey and the language records are already loaded.

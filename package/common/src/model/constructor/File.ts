@@ -63,7 +63,7 @@ export interface FileFields {
           force?: boolean
           surveyId?: string | null
           publicationId?: string | null
-          snapshotId?: string | null
+          publishSnapshotId?: string | null
           /** parts of a project settings (.vsps) import to apply */
           apply?: (string[] & t.Default<null>) | null
         } | null

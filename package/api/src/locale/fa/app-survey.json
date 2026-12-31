@@ -29,7 +29,7 @@
   "error.invalidToken": "توکن نامعتبر است",
   "error.invalidCredentials": "اطلاعات ورود نامعتبر است",
   "error.registrationNotOpen": "ثبت‌نام برای این نظرسنجی باز نیست",
-  "error.surveySnapshotNotFound": "نسخه نظرسنجی یافت نشد",
+  "error.publishSnapshotNotFound": "نسخه نظرسنجی یافت نشد",
   "error.registrationSuccessful": "ثبت‌نام با موفقیت انجام شد. برای دریافت پیوند نظرسنجی ایمیل خود را بررسی کنید.",
   "error.authenticationFailed": "احراز هویت ناموفق بود",
   "error.loadAnswersFailed": "بارگذاری پاسخ‌های قبلی شما ناموفق بود",

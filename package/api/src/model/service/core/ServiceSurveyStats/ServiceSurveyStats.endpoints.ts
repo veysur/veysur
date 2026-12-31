@@ -10,10 +10,10 @@ export const surveyStatsConfig = {
     getStats: {
       method: 'getStats',
       verbs: ['get'],
-      path: '/:surveyId/:snapshotId',
+      path: '/:surveyId/:publishSnapshotId',
       data: {
         surveyId: { src: 'param', required: true, type: String },
-        snapshotId: { src: 'param', required: true, type: String },
+        publishSnapshotId: { src: 'param', required: true, type: String },
         projectId: {
           src: 'header',
           srcPath: 'X-Project-Id',

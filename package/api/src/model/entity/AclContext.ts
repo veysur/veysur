@@ -17,7 +17,7 @@ export type AclContext = {
   participantId?: string
   client?: Partial<UserClient>
   accessToken?: string
-  snapshotId?: string
+  publishSnapshotId?: string
   publicationId?: string
   sessionId?: string
   projectId?: string

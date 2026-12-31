@@ -1,6 +1,6 @@
 import {
-  SurveySnapshotPartial,
-  SurveySnapshot,
+  PublishSnapshot,
+  PublishSnapshotData,
   SettingSurvey,
   SettingProjectGated,
 } from 'veysur-common'
@@ -10,14 +10,14 @@ import { Api, ErrorRest } from 'model'
 
 // 'snapshot' here refers to survey snapshot
 export interface SurveyParticipantSnapshotResponse {
-  snapshot: PropsOf<SurveySnapshotPartial>
-  snapshotData: PropsOf<SurveySnapshot>
+  snapshot: PropsOf<PublishSnapshot>
+  snapshotData: PropsOf<PublishSnapshotData>
   settingSurveyData: PropsOf<SettingSurvey>
   settingProjectData: SettingProjectGated
 }
 
 export class SurveyParticipantSnapshotApi extends Api {
-  async getSurveySnapshot(
+  async getPublishSnapshot(
     surveyId: string,
     authToken: string,
     lang?: string,

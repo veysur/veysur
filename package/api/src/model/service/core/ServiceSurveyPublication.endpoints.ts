@@ -38,7 +38,7 @@ export const surveyPublicationConfig = {
       path: '/:surveyId/republish',
       data: {
         surveyId: { src: 'param', required: true, type: String },
-        snapshotId: { src: 'body', required: true, type: String },
+        publishSnapshotId: { src: 'body', required: true, type: String },
         projectId: {
           src: 'header',
           srcPath: 'X-Project-Id',

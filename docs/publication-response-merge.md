@@ -121,9 +121,9 @@ POST /api/survey-publication/:surveyId/:targetPublicationId/merge-from/:sourcePu
 ### Example: Dry Run Preview
 
 ```typescript
-import { getSurveySnapshotApi } from "@/appAdmin/component/AdminSurvey/registry";
+import { getPublishSnapshotDataApi } from "@/appAdmin/component/AdminSurvey/registry";
 
-const api = getSurveySnapshotApi();
+const api = getPublishSnapshotDataApi();
 const result = await api.mergeResponses(
   surveyId,
   targetSnapshotId,
@@ -694,7 +694,7 @@ If survey structure was accidentally modified, responses can be merged from a pr
 
 **Three-Layer Architecture:**
 
-1. **ServiceSurveySnapshot.mergeSnapshots()** - Delegation layer
+1. **ServicePublishSnapshot.mergeSnapshots()** - Delegation layer
    - Entry point for merge operations
    - Maintains backward compatibility with existing API
    - Delegates to ServiceResponseMerge for orchestration
@@ -745,12 +745,12 @@ Snapshot mapping relies on code-based lookups:
 
 ```
 /package/api/src/model/service/core/
-├── ServiceSurveySnapshot/          (utilities subdirectory)
+├── ServicePublishSnapshot/          (utilities subdirectory)
 │   ├── ResponseMapper.ts           (answer mapping logic)
 │   ├── ResponseMapper.test.ts      (mapping tests)
 │   ├── deduplication.test.ts       (deduplication tests)
 │   └── index.ts                    (exports)
-├── ServiceSurveySnapshot.ts        (snapshot management)
+├── ServicePublishSnapshot.ts        (snapshot management)
 ├── ServiceResponseMerge.ts         (merge orchestration)
 └── ServiceResponseMerge.test.ts    (orchestration tests)
 ```
@@ -879,7 +879,7 @@ If you need to force a re-merge (e.g., for testing), you would need to delete th
 
 - [Survey Comparison](../package/common/docs/survey-comparison.md) - Compatibility checking details
 - [Survey Publishing](./survey-publishing.md) - Snapshot creation and management
-- [ResponseMapper source](../package/api/src/model/service/core/ServiceSurveySnapshot/ResponseMapper.ts) - Answer mapping logic
+- [ResponseMapper source](../package/api/src/model/service/core/ServicePublishSnapshot/ResponseMapper.ts) - Answer mapping logic
 - [ServiceResponseMerge source](../package/api/src/model/service/core/ServiceResponseMerge.ts) - Merge orchestration
-- [ServiceSurveySnapshot source](../package/api/src/model/service/core/ServiceSurveySnapshot.ts) - Snapshot management
+- [ServicePublishSnapshot source](../package/api/src/model/service/core/ServicePublishSnapshot.ts) - Snapshot management
 - [PageSurveyEditPublicationMerge source](../package/app/src/appAdmin/page/PageSurveyEdit/PageSurveyEditPublicationMerge.tsx) - Frontend UI

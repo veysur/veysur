@@ -5,8 +5,8 @@ import type {
   RepoSurveyElement,
   RepoSurveySection,
   RepoSurveyResponse,
-  RepoSurveySnapshot,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshot,
   RepoFile,
 } from 'model'
 import { VsspImportPersister } from './VsspImportPersister'
@@ -46,7 +46,7 @@ describe('VsspImportPersister', () => {
 
   const projectId = 'project-1'
   const surveyId = 'survey-1'
-  const snapshotId = 'snapshot-1'
+  const publishSnapshotId = 'snapshot-1'
   const publicationId = 'publication-1'
 
   const mockParsedData: EntityParsedData = {
@@ -92,8 +92,8 @@ describe('VsspImportPersister', () => {
     persister = new VsspImportPersister(
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
       mockRepoSurveyPublication as unknown as RepoSurveyPublication,
-      undefined as unknown as RepoSurveySnapshot,
-      undefined as unknown as RepoSurveySnapshotPartial,
+      undefined as unknown as RepoPublishSnapshotData,
+      undefined as unknown as RepoPublishSnapshot,
       undefined as unknown as RepoSurvey,
       undefined as unknown as RepoSurveyParticipant,
       undefined as unknown as RepoSurveyElement,
@@ -104,8 +104,8 @@ describe('VsspImportPersister', () => {
     persisterWithFiles = new VsspImportPersister(
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
       mockRepoSurveyPublication as unknown as RepoSurveyPublication,
-      undefined as unknown as RepoSurveySnapshot,
-      undefined as unknown as RepoSurveySnapshotPartial,
+      undefined as unknown as RepoPublishSnapshotData,
+      undefined as unknown as RepoPublishSnapshot,
       undefined as unknown as RepoSurvey,
       undefined as unknown as RepoSurveyParticipant,
       undefined as unknown as RepoSurveyElement,
@@ -132,16 +132,16 @@ describe('VsspImportPersister', () => {
       publication,
       snapshotData: {},
       snapshot: null,
-      surveyLanguageSnapshots: [],
-      surveyParticipantAttributeSnapshot: null,
-      surveyParticipantAttributeLanguageSnapshots: [],
+      publishSnapshotLanguages: [],
+      publishSnapshotParticipantAttribute: null,
+      publishSnapshotParticipantAttributeLanguages: [],
       responseBatchKeys: [],
       embeddedFileEntries: [],
       parsedData: mockParsedData,
       resolvedSurveyId: surveyId,
       createSurvey: false,
       surveyDataForCreate: null,
-      resolvedSnapshotId: snapshotId,
+      resolvedSnapshotId: publishSnapshotId,
       createSnapshot: false,
       resolvedPublicationId: publicationId,
       fileResolutions: [],

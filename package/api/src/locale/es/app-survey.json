@@ -29,7 +29,7 @@
   "error.invalidToken": "Token no válido",
   "error.invalidCredentials": "Credenciales no válidas",
   "error.registrationNotOpen": "El registro no está abierto para esta encuesta",
-  "error.surveySnapshotNotFound": "No se encontró la instantánea de la encuesta",
+  "error.publishSnapshotNotFound": "No se encontró la instantánea de la encuesta",
   "error.registrationSuccessful": "Registro correcto. Revise su correo electrónico para obtener el enlace de la encuesta.",
   "error.authenticationFailed": "Error de autenticación",
   "error.loadAnswersFailed": "No se pudieron cargar sus respuestas anteriores",

@@ -129,7 +129,7 @@ const call = (
   service.sendCompletionEmails({
     projectId: PROJECT_ID,
     surveyId: SURVEY_ID,
-    snapshotId: SNAPSHOT_ID,
+    publishSnapshotId: SNAPSHOT_ID,
     participantId: PARTICIPANT_ID,
     response: { answers: {} },
     ...overrides,

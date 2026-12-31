@@ -29,7 +29,7 @@
   "error.invalidToken": "غلط ٹوکن",
   "error.invalidCredentials": "غلط اسناد",
   "error.registrationNotOpen": "اس سروے کے لیے رجسٹریشن کھلی نہیں ہے",
-  "error.surveySnapshotNotFound": "سروے سنیپ شاٹ نہیں ملا",
+  "error.publishSnapshotNotFound": "سروے سنیپ شاٹ نہیں ملا",
   "error.registrationSuccessful": "رجسٹریشن کامیاب رہی۔ سروے لنک کے لیے اپنا ای میل چیک کریں۔",
   "error.authenticationFailed": "تصدیق ناکام ہوئی",
   "error.loadAnswersFailed": "آپ کے پچھلے جوابات لوڈ کرنے میں ناکامی",

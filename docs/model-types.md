@@ -8,7 +8,7 @@ class, tag the class rather than adding a separate interface.
 There are two directions. A model is on one of them, never both:
 
 - **Interface first.** Every model listed in `package/common/datacapy.config.json` has a tagged TypeScript class or interface as its source, and `pnpm gen` writes the schema beside it (see below). This covers every flat model.
-- **Schema first.** The rest are written with the builder and typed with `Infer` (the sections after this one): `SurveySection`, `SurveyElement`, `SurveyResponse`, `L10n` and the collections, where the class type is not the schema type. The `settingSurvey`, `survey` and `surveySnapshot` schemas are generated (interface first) from `SettingSurveyDocument`, `SurveyDocument` and `SurveySnapshotDocument`.
+- **Schema first.** The rest are written with the builder and typed with `Infer` (the sections after this one): `SurveySection`, `SurveyElement`, `SurveyResponse`, `L10n` and the collections, where the class type is not the schema type. The `settingSurvey`, `survey` and `publishSnapshotData` schemas are generated (interface first) from `SettingSurveyDocument`, `SurveyDocument` and `PublishSnapshotDataDocument`.
 
 ## Interface-first models
 
@@ -124,7 +124,7 @@ Keep the older `sb.defaultsFor` plus merged-interface pattern when `SchemaConstr
 the constructor input type differs from the instance type (L10n `transform`s, `extras` accepted as input,
 `null` for nullable fields in strict callers), or the class needs a base that `SchemaConstructor.from` cannot extend.
 
-A survey leaf that needs `withChanges` (`SurveyElementBase`, `SurveySection`, `SurveySubquestion`) wraps the schema constructor in the `immutableEntity()` mixin from `ImmutableEntity.ts`: `class Core extends immutableEntity(SchemaConstructor.from(SchemaX))`. The entity mixins then layer on as before. A type the schema cannot express (the `Survey` held by `SurveySnapshotPartial`) is given with `.as<T>()`; callers building such a model from untyped JSON narrow the values first.
+A survey leaf that needs `withChanges` (`SurveyElementBase`, `SurveySection`, `SurveySubquestion`) wraps the schema constructor in the `immutableEntity()` mixin from `ImmutableEntity.ts`: `class Core extends immutableEntity(SchemaConstructor.from(SchemaX))`. The entity mixins then layer on as before. A type the schema cannot express (the `Survey` held by `PublishSnapshot`) is given with `.as<T>()`; callers building such a model from untyped JSON narrow the values first.
 
 Convert a constructor only behind a committed `*.equivalence.test.ts` snapshot recorded on the old code.
 

@@ -37,7 +37,7 @@ export const PageSurveyEditResponseImport: React.FC = () => {
   })
 
   const filters = useSurveyPageFilters({ publications })
-  const snapshotId = filters.getSnapshotIdForData()
+  const publishSnapshotId = filters.getSnapshotIdForData()
 
   const { importSurveyResponse, isLoading } = useImportSurveyResponse()
 
@@ -74,7 +74,7 @@ export const PageSurveyEditResponseImport: React.FC = () => {
       !selectedFile ||
       !survey?._id ||
       !filters.selectedPublicationId ||
-      !snapshotId
+      !publishSnapshotId
     )
       return
 
@@ -85,7 +85,7 @@ export const PageSurveyEditResponseImport: React.FC = () => {
         file: selectedFile,
         surveyId: survey._id,
         publicationId: filters.selectedPublicationId,
-        snapshotId,
+        publishSnapshotId,
       })
 
       // A queued (async) import already showed its own flash message and
@@ -114,7 +114,7 @@ export const PageSurveyEditResponseImport: React.FC = () => {
   }
 
   const canImport =
-    !!survey?._id && !!filters.selectedPublicationId && !!snapshotId
+    !!survey?._id && !!filters.selectedPublicationId && !!publishSnapshotId
 
   return (
     <SurveyEditorNavContainer surveyName={survey?.name}>

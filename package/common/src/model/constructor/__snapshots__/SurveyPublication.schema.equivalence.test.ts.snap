@@ -34,6 +34,15 @@ exports[`SchemaSurveyPublication validates as recorded and rejects unknown keys 
       },
       "$type": "$fn:String",
     },
+    "publishSnapshotId": {
+      "$type": "$fn:String",
+      "$validate": {
+        "required": true,
+        "valueLength": {
+          "max": 17,
+        },
+      },
+    },
     "publishedAt": {
       "$filter": {
         "defaultValue": "now",
@@ -52,15 +61,6 @@ exports[`SchemaSurveyPublication validates as recorded and rejects unknown keys 
     "responseCount": {
       "$relation": true,
       "$type": "$fn:Number",
-    },
-    "snapshotId": {
-      "$type": "$fn:String",
-      "$validate": {
-        "required": true,
-        "valueLength": {
-          "max": 17,
-        },
-      },
     },
     "stoppedAt": {
       "$filter": {

@@ -37,7 +37,7 @@ export function collectReferencedFileIds(
     }
   }
 
-  // Per-language images stored in SurveyLanguage / SurveyLanguageSnapshot records
+  // Per-language images stored in SurveyLanguage / PublishSnapshotLanguage records
   for (const lang of languages) {
     for (const option of Object.values(
       lang.data?.answerOptions ?? {},

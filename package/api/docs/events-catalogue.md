@@ -48,12 +48,21 @@ Metadata fields marked `†` are redacted before storage, see [event-log.md](eve
 | Action | Data source | Metadata | Service |
 |---|---|---|---|
 | `survey.created` | project | `surveyId` | ServiceSurvey |
-| `survey.published` | project | `surveyId`, `publicationId`, `snapshotId` | ServiceSurveyPublication |
-| `survey.republished` | project | `surveyId`, `snapshotId`, `publicationId` | ServiceSurveyPublication |
+| `survey.published` | project | `surveyId`, `publicationId`, `publishSnapshotId` | ServiceSurveyPublication |
+| `survey.republished` | project | `surveyId`, `publishSnapshotId`, `publicationId` | ServiceSurveyPublication |
 | `survey.unpublished` | project | `surveyId` | ServiceSurveyPublication |
 
 ## Responses
 
 | Action | Data source | Metadata | Service |
 |---|---|---|---|
-| `response.submitted` | project | `surveyId`, `publicationId`, `snapshotId` | ServiceSurveyParticipantResponse |
+| `response.submitted` | project | `surveyId`, `publicationId`, `publishSnapshotId` | ServiceSurveyParticipantResponse |
+
+## Automated Survey Writes
+
+| Action | Data source | Metadata | Service |
+|---|---|---|---|
+| `surveyWrite.proposed` | project | `surveyId`, `requestId`, `baseVersionId`, `resultVersionId`, `provider`, `model` | ServiceSurveyWrite |
+| `surveyWrite.confirmed` | project | `surveyId`, `requestId`, `baseVersionId`, `resultVersionId`, `provider`, `model` | ServiceSurveyWrite |
+| `surveyWrite.applied` | project | `surveyId`, `requestId`, `baseVersionId`, `resultVersionId`, `provider`, `model` | ServiceSurveyWrite |
+| `surveyWrite.undone` | project | `surveyId`, `requestId`, `baseVersionId`, `resultVersionId`, `provider`, `model` | ServiceSurveyWrite |

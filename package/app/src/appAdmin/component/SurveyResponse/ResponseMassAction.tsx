@@ -11,7 +11,7 @@ import {
 
 export interface ResponseMassActionProps {
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
   hasSelection: boolean
   selectionCount: number | 'all'
   onDelete: () => void

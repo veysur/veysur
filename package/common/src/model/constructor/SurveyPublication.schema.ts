@@ -12,7 +12,7 @@ export class SchemaSurveyPublication extends Schema.from(
     .strict()
     .shape({
       _id: sb.string().required().init(initialisers.genUniqueId).maxLength(17),
-      snapshotId: sb.string().required().maxLength(17),
+      publishSnapshotId: sb.string().required().maxLength(17),
       surveyId: sb.string().required().maxLength(17),
       publishedById: sb.string().required().maxLength(17),
       label: sb.string().default(null),

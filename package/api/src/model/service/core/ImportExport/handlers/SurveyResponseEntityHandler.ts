@@ -3,7 +3,7 @@ import { Readable } from 'stream'
 import DatacapyId from '@datacapy/id'
 import {
   Survey,
-  SurveySnapshot,
+  PublishSnapshotData,
   SurveyParticipant,
   SurveyResponse,
   SurveyAnswerOption,
@@ -16,11 +16,11 @@ import {
 import {
   RepoSurveyResponse,
   RepoSurveyParticipant,
-  RepoSurveySnapshot,
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshotLanguage,
   RepoFile,
 } from 'model'
-import { mergeSurveyLanguageSnapshots } from 'model/common'
+import { mergePublishSnapshotLanguages } from 'model/common'
 
 import {
   EntityHandlerInterface,
@@ -37,7 +37,7 @@ import { contextForProject } from 'common'
 const FIXED_HEADERS = [
   'surveyId',
   'publicationId',
-  'snapshotId',
+  'publishSnapshotId',
   'responseId',
   'participantId',
   'nameFirst',
@@ -91,7 +91,7 @@ interface SurveyResponseImportValidatedData {
   nameLastIdx: number
   surveyId: string
   publicationId: string
-  snapshotId: string
+  publishSnapshotId: string
   projectId: string
   columnDefs: ColumnDef[]
   colDefByKey: Record<string, ColumnDef>
@@ -646,8 +646,8 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
   constructor(
     private repoSurveyResponse: RepoSurveyResponse,
     private repoSurveyParticipant: RepoSurveyParticipant,
-    private repoSurveySnapshot: RepoSurveySnapshot,
-    private repoSurveyLanguageSnapshot: RepoSurveyLanguageSnapshot,
+    private repoPublishSnapshotData: RepoPublishSnapshotData,
+    private repoPublishSnapshotLanguage: RepoPublishSnapshotLanguage,
     private repoFile: RepoFile,
   ) {}
 
@@ -695,19 +695,19 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
       populate: { participant: true },
     })
 
-    let snapshotData: SurveySnapshot | null = null
-    const snapshotId = options?.snapshotId as string | undefined
-    if (snapshotId) {
-      snapshotData = await this.repoSurveySnapshot.findOne(
-        { snapshotId },
+    let snapshotData: PublishSnapshotData | null = null
+    const publishSnapshotId = options?.publishSnapshotId as string | undefined
+    if (publishSnapshotId) {
+      snapshotData = await this.repoPublishSnapshotData.findOne(
+        { publishSnapshotId },
         { context: dsContext },
       )
       if (snapshotData?.survey) {
         const defaultLang = snapshotData.survey.language?.default
-        const survey = await mergeSurveyLanguageSnapshots(
-          this.repoSurveyLanguageSnapshot,
+        const survey = await mergePublishSnapshotLanguages(
+          this.repoPublishSnapshotLanguage,
           snapshotData.survey,
-          snapshotId,
+          publishSnapshotId,
           [defaultLang].filter(Boolean),
           dsContext,
         )
@@ -734,7 +734,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
         surveyId: string
         publicationId: string | null
         responses: SurveyResponse[]
-        snapshotData: SurveySnapshot | null
+        snapshotData: PublishSnapshotData | null
         projectId: string
       }
 
@@ -754,7 +754,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
 
   private async buildCsvExport(
     responses: SurveyResponse[],
-    snapshotData: SurveySnapshot | null,
+    snapshotData: PublishSnapshotData | null,
     formatHandler: FormatHandlerInterface,
     projectId: string,
   ): Promise<Readable> {
@@ -812,7 +812,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
       const fixedValues = [
         response.surveyId || '',
         response.publicationId || '',
-        response.snapshotId || '',
+        response.publishSnapshotId || '',
         response._id || '',
         response.participantId || '',
         participant.nameFirst || '',
@@ -849,7 +849,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
       aclContext: PersistImportContext['aclContext']
       surveyId?: string
       publicationId?: string
-      snapshotId?: string
+      publishSnapshotId?: string
     },
   ): Promise<ImportValidationResult<SurveyResponseImportValidatedData>> {
     const rows = parsedData as string[][]
@@ -873,7 +873,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
     for (const col of [
       'surveyId',
       'publicationId',
-      'snapshotId',
+      'publishSnapshotId',
       'responseId',
     ]) {
       if (!headers.includes(col)) {
@@ -884,15 +884,15 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
       }
     }
 
-    const { projectId, surveyId, publicationId, snapshotId } = options
+    const { projectId, surveyId, publicationId, publishSnapshotId } = options
 
-    if (!surveyId || !publicationId || !snapshotId) {
+    if (!surveyId || !publicationId || !publishSnapshotId) {
       return {
         valid: false,
         errors: [
           {
             message:
-              'surveyId, publicationId, and snapshotId are required import options',
+              'surveyId, publicationId, and publishSnapshotId are required import options',
           },
         ],
       }
@@ -901,13 +901,13 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
     const dsContext = contextForProject(projectId)
 
     // Fetch snapshot data for column definitions
-    const snapshotDataRaw = await this.repoSurveySnapshot.findOne(
-      { snapshotId },
+    const snapshotDataRaw = await this.repoPublishSnapshotData.findOne(
+      { publishSnapshotId },
       { context: dsContext },
     )
 
     const snapshotDataInst = snapshotDataRaw
-      ? new SurveySnapshot(snapshotDataRaw)
+      ? new PublishSnapshotData(snapshotDataRaw)
       : null
     const surveyInstance = snapshotDataInst?.survey || null
     const lang = surveyInstance?.language?.default || 'en'
@@ -985,7 +985,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
         nameLastIdx: headers.indexOf('nameLast'),
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         projectId,
         columnDefs,
         colDefByKey: Object.fromEntries(colDefByKey.entries()),
@@ -1008,7 +1008,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
       nameLastIdx,
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       projectId,
       colDefByKey,
     } = data as SurveyResponseImportValidatedData
@@ -1064,7 +1064,7 @@ export class SurveyResponseEntityHandler implements EntityHandlerInterface {
         _id: DatacapyId(),
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         participantId,
         answers,
         completedAt: new Date(),

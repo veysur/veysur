@@ -17,13 +17,13 @@ import {
 
 import type {
   RepoSurveyResponse,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshotLanguage,
   RepoSurveyParticipant,
   ServiceProject,
 } from 'model'
-import { mergeSurveyLanguageSnapshots } from 'model/common'
+import { mergePublishSnapshotLanguages } from 'model/common'
 
 import type {
   QuestionStats,
@@ -54,12 +54,12 @@ export class ServiceSurveyStats extends Service {
   }
 
   /**
-   * @route get /:surveyId/:snapshotId
+   * @route get /:surveyId/:publishSnapshotId
    * @acl projectAdmin
    */
   async getStats({
     surveyId,
-    snapshotId,
+    publishSnapshotId,
     projectId,
     publicationId,
     completed,
@@ -69,7 +69,7 @@ export class ServiceSurveyStats extends Service {
     search,
   }: {
     surveyId: string & e.Param
-    snapshotId: string & e.Param
+    publishSnapshotId: string & e.Param
     projectId: string & e.Header<'X-Project-Id'>
     publicationId?: string & e.Query
     completed?: CompletionStatusFilter & e.Query & e.Default<'all'>
@@ -81,12 +81,10 @@ export class ServiceSurveyStats extends Service {
     const context = contextForProject(projectId)
 
     // 1. Fetch snapshot to get question definitions
-    const repoSnapshot = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    )
+    const repoSnapshot = this.getRepo<RepoPublishSnapshot>('publishSnapshot')
     const snapshot = await repoSnapshot.findOne(
       {
-        _id: snapshotId,
+        _id: publishSnapshotId,
         surveyId,
       },
       { context },
@@ -97,10 +95,12 @@ export class ServiceSurveyStats extends Service {
     }
 
     // 2. Fetch snapshot data with full survey questions
-    const repoSnapshotData = this.getRepo<RepoSurveySnapshot>('surveySnapshot')
+    const repoSnapshotData = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
+    )
     const snapshotData = await repoSnapshotData.findOne(
       {
-        snapshotId: snapshot._id,
+        publishSnapshotId: snapshot._id,
       },
       { context },
     )
@@ -116,11 +116,10 @@ export class ServiceSurveyStats extends Service {
     const langCodes = snapshot.surveyPartial?.language?.options?.length
       ? snapshot.surveyPartial.language.options
       : [defaultLang].filter(Boolean)
-    const repoSurveyLanguageSnapshot = this.getRepo<RepoSurveyLanguageSnapshot>(
-      'surveyLanguageSnapshot',
-    )
-    const survey = await mergeSurveyLanguageSnapshots(
-      repoSurveyLanguageSnapshot,
+    const repoPublishSnapshotLanguage =
+      this.getRepo<RepoPublishSnapshotLanguage>('publishSnapshotLanguage')
+    const survey = await mergePublishSnapshotLanguages(
+      repoPublishSnapshotLanguage,
       snapshotData.survey,
       snapshot._id,
       langCodes,
@@ -142,7 +141,7 @@ export class ServiceSurveyStats extends Service {
     const { query, skipValidation } = await StatsQueryBuilder.build(
       {
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId,
         completed,
         startDate,
@@ -164,7 +163,7 @@ export class ServiceSurveyStats extends Service {
     // 5. Process only choice questions and stats-compatible matrix questions
     const questionStats: QuestionStats[] = []
 
-    // `mergeSurveyLanguageSnapshots` returns a constructed `Survey` (the snapshot
+    // `mergePublishSnapshotLanguages` returns a constructed `Survey` (the snapshot
     // blob is hydrated via `$construct: 'Survey'` on read), so `survey.elements.questions()`
     // is the filtered `SurveyElementCollection` view — a `Collection extends Array`,
     // hence `Array.isArray` is true.
@@ -262,7 +261,7 @@ export class ServiceSurveyStats extends Service {
 
     return {
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       totalResponses,
       filter: {
         publicationId,

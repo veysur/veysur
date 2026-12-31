@@ -29,7 +29,7 @@
   "error.invalidToken": "Geçersiz belirteç",
   "error.invalidCredentials": "Geçersiz kimlik bilgileri",
   "error.registrationNotOpen": "Bu anket için kayıt açık değil",
-  "error.surveySnapshotNotFound": "Anket anlık görüntüsü bulunamadı",
+  "error.publishSnapshotNotFound": "Anket anlık görüntüsü bulunamadı",
   "error.registrationSuccessful": "Kayıt başarılı. Anket bağlantısı için e-postanızı kontrol edin.",
   "error.authenticationFailed": "Kimlik doğrulama başarısız oldu",
   "error.loadAnswersFailed": "Önceki yanıtlarınız yüklenemedi",

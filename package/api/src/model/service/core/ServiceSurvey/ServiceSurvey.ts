@@ -7,7 +7,7 @@ import {
   RepoSurvey,
   RepoEmailTemplate,
   RepoSurveyLanguage,
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
   RepoSurveyParticipant,
   RepoSurveyParticipantAttribute,
   RepoSurveyParticipantAttributeLanguage,
@@ -15,8 +15,10 @@ import {
   RepoSurveyElement,
   RepoSurveySection,
   RepoSurveyResponse,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
+  RepoSurveyVersion,
+  RepoSurveyVersionData,
   ServiceProject,
 } from 'model'
 import type { ServiceRealtime } from '../../ServiceRealtime'
@@ -24,6 +26,7 @@ import { ServiceFileDeletion } from '../ServiceFile/ServiceFileDeletion'
 import { ServiceSettingSurvey } from '../ServiceSettingSurvey'
 import { ServiceSurveyLanguage } from '../ServiceSurveyLanguage'
 import { ServiceSurveyTemplate } from '../ServiceSurveyTemplate'
+import type { ServiceSurveyVersion } from '../ServiceSurveyVersion'
 import { registerPatchHandlers } from './registerPatchHandlers'
 import { AclContext } from 'model/entity/AclContext'
 import type { tagsEndpoint as e } from '@datacapy/server'
@@ -291,13 +294,18 @@ export class ServiceSurvey extends Service {
     originClientId?: string & e.Header<'X-Client-Id'>
     aclContext: AclContext & e.AclContext
   }) {
-    return this.patchInContext({
-      surveyId,
-      projectId,
-      patches,
-      originClientId,
-      aclContext,
-    })
+    const context = contextForProject(projectId)
+    const repoSurvey = this.getRepo<RepoSurvey>('survey')
+    return repoSurvey.transaction(context, (txContext) =>
+      this.patchInContext({
+        surveyId,
+        projectId,
+        patches,
+        originClientId,
+        aclContext,
+        context: txContext,
+      }),
+    )
   }
 
   /** `patch` inside an already open transaction context (not a request input). */
@@ -308,6 +316,7 @@ export class ServiceSurvey extends Service {
     originClientId = undefined,
     aclContext,
     context,
+    skipVersionCapture = false,
   }: {
     surveyId: string
     projectId: string
@@ -315,6 +324,7 @@ export class ServiceSurvey extends Service {
     originClientId?: string
     aclContext: AclContext
     context?: ReturnType<typeof contextForProject>
+    skipVersionCapture?: boolean
   }) {
     context = context ?? contextForProject(projectId)
     const repos = {
@@ -341,6 +351,23 @@ export class ServiceSurvey extends Service {
     })
 
     await patcher.applyAll(patches)
+
+    if (patches.length > 0 && !skipVersionCapture) {
+      const versionService =
+        this.getService<ServiceSurveyVersion>('surveyVersion')
+      if (
+        versionService &&
+        typeof versionService.captureEditSessionInTransaction === 'function'
+      ) {
+        await versionService.captureEditSessionInTransaction({
+          surveyId,
+          projectId,
+          context,
+          aclContext,
+          sessionKey: originClientId ?? null,
+        })
+      }
+    }
 
     // Delete files that were net-removed (removed but not re-added in the same batch)
     const removedFileIds = new Set<string>()
@@ -441,13 +468,13 @@ export class ServiceSurvey extends Service {
         { surveyId },
         { context },
       )
-      await this.getRepo<RepoSurveySnapshot>('surveySnapshot').deleteMany(
-        { 'survey._id': surveyId },
+      await this.getRepo<RepoPublishSnapshotData>(
+        'publishSnapshotData',
+      ).deleteMany({ 'survey._id': surveyId }, { context })
+      await this.getRepo<RepoPublishSnapshot>('publishSnapshot').deleteMany(
+        { surveyId },
         { context },
       )
-      await this.getRepo<RepoSurveySnapshotPartial>(
-        'surveySnapshotPartial',
-      ).deleteMany({ surveyId }, { context })
       await this.getRepo<RepoSurveyElement>('surveyElement').deleteMany(
         { surveyId },
         { context },
@@ -464,9 +491,17 @@ export class ServiceSurvey extends Service {
         { surveyId },
         { context },
       )
-      await this.getRepo<RepoSurveyLanguageSnapshot>(
-        'surveyLanguageSnapshot',
+      await this.getRepo<RepoPublishSnapshotLanguage>(
+        'publishSnapshotLanguage',
       ).deleteMany({ surveyId }, { context })
+      await this.getRepo<RepoSurveyVersionData>('surveyVersionData').deleteMany(
+        { surveyId },
+        { context },
+      )
+      await this.getRepo<RepoSurveyVersion>('surveyVersion').deleteMany(
+        { surveyId },
+        { context },
+      )
       await repoSurvey.deleteOne({ _id: surveyId }, { context })
     })
 

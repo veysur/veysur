@@ -2,7 +2,7 @@ import React from 'react'
 import {
   Survey,
   SettingSurvey,
-  SurveySnapshotPartial,
+  PublishSnapshot,
   SurveyComparisonResult,
   SurveyPublication,
 } from 'veysur-common'
@@ -52,7 +52,7 @@ type Props = {
   hasComparisonSnapshot?: boolean
   isPublished?: boolean
   publication?: SurveyPublication | null
-  snapshot?: SurveySnapshotPartial | null
+  snapshot?: PublishSnapshot | null
   incompatibleConfirmed?: boolean
   onIncompatibleConfirmChange?: (checked: boolean) => void
 }
@@ -87,9 +87,7 @@ export const PublishView: React.FC<Props> = ({
 
   const hasContent = Boolean(label || notes)
 
-  const getSnapshotAccessSummary = (
-    snap: SurveySnapshotPartial | null,
-  ): string => {
+  const getSnapshotAccessSummary = (snap: PublishSnapshot | null): string => {
     const access = snap?.surveyPartial?.access
     if (!access) return 'Restricted'
     const labels: string[] = []
@@ -99,9 +97,7 @@ export const PublishView: React.FC<Props> = ({
     return labels.length > 0 ? labels.join(' • ') : 'Restricted'
   }
 
-  const getSnapshotScheduleSummary = (
-    snap: SurveySnapshotPartial | null,
-  ): string => {
+  const getSnapshotScheduleSummary = (snap: PublishSnapshot | null): string => {
     const schedule = snap?.surveyPartial?.schedule
     const start = schedule?.start
       ? formatDate(schedule.start, tz)

@@ -6,7 +6,7 @@ import { surveyResponseQueryKeys } from './surveyResponseQueryKeys'
 
 export function useSurveyResponseDelete(
   surveyId: string,
-  snapshotId: string,
+  publishSnapshotId: string,
   publicationId?: string,
 ) {
   const project = useProjectDomain()
@@ -22,7 +22,7 @@ export function useSurveyResponseDelete(
     },
     invalidateKeys: surveyResponseQueryKeys({
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       publicationId,
     }),
   })

@@ -21,7 +21,7 @@ export class SurveyParticipantAttributeSnapshotApi extends Api {
   ): Promise<SurveyParticipantAttributeSnapshotResponse> {
     try {
       return await this.getClient().get<SurveyParticipantAttributeSnapshotResponse>(
-        `/survey-participant-attribute-snapshot/${surveyId}`,
+        `/publish-snapshot-participant-attribute/${surveyId}`,
         { params: lang ? { lang } : undefined },
       )
     } catch (error) {

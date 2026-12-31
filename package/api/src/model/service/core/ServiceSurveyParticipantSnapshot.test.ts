@@ -6,9 +6,9 @@ import { ServiceSurveyParticipantSnapshot } from './ServiceSurveyParticipantSnap
 describe('ServiceSurveyParticipantSnapshot.get()', () => {
   let service: ServiceSurveyParticipantSnapshot
   let mockRepoPublication: { findOne: jest.Mock }
-  let mockRepoSurveySnapshotPartial: { findOne: jest.Mock }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
-  let mockRepoSurveyLanguageSnapshot: { find: jest.Mock }
+  let mockRepoPublishSnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotLanguage: { find: jest.Mock }
   let mockRepoSettingSurvey: { findOne: jest.Mock }
   let mockRepoSettingProject: { findOne: jest.Mock }
   let isNoBrandAvailableSpy: jest.SpyInstance
@@ -35,18 +35,18 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
       findOne: jest.fn().mockResolvedValue({
         surveyId,
         projectId,
-        snapshotId: 'snapshot_1',
+        publishSnapshotId: 'snapshot_1',
         stoppedAt: null,
       }),
     }
-    mockRepoSurveySnapshotPartial = {
+    mockRepoPublishSnapshot = {
       findOne: jest.fn().mockResolvedValue({
         _id: 'snapshot_1',
         surveyPartial: { language: { default: null } },
       }),
     }
-    mockRepoSurveySnapshot = { findOne: jest.fn() }
-    mockRepoSurveyLanguageSnapshot = { find: jest.fn() }
+    mockRepoPublishSnapshotData = { findOne: jest.fn() }
+    mockRepoPublishSnapshotLanguage = { find: jest.fn() }
     mockRepoSettingProject = { findOne: jest.fn().mockResolvedValue(null) }
     mockRepoSettingSurvey = {
       findOne: jest.fn().mockResolvedValue({
@@ -58,9 +58,9 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
         surveyPublication: mockRepoPublication,
-        surveySnapshotPartial: mockRepoSurveySnapshotPartial,
-        surveySnapshot: mockRepoSurveySnapshot,
-        surveyLanguageSnapshot: mockRepoSurveyLanguageSnapshot,
+        publishSnapshot: mockRepoPublishSnapshot,
+        publishSnapshotData: mockRepoPublishSnapshotData,
+        publishSnapshotLanguage: mockRepoPublishSnapshotLanguage,
         settingProject: mockRepoSettingProject,
         settingSurvey: mockRepoSettingSurvey,
       }
@@ -83,8 +83,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
   })
 
   test('publication lookup query does not filter on the removed projectId field', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: true } },
     })
     isNoBrandAvailableSpy.mockResolvedValue(true)
@@ -98,8 +98,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
   })
 
   test('keeps survey presentation.noBrand true when the plan allows it', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: true } },
     })
     isNoBrandAvailableSpy.mockResolvedValue(true)
@@ -110,8 +110,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
   })
 
   test('forces survey presentation.noBrand false when the current plan does not allow it, even though it was baked in as true at publish', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: true } },
     })
     isNoBrandAvailableSpy.mockResolvedValue(false)
@@ -123,8 +123,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
   })
 
   test('leaves survey presentation.noBrand false untouched without checking the plan', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: false } },
     })
 
@@ -135,8 +135,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
   })
 
   test('also gates the project-level settingSurveyData.presentation.noBrand', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: false } },
     })
     mockRepoSettingSurvey.findOne.mockResolvedValue({
@@ -150,13 +150,13 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
     expect(result.settingSurveyData.presentation.noBrand).toBe(false)
   })
 
-  test('resumes against aclContext.snapshotId instead of the live publication when the participant has an in-progress response on an older snapshot', async () => {
-    mockRepoSurveySnapshotPartial.findOne.mockResolvedValue({
+  test('resumes against aclContext.publishSnapshotId instead of the live publication when the participant has an in-progress response on an older snapshot', async () => {
+    mockRepoPublishSnapshot.findOne.mockResolvedValue({
       _id: 'snapshot_resumed',
       surveyPartial: { language: { default: null } },
     })
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_resumed',
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_resumed',
       survey: { presentation: { noBrand: false } },
     })
 
@@ -164,20 +164,20 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
       surveyId,
       projectId,
       lang: undefined,
-      aclContext: { snapshotId: 'snapshot_resumed' },
+      aclContext: { publishSnapshotId: 'snapshot_resumed' },
     })
 
     expect(mockRepoPublication.findOne).not.toHaveBeenCalled()
-    expect(mockRepoSurveySnapshotPartial.findOne).toHaveBeenCalledWith(
+    expect(mockRepoPublishSnapshot.findOne).toHaveBeenCalledWith(
       { _id: 'snapshot_resumed' },
       expect.anything(),
     )
     expect(result.snapshot._id).toBe('snapshot_resumed')
   })
 
-  test('falls back to the live publication when aclContext has no snapshotId (e.g. anonymous open survey, first visit)', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+  test('falls back to the live publication when aclContext has no publishSnapshotId (e.g. anonymous open survey, first visit)', async () => {
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: false } },
     })
 
@@ -195,9 +195,9 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
     expect(result.snapshot._id).toBe('snapshot_1')
   })
 
-  test('unchanged-snapshot republish: aclContext.snapshotId equal to the live snapshot behaves identically to the live-publication lookup', async () => {
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
-      snapshotId: 'snapshot_1',
+  test('unchanged-snapshot republish: aclContext.publishSnapshotId equal to the live snapshot behaves identically to the live-publication lookup', async () => {
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot_1',
       survey: { presentation: { noBrand: false } },
     })
 
@@ -205,11 +205,11 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
       surveyId,
       projectId,
       lang: undefined,
-      aclContext: { snapshotId: 'snapshot_1' },
+      aclContext: { publishSnapshotId: 'snapshot_1' },
     })
 
     expect(mockRepoPublication.findOne).not.toHaveBeenCalled()
-    expect(mockRepoSurveySnapshotPartial.findOne).toHaveBeenCalledWith(
+    expect(mockRepoPublishSnapshot.findOne).toHaveBeenCalledWith(
       { _id: 'snapshot_1' },
       expect.anything(),
     )
@@ -217,8 +217,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
   })
   describe('bot protection settings', () => {
     beforeEach(() => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
-        snapshotId: 'snapshot_1',
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+        publishSnapshotId: 'snapshot_1',
         survey: { presentation: { noBrand: false } },
       })
     })
@@ -266,8 +266,8 @@ describe('ServiceSurveyParticipantSnapshot.get()', () => {
 
   describe('maps settings', () => {
     beforeEach(() => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
-        snapshotId: 'snapshot_1',
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
+        publishSnapshotId: 'snapshot_1',
         survey: { presentation: { noBrand: false } },
       })
     })

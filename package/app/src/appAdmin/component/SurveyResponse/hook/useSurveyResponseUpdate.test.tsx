@@ -27,7 +27,7 @@ const createWrapper = (queryClient: QueryClient) => {
 
 describe('useSurveyResponseUpdate', () => {
   const surveyId = 'survey-1'
-  const snapshotId = 'snapshot-1'
+  const publishSnapshotId = 'snapshot-1'
   const responseId = 'response-1'
   const mockUpdate = jest.fn()
 
@@ -44,7 +44,7 @@ describe('useSurveyResponseUpdate', () => {
     const invalidateQueriesSpy = jest.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(
-      () => useSurveyResponseUpdate(surveyId, snapshotId),
+      () => useSurveyResponseUpdate(surveyId, publishSnapshotId),
       { wrapper: createWrapper(queryClient) },
     )
 
@@ -58,7 +58,7 @@ describe('useSurveyResponseUpdate', () => {
       queryKey: [
         KEY_STATE_SURVEY_RESPONSE_LIST,
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         undefined,
       ],
     })

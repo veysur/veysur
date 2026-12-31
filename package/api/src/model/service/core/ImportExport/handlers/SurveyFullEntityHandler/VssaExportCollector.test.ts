@@ -86,20 +86,20 @@ describe('VssaExportCollector: aggregate file guardrail across publications', ()
     // (cap is 5), but two publications combine to 6, over the aggregate cap.
     mockPubHandler.fetchForExport
       .mockResolvedValueOnce({
-        publication: { _id: 'pub-1', snapshotId: 'snap-1' },
+        publication: { _id: 'pub-1', publishSnapshotId: 'snap-1' },
         snapshot: { _id: 'snap-1' },
         snapshotData: {},
-        surveyLanguageSnapshots: [],
+        publishSnapshotLanguages: [],
         responseEntries: [],
         publicationId: 'pub-1',
         embeddedFileEntries: [],
         responseFileEntries: makeResponseFileEntries(3, 10),
       })
       .mockResolvedValueOnce({
-        publication: { _id: 'pub-2', snapshotId: 'snap-2' },
+        publication: { _id: 'pub-2', publishSnapshotId: 'snap-2' },
         snapshot: { _id: 'snap-2' },
         snapshotData: {},
-        surveyLanguageSnapshots: [],
+        publishSnapshotLanguages: [],
         responseEntries: [],
         publicationId: 'pub-2',
         embeddedFileEntries: [],
@@ -114,20 +114,20 @@ describe('VssaExportCollector: aggregate file guardrail across publications', ()
   test('throws when publications individually pass the size cap but combine to exceed it', async () => {
     mockPubHandler.fetchForExport
       .mockResolvedValueOnce({
-        publication: { _id: 'pub-1', snapshotId: 'snap-1' },
+        publication: { _id: 'pub-1', publishSnapshotId: 'snap-1' },
         snapshot: { _id: 'snap-1' },
         snapshotData: {},
-        surveyLanguageSnapshots: [],
+        publishSnapshotLanguages: [],
         responseEntries: [],
         publicationId: 'pub-1',
         embeddedFileEntries: [],
         responseFileEntries: makeResponseFileEntries(1, 600),
       })
       .mockResolvedValueOnce({
-        publication: { _id: 'pub-2', snapshotId: 'snap-2' },
+        publication: { _id: 'pub-2', publishSnapshotId: 'snap-2' },
         snapshot: { _id: 'snap-2' },
         snapshotData: {},
-        surveyLanguageSnapshots: [],
+        publishSnapshotLanguages: [],
         responseEntries: [],
         publicationId: 'pub-2',
         embeddedFileEntries: [],
@@ -142,20 +142,20 @@ describe('VssaExportCollector: aggregate file guardrail across publications', ()
   test('succeeds and bundles a response manifest when the combined total is within limits', async () => {
     mockPubHandler.fetchForExport
       .mockResolvedValueOnce({
-        publication: { _id: 'pub-1', snapshotId: 'snap-1' },
+        publication: { _id: 'pub-1', publishSnapshotId: 'snap-1' },
         snapshot: { _id: 'snap-1' },
         snapshotData: {},
-        surveyLanguageSnapshots: [],
+        publishSnapshotLanguages: [],
         responseEntries: [],
         publicationId: 'pub-1',
         embeddedFileEntries: [],
         responseFileEntries: makeResponseFileEntries(1, 100),
       })
       .mockResolvedValueOnce({
-        publication: { _id: 'pub-2', snapshotId: 'snap-2' },
+        publication: { _id: 'pub-2', publishSnapshotId: 'snap-2' },
         snapshot: { _id: 'snap-2' },
         snapshotData: {},
-        surveyLanguageSnapshots: [],
+        publishSnapshotLanguages: [],
         responseEntries: [],
         publicationId: 'pub-2',
         embeddedFileEntries: [],
@@ -176,10 +176,10 @@ describe('VssaExportCollector: aggregate file guardrail across publications', ()
     mockRepoSurveyPublication.find.mockResolvedValue([{ _id: 'pub-1' }])
 
     mockPubHandler.fetchForExport.mockResolvedValueOnce({
-      publication: { _id: 'pub-1', snapshotId: 'snap-1' },
+      publication: { _id: 'pub-1', publishSnapshotId: 'snap-1' },
       snapshot: { _id: 'snap-1' },
       snapshotData: {},
-      surveyLanguageSnapshots: [],
+      publishSnapshotLanguages: [],
       responseEntries: [],
       publicationId: 'pub-1',
       embeddedFileEntries: [],

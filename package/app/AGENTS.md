@@ -44,7 +44,7 @@ URLs follow a consistent hierarchical pattern: `/{app}/{entity}/{id}/{composite-
 
 - `/admin/survey`: list; `/admin/survey/new`, create; `/admin/survey/{surveyId}/edit`, edit
 - `/admin/survey/{surveyId}/participant/{participantId}/edit`: nested entity
-- `/admin/survey/{surveyId}/response/snapshot/{snapshotId}/add`: composite ID + action
+- `/admin/survey/{surveyId}/response/snapshot/{publishSnapshotId}/add`: composite ID + action
 - `/admin/survey/{surveyId}/setting/{section}`: settings
 
 Rules: always follow pattern order; use explicit action suffixes (`/edit`, `/view`, `/add`); entity name without ID = list, with ID = detail/action.
@@ -87,11 +87,14 @@ Use TanStack Query for all data fetching and mutations (`useQuery` / `useMutatio
 React Query serializes data for caching, constructors, methods, and collection helpers are lost on cache hit.
 
 ```typescript
-export function useSurveySnapshot(surveyId: string, snapshotId: string) {
+export function usePublishSnapshot(
+  surveyId: string,
+  publishSnapshotId: string,
+) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ['survey-snapshot', surveyId, snapshotId],
+    queryKey: ['publish-snapshot', surveyId, publishSnapshotId],
     queryFn: async () => {
-      return api.get(surveyId, snapshotId) // ❌ do NOT new Survey() here
+      return api.get(surveyId, publishSnapshotId) // ❌ do NOT new Survey() here
     },
   })
 

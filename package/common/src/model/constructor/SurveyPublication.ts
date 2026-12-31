@@ -8,7 +8,7 @@ type InternalId = string & t.MaxLength<17>
 /** @schema surveyPublication construct=SurveyPublication strict */
 export interface SurveyPublicationFields {
   _id: InternalId & t.Required & t.InitFn<'genUniqueId'>
-  snapshotId: InternalId & t.Required
+  publishSnapshotId: InternalId & t.Required
   surveyId: InternalId & t.Required
   publishedById: InternalId & t.Required
   label: (string & t.Default<null>) | null

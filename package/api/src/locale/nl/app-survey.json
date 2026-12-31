@@ -29,7 +29,7 @@
   "error.invalidToken": "Ongeldig token",
   "error.invalidCredentials": "Ongeldige inloggegevens",
   "error.registrationNotOpen": "Registratie is niet geopend voor deze enquête",
-  "error.surveySnapshotNotFound": "Enquêtemoment niet gevonden",
+  "error.publishSnapshotNotFound": "Enquêtemoment niet gevonden",
   "error.registrationSuccessful": "Registratie geslaagd. Controleer uw e-mail voor de enquêtelink.",
   "error.authenticationFailed": "Authenticatie mislukt",
   "error.loadAnswersFailed": "Laden van uw eerdere antwoorden mislukt",

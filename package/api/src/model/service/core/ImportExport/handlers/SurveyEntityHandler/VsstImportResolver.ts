@@ -19,6 +19,7 @@ import { AclContext } from 'model/entity/AclContext'
 import { ImportValidationResult } from '../../EntityHandlerInterface'
 import {
   FileResolution,
+  ImportedSurveyVersion,
   ResolvedEmailTemplate,
   ResolvedParticipantAttribute,
   ResolvedSurveyLanguage,
@@ -142,6 +143,9 @@ export class VsstImportResolver {
         parsedData: bundle.parsedData,
         fileResolutions,
         imageSetIdMap,
+        versions: (bundle.versions ?? []).map((version) =>
+          translateVersionData(version, surveyId, idMap),
+        ),
       },
       repairs,
       discards,
@@ -286,4 +290,51 @@ function translateLanguageTextKeys(
     result.answerOptions = remapMap(result.answerOptions)
 
   return result
+}
+
+function translateVersionData(
+  version: ImportedSurveyVersion,
+  surveyId: string,
+  idMap: Map<string, string>,
+): ImportedSurveyVersion {
+  const clone = JSON.parse(JSON.stringify(version)) as ImportedSurveyVersion
+  const survey = clone.data.survey
+  survey._id = surveyId
+  if (Array.isArray(survey.sectionIds)) {
+    survey.sectionIds = (survey.sectionIds as string[]).map(
+      (id) => idMap.get(id) ?? id,
+    )
+  }
+  if (Array.isArray(survey.elementIds)) {
+    survey.elementIds = (survey.elementIds as string[]).map(
+      (id) => idMap.get(id) ?? id,
+    )
+  }
+  if (Array.isArray(survey.sections)) {
+    for (const section of survey.sections as Record<string, unknown>[]) {
+      if (typeof section._id === 'string') {
+        section._id = idMap.get(section._id) ?? section._id
+      }
+      section.surveyId = surveyId
+    }
+  }
+  if (Array.isArray(survey.elements)) {
+    for (const element of survey.elements as Record<string, unknown>[]) {
+      if (typeof element._id === 'string') {
+        element._id = idMap.get(element._id) ?? element._id
+      }
+      if (typeof element.sectionId === 'string') {
+        element.sectionId = idMap.get(element.sectionId) ?? element.sectionId
+      }
+      element.surveyId = surveyId
+    }
+  }
+  clone.data.languages = (clone.data.languages ?? []).map((language) => ({
+    ...language,
+    data: translateLanguageTextKeys(language.data ?? {}, idMap),
+  }))
+  clone.data.participantAttributeLanguages = (
+    clone.data.participantAttributeLanguages ?? []
+  ).map((language) => ({ ...language }))
+  return clone
 }

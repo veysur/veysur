@@ -11,7 +11,7 @@ import {
 import {
   RepoSurveyResponse,
   RepoSurveyParticipant,
-  RepoSurveySnapshot,
+  RepoPublishSnapshotData,
   ServiceProject,
 } from 'model'
 import { AclContext } from 'model/entity/AclContext'
@@ -32,13 +32,13 @@ export class ServiceSurveyResponse extends Service {
    * may be written to a response for that snapshot.
    */
   private async isSnapshotAnonymous(
-    snapshotId: string,
+    publishSnapshotId: string,
     context: DataSourceContext,
   ): Promise<boolean> {
-    if (!snapshotId) return false
-    const snapshot = await this.getRepo<RepoSurveySnapshot>(
-      'surveySnapshot',
-    ).findOne({ snapshotId }, { context })
+    if (!publishSnapshotId) return false
+    const snapshot = await this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
+    ).findOne({ publishSnapshotId }, { context })
     return !!snapshot?.survey?.access?.anonymous
   }
 
@@ -46,20 +46,20 @@ export class ServiceSurveyResponse extends Service {
    * Manually created (admin) responses never count toward any plan-level
    * response usage limit a deployment may enforce, regardless of
    * completion status — this method intentionally never calls a usage guard.
-   * @route post /:surveyId/:snapshotId
+   * @route post /:surveyId/:publishSnapshotId
    * @acl projectAdmin
    */
   async create({
     response,
     surveyId,
-    snapshotId,
+    publishSnapshotId,
     publicationId = null,
     projectId,
     aclContext,
   }: {
     response: Partial<SurveyResponse> & { createdById?: string } & e.Body
     surveyId: string & e.Param
-    snapshotId: string & e.Param
+    publishSnapshotId: string & e.Param
     publicationId?: string & e.Body
     projectId: string & e.Header<'X-Project-Id'>
     aclContext: AclContext & e.AclContext
@@ -68,11 +68,11 @@ export class ServiceSurveyResponse extends Service {
     const repo = this.getRepo<RepoSurveyResponse>('surveyResponse')
 
     response.surveyId = surveyId
-    response.snapshotId = snapshotId
+    response.publishSnapshotId = publishSnapshotId
     response.publicationId = publicationId || null
     response.createdById = aclContext.jwt._id
 
-    if (await this.isSnapshotAnonymous(snapshotId, context)) {
+    if (await this.isSnapshotAnonymous(publishSnapshotId, context)) {
       // Applied to `response` itself so the DB row and the returned body agree.
       response.participantId = null
       response.sessionId = null
@@ -135,7 +135,7 @@ export class ServiceSurveyResponse extends Service {
    */
   async getAll({
     surveyId,
-    snapshotId,
+    publishSnapshotId,
     publicationId,
     projectId,
     page = 1,
@@ -148,7 +148,7 @@ export class ServiceSurveyResponse extends Service {
     merged,
   }: {
     surveyId: string & e.Param
-    snapshotId?: string & e.Query
+    publishSnapshotId?: string & e.Query
     publicationId?: string & e.Query
     projectId: string & e.Header<'X-Project-Id'>
     page?: number & e.Query & e.Default<1>
@@ -178,8 +178,8 @@ export class ServiceSurveyResponse extends Service {
       surveyId,
     }
 
-    if (snapshotId) {
-      query.snapshotId = snapshotId
+    if (publishSnapshotId) {
+      query.publishSnapshotId = publishSnapshotId
     }
 
     if (publicationId) {
@@ -292,10 +292,10 @@ export class ServiceSurveyResponse extends Service {
 
     delete response._id
     delete response.surveyId
-    delete response.snapshotId
+    delete response.publishSnapshotId
     delete response.createdAt
 
-    if (await this.isSnapshotAnonymous(existing?.snapshotId, context)) {
+    if (await this.isSnapshotAnonymous(existing?.publishSnapshotId, context)) {
       // Keep the response unlinkable and timeless however it is edited.
       response.participantId = null
       response.sessionId = null
@@ -370,7 +370,7 @@ export class ServiceSurveyResponse extends Service {
   }
 
   async getForParticipant({ aclContext }) {
-    const { surveyId, snapshotId, projectId, participantId, sessionId } =
+    const { surveyId, publishSnapshotId, projectId, participantId, sessionId } =
       aclContext
 
     const context = contextForProject(projectId)
@@ -379,7 +379,7 @@ export class ServiceSurveyResponse extends Service {
     const response = await repo.findOne(
       {
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         participantId,
         sessionId,
       },

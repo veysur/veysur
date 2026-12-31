@@ -3,17 +3,17 @@ import { Service } from '@datacapy/server'
 import { DEFAULT_PROJECT_ID } from 'veysur-common'
 
 import {
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
   RepoSurveyPublication,
-  RepoSurveySnapshot,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshot,
 } from 'model'
 import {
   embedArtefactKey,
   embedPointerKey,
   embedSnapshotPrefix,
   embedSurveyPrefix,
-  mergeSurveyLanguageSnapshots,
+  mergePublishSnapshotLanguages,
 } from 'model/common'
 import {
   contextForProject,
@@ -62,12 +62,12 @@ export class ServiceSurveyEmbedArtefact extends Service {
       return
     }
 
-    const snapshot = await this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    ).findOne({ _id: publication.snapshotId }, { context })
-    const snapshotData = await this.getRepo<RepoSurveySnapshot>(
-      'surveySnapshot',
-    ).findOne({ snapshotId: publication.snapshotId }, { context })
+    const snapshot = await this.getRepo<RepoPublishSnapshot>(
+      'publishSnapshot',
+    ).findOne({ _id: publication.publishSnapshotId }, { context })
+    const snapshotData = await this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
+    ).findOne({ publishSnapshotId: publication.publishSnapshotId }, { context })
 
     if (!snapshot || !snapshotData) {
       return
@@ -78,11 +78,11 @@ export class ServiceSurveyEmbedArtefact extends Service {
       return
     }
 
-    const repoLanguage = this.getRepo<RepoSurveyLanguageSnapshot>(
-      'surveyLanguageSnapshot',
+    const repoLanguage = this.getRepo<RepoPublishSnapshotLanguage>(
+      'publishSnapshotLanguage',
     )
     const languageRows = await repoLanguage.find(
-      { snapshotId: snapshot._id },
+      { publishSnapshotId: snapshot._id },
       { context },
     )
     const languages = languageRows.map((row) => row.languageCode)
@@ -97,7 +97,7 @@ export class ServiceSurveyEmbedArtefact extends Service {
         continue
       }
 
-      const survey = await mergeSurveyLanguageSnapshots(
+      const survey = await mergePublishSnapshotLanguages(
         repoLanguage,
         snapshotData.survey,
         snapshot._id,
@@ -171,7 +171,7 @@ export class ServiceSurveyEmbedArtefact extends Service {
       Body: JSON.stringify({
         version: POINTER_VERSION,
         surveyId,
-        snapshotId: snapshot._id,
+        publishSnapshotId: snapshot._id,
         publicationId: publication._id,
         writtenAt: new Date(),
         languages,
@@ -206,9 +206,12 @@ export class ServiceSurveyEmbedArtefact extends Service {
       return []
     }
 
-    const snapshots = await this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    ).find({ _id: { $in: publications.map((p) => p.snapshotId) } }, { context })
+    const snapshots = await this.getRepo<RepoPublishSnapshot>(
+      'publishSnapshot',
+    ).find(
+      { _id: { $in: publications.map((p) => p.publishSnapshotId) } },
+      { context },
+    )
     const snapshotById = new Map(
       snapshots
         .filter((snapshot) => snapshot.surveyPartial?.access?.embed)
@@ -216,7 +219,7 @@ export class ServiceSurveyEmbedArtefact extends Service {
     )
 
     return publications.flatMap((publication) => {
-      const snapshot = snapshotById.get(publication.snapshotId)
+      const snapshot = snapshotById.get(publication.publishSnapshotId)
       return snapshot ? [{ publication, snapshot }] : []
     })
   }
@@ -240,17 +243,19 @@ export class ServiceSurveyEmbedArtefact extends Service {
       }
 
       const context = contextForProject(projectId)
-      const languageRows = await this.getRepo<RepoSurveyLanguageSnapshot>(
-        'surveyLanguageSnapshot',
+      const languageRows = await this.getRepo<RepoPublishSnapshotLanguage>(
+        'publishSnapshotLanguage',
       ).find(
-        { snapshotId: { $in: live.map(({ snapshot }) => snapshot._id) } },
-        { context, fields: { snapshotId: 1, languageCode: 1 } },
+        {
+          publishSnapshotId: { $in: live.map(({ snapshot }) => snapshot._id) },
+        },
+        { context, fields: { publishSnapshotId: 1, languageCode: 1 } },
       )
       const languagesBySnapshot = new Map<string, string[]>()
       for (const row of languageRows) {
-        const codes = languagesBySnapshot.get(row.snapshotId) ?? []
+        const codes = languagesBySnapshot.get(row.publishSnapshotId) ?? []
         codes.push(row.languageCode)
-        languagesBySnapshot.set(row.snapshotId, codes)
+        languagesBySnapshot.set(row.publishSnapshotId, codes)
       }
       const projectSettings = await this.getProjectSettings(projectId, context)
 
@@ -320,20 +325,20 @@ export class ServiceSurveyEmbedArtefact extends Service {
   async removeSnapshots({
     surveyId,
     projectId,
-    snapshotIds,
+    publishSnapshotIds,
   }: {
     surveyId: string
     projectId: string
-    snapshotIds: string[]
+    publishSnapshotIds: string[]
   }) {
     try {
       const storageConfig = getStorageConfig(this.config)
       const adaptor = createStorageAdaptor(storageConfig)
-      for (const snapshotId of snapshotIds) {
+      for (const publishSnapshotId of publishSnapshotIds) {
         await deleteStorageObjectsByPrefix(
           adaptor,
           storageConfig.publicBucket,
-          embedSnapshotPrefix(projectId, surveyId, snapshotId),
+          embedSnapshotPrefix(projectId, surveyId, publishSnapshotId),
         )
       }
     } catch (error) {

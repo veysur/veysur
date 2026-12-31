@@ -29,7 +29,7 @@
   "error.invalidToken": "Token non valido",
   "error.invalidCredentials": "Credenziali non valide",
   "error.registrationNotOpen": "La registrazione non è aperta per questo sondaggio",
-  "error.surveySnapshotNotFound": "Snapshot del sondaggio non trovato",
+  "error.publishSnapshotNotFound": "Snapshot del sondaggio non trovato",
   "error.registrationSuccessful": "Registrazione riuscita. Controlla la tua e-mail per il link del sondaggio.",
   "error.authenticationFailed": "Autenticazione non riuscita",
   "error.loadAnswersFailed": "Impossibile caricare le risposte precedenti",

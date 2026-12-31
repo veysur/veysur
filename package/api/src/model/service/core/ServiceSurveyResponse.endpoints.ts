@@ -10,11 +10,11 @@ export const surveyResponseConfig = {
     create: {
       method: 'create',
       verbs: ['post'],
-      path: '/:surveyId/:snapshotId',
+      path: '/:surveyId/:publishSnapshotId',
       data: {
         response: { src: 'body', required: true },
         surveyId: { src: 'param', required: true, type: String },
-        snapshotId: { src: 'param', required: true, type: String },
+        publishSnapshotId: { src: 'param', required: true, type: String },
         publicationId: { src: 'body', required: false, type: String },
         projectId: {
           src: 'header',
@@ -47,7 +47,7 @@ export const surveyResponseConfig = {
       path: '/:surveyId',
       data: {
         surveyId: { src: 'param', required: true, type: String },
-        snapshotId: { src: 'query', required: false, type: String },
+        publishSnapshotId: { src: 'query', required: false, type: String },
         publicationId: { src: 'query', required: false, type: String },
         projectId: {
           src: 'header',

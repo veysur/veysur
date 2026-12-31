@@ -3,7 +3,7 @@ import { ServiceSurveyParticipantFile } from './ServiceSurveyParticipantFile'
 describe('ServiceSurveyParticipantFile', () => {
   let service: ServiceSurveyParticipantFile
   let mockRepoSurveyResponse: { findOne: jest.Mock }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
   let mockRepoFile: { findOne: jest.Mock; updateOne: jest.Mock }
   let mockServiceFileUpload: {
     generateUploadUrl: jest.Mock
@@ -34,7 +34,7 @@ describe('ServiceSurveyParticipantFile', () => {
 
   const aclContext = (overrides: Record<string, unknown> = {}) => ({
     surveyId: 'survey_1',
-    snapshotId: 'snapshot_1',
+    publishSnapshotId: 'snapshot_1',
     publicationId: 'pub_1',
     projectId: 'proj_1',
     participantId: 'participant_1',
@@ -47,7 +47,7 @@ describe('ServiceSurveyParticipantFile', () => {
     service = new ServiceSurveyParticipantFile()
 
     mockRepoSurveyResponse = { findOne: jest.fn() }
-    mockRepoSurveySnapshot = { findOne: jest.fn() }
+    mockRepoPublishSnapshotData = { findOne: jest.fn() }
     mockRepoFile = {
       findOne: jest.fn(),
       updateOne: jest.fn().mockResolvedValue(undefined),
@@ -56,7 +56,7 @@ describe('ServiceSurveyParticipantFile', () => {
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
         surveyResponse: mockRepoSurveyResponse,
-        surveySnapshot: mockRepoSurveySnapshot,
+        publishSnapshotData: mockRepoPublishSnapshotData,
         file: mockRepoFile,
       }
       return map[name] ?? {}
@@ -111,7 +111,7 @@ describe('ServiceSurveyParticipantFile', () => {
 
   describe('generateUploadUrl', () => {
     test('rejects a questionCode that is not a fileUpload question', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithQuestion({ ...fileUploadQuestion(), type: 'text' }),
       )
 
@@ -128,7 +128,9 @@ describe('ServiceSurveyParticipantFile', () => {
     })
 
     test('rejects a file exceeding the question maxFileSize', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestion())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestion(),
+      )
 
       await expect(
         service.generateUploadUrl({
@@ -143,7 +145,9 @@ describe('ServiceSurveyParticipantFile', () => {
     })
 
     test('rejects a mimeType not in the question allowedMimeTypes', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestion())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestion(),
+      )
 
       await expect(
         service.generateUploadUrl({
@@ -158,7 +162,9 @@ describe('ServiceSurveyParticipantFile', () => {
     })
 
     test('requires an existing in-progress response before issuing an upload URL', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestion())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestion(),
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
 
       await expect(
@@ -176,7 +182,9 @@ describe('ServiceSurveyParticipantFile', () => {
     })
 
     test('rejects uploading against an already-completed response', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestion())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestion(),
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         _id: 'response_1',
         completed: true,
@@ -196,7 +204,9 @@ describe('ServiceSurveyParticipantFile', () => {
     })
 
     test('rejects once the question maxFileCount is already reached', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestion())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestion(),
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         _id: 'response_1',
         completed: false,
@@ -218,7 +228,9 @@ describe('ServiceSurveyParticipantFile', () => {
     })
 
     test('delegates to ServiceFileUpload scoped to the caller response, never a client-supplied id', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestion())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestion(),
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         _id: 'response_1',
         completed: false,

@@ -14,15 +14,18 @@ import type { SurveyElementBase } from './Survey/SurveyElementBase'
 import type { SurveyAnswerOption } from './Survey/SurveyAnswerOption'
 import type { SurveySection } from './Survey/SurveySection'
 import type { SurveySubquestion } from './Survey/SurveySubquestion'
-import type { SurveySnapshotPartial } from './SurveySnapshotPartial'
+import type { PublishSnapshot } from './PublishSnapshot'
 import type { SurveyLanguage } from './SurveyLanguage'
-import type { SurveyLanguageSnapshot } from './SurveyLanguageSnapshot'
+import type { PublishSnapshotLanguage } from './PublishSnapshotLanguage'
 import type { SurveyParticipant } from './SurveyParticipant'
 import type { SurveyParticipantAttribute } from './SurveyParticipantAttribute'
 import type { SurveyParticipantAttributeLanguage } from './SurveyParticipantAttributeLanguage'
-import type { SurveyParticipantAttributeLanguageSnapshot } from './SurveyParticipantAttributeLanguageSnapshot'
-import type { SurveyParticipantAttributeSnapshot } from './SurveyParticipantAttributeSnapshot'
+import type { PublishSnapshotParticipantAttributeLanguage } from './PublishSnapshotParticipantAttributeLanguage'
+import type { PublishSnapshotParticipantAttribute } from './PublishSnapshotParticipantAttribute'
 import type { SurveyPublication } from './SurveyPublication'
+import type { SurveyVersion } from './SurveyVersion'
+import type { SurveyVersionData } from './SurveyVersionData'
+import type { SurveyWriteRequest } from './SurveyWriteRequest'
 import type { Task } from '../../server/constructor/Task'
 import type { TaskExecution } from '../../server/constructor/TaskExecution'
 import type { User } from './User'
@@ -47,16 +50,19 @@ type Migrated = {
   SurveyBase: SurveyBase
   SurveyElementBase: SurveyElementBase
   SurveyLanguage: SurveyLanguage
-  SurveyLanguageSnapshot: SurveyLanguageSnapshot
+  PublishSnapshotLanguage: PublishSnapshotLanguage
   SurveyParticipant: SurveyParticipant
   SurveyParticipantAttribute: SurveyParticipantAttribute
   SurveyParticipantAttributeLanguage: SurveyParticipantAttributeLanguage
-  SurveyParticipantAttributeLanguageSnapshot: SurveyParticipantAttributeLanguageSnapshot
-  SurveyParticipantAttributeSnapshot: SurveyParticipantAttributeSnapshot
+  PublishSnapshotParticipantAttributeLanguage: PublishSnapshotParticipantAttributeLanguage
+  PublishSnapshotParticipantAttribute: PublishSnapshotParticipantAttribute
   SurveyPublication: SurveyPublication
+  SurveyVersion: SurveyVersion
+  SurveyVersionData: SurveyVersionData
+  SurveyWriteRequest: SurveyWriteRequest
   SurveySection: SurveySection
   SurveySubquestion: SurveySubquestion
-  SurveySnapshotPartial: SurveySnapshotPartial
+  PublishSnapshot: PublishSnapshot
   Task: Task
   TaskExecution: TaskExecution
   User: User

@@ -29,7 +29,7 @@
   "error.invalidToken": "अवैध टोकन",
   "error.invalidCredentials": "अवैध क्रेडेन्शियल्स",
   "error.registrationNotOpen": "या सर्वेक्षणासाठी नोंदणी खुली नाही",
-  "error.surveySnapshotNotFound": "सर्वेक्षण स्नॅपशॉट सापडला नाही",
+  "error.publishSnapshotNotFound": "सर्वेक्षण स्नॅपशॉट सापडला नाही",
   "error.registrationSuccessful": "नोंदणी यशस्वी झाली. सर्वेक्षण लिंकसाठी तुमचा ईमेल तपासा.",
   "error.authenticationFailed": "प्रमाणीकरण अयशस्वी झाले",
   "error.loadAnswersFailed": "तुमची मागील उत्तरे लोड करण्यात अयशस्वी",

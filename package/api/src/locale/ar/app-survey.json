@@ -29,7 +29,7 @@
   "error.invalidToken": "رمز غير صالح",
   "error.invalidCredentials": "بيانات اعتماد غير صالحة",
   "error.registrationNotOpen": "التسجيل غير متاح لهذا الاستبيان",
-  "error.surveySnapshotNotFound": "لم يتم العثور على لقطة الاستبيان",
+  "error.publishSnapshotNotFound": "لم يتم العثور على لقطة الاستبيان",
   "error.registrationSuccessful": "تم التسجيل بنجاح. تحقق من بريدك الإلكتروني للحصول على رابط الاستبيان.",
   "error.authenticationFailed": "فشلت المصادقة",
   "error.loadAnswersFailed": "فشل تحميل إجاباتك السابقة",

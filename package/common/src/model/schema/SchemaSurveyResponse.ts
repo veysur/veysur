@@ -19,7 +19,7 @@ export class SchemaSurveyResponse extends Schema {
             .string()
             .required()
             .maxLength(SCHEMA_LENGTH_MAX_INTERNAL_ID),
-          snapshotId: sb
+          publishSnapshotId: sb
             .string()
             .required()
             .maxLength(SCHEMA_LENGTH_MAX_INTERNAL_ID),

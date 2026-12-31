@@ -7,7 +7,7 @@ trade-offs: `docs/decisions/2026/2026-10-07_embedded-surveys.md` in the VeySur m
 
 1. `loader.js` (served from `public/embed/`) inserts a lazy iframe pointing at `/embed/<projectId>/<surveyId>`.
 2. The shell (`app/src/appSurvey/embed`) fetches two static files from the public bucket and renders the survey
-   with no API call: `embed/current.json` (the pointer) and `embed/<snapshotId>/<lang>.json`.
+   with no API call: `embed/current.json` (the pointer) and `embed/<publishSnapshotId>/<lang>.json`.
 3. On the first answer it calls `POST /auth-participant/:surveyId` with `X-Embed-Origin` (the embedding site),
    then saves responses as normal.
 
@@ -34,7 +34,7 @@ Public bucket, under `project-<id>/survey/<surveyId>/embed/`:
 
 | File | Content | Changes |
 |---|---|---|
-| `<snapshotId>/<lang>.json` | merged snapshot survey for one language | never (immutable per snapshot) |
+| `<publishSnapshotId>/<lang>.json` | merged snapshot survey for one language | never (immutable per snapshot) |
 | `current.json` | live snapshot, languages, access, schedule, project survey settings, `noBrandAvailable` | publish, republish, unpublish, project survey settings change, entitlement change |
 
 Written only when the live snapshot has `access.embed` on. The write runs after the publish commits and

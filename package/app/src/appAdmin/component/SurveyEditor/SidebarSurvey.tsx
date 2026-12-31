@@ -9,6 +9,7 @@ import {
   Share2,
   BookOpen,
   BarChart3,
+  History,
 } from 'lucide-react'
 
 import { usePublished } from '../SurveyEditorPublish/hook/usePublished'
@@ -87,6 +88,12 @@ export const SidebarSurvey: React.FC = () => {
       icon: BookOpen,
       label: 'Publication',
       showChangeDot,
+    },
+    {
+      key: `/survey/${surveyId}/history`,
+      to: `/survey/${surveyId}/history`,
+      icon: History,
+      label: 'History',
     },
     {
       key: `/survey/${surveyId}/setting/language`,

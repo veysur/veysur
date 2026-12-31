@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthdQuery } from 'hook/useAuthdQuery'
-import { SurveySnapshotPartial } from 'veysur-common'
+import { PublishSnapshot } from 'veysur-common'
 
-import { getSurveySnapshotApi } from 'appAdmin/component/Survey'
+import { getPublishSnapshotApi } from 'appAdmin/component/Survey'
 
 export const useRecentSnapshot = ({
   surveyId,
@@ -13,12 +13,12 @@ export const useRecentSnapshot = ({
 }) => {
   const queryClient = useQueryClient()
 
-  return useAuthdQuery<SurveySnapshotPartial | null>(
+  return useAuthdQuery<PublishSnapshot | null>(
     {
-      queryKey: ['surveySnapshot', 'recent', surveyId],
+      queryKey: ['publishSnapshotData', 'recent', surveyId],
       queryFn: async () => {
         if (!surveyId) return null
-        const result = await getSurveySnapshotApi().getAll(surveyId, 1, 1)
+        const result = await getPublishSnapshotApi().getAll(surveyId, 1, 1)
         return result.snapshots[0] || null
       },
       enabled: enabled && !!surveyId,

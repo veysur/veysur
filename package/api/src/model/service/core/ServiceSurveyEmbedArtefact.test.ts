@@ -21,7 +21,7 @@ jest.mock('common', () => ({
 
 jest.mock('model/common', () => ({
   ...jest.requireActual('model/common'),
-  mergeSurveyLanguageSnapshots: jest
+  mergePublishSnapshotLanguages: jest
     .fn()
     .mockImplementation(
       async (_repo, survey, _snapshotId, langCodes: string[]) => ({
@@ -71,7 +71,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
     service = new ServiceSurveyEmbedArtefact()
     findPublication = jest.fn().mockResolvedValue({
       _id: 'pub_1',
-      snapshotId: 'snap_1',
+      publishSnapshotId: 'snap_1',
     })
     mockParticipantSnapshot = {
       getGatedSettingSurvey: jest.fn().mockResolvedValue({ gated: true }),
@@ -84,7 +84,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
         surveyPublication: { findOne: findPublication },
-        surveySnapshotPartial: {
+        publishSnapshot: {
           findOne: jest.fn().mockResolvedValue({
             _id: 'snap_1',
             surveyPartial: {
@@ -94,12 +94,15 @@ describe('ServiceSurveyEmbedArtefact', () => {
             },
           }),
         },
-        surveySnapshot: {
+        publishSnapshotData: {
           findOne: jest
             .fn()
-            .mockResolvedValue({ snapshotId: 'snap_1', survey: { id: 's' } }),
+            .mockResolvedValue({
+              publishSnapshotId: 'snap_1',
+              survey: { id: 's' },
+            }),
         },
-        surveyLanguageSnapshot: {
+        publishSnapshotLanguage: {
           find: jest
             .fn()
             .mockResolvedValue([
@@ -157,7 +160,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
     expect(pointerBody()).toMatchObject({
       version: 1,
       surveyId,
-      snapshotId: 'snap_1',
+      publishSnapshotId: 'snap_1',
       publicationId: 'pub_1',
       languages: ['en', 'de'],
       defaultLanguage: 'en',
@@ -206,7 +209,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
       await service.removeSnapshots({
         surveyId,
         projectId,
-        snapshotIds: ['snap_1', 'snap_2'],
+        publishSnapshotIds: ['snap_1', 'snap_2'],
       })
 
       expect(
@@ -225,7 +228,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
         await service.removeSnapshots({
           surveyId,
           projectId,
-          snapshotIds: ['snap_1'],
+          publishSnapshotIds: ['snap_1'],
         })
       })
 
@@ -258,7 +261,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
   let findSnapshotData: jest.Mock
 
   const mockProjectRepos = (
-    publications: Array<{ surveyId: string; snapshotId: string }>,
+    publications: Array<{ surveyId: string; publishSnapshotId: string }>,
     embeddedSnapshotIds: string[],
   ) => {
     const original = (service.getRepo as jest.Mock).getMockImplementation()
@@ -274,29 +277,31 @@ describe('ServiceSurveyEmbedArtefact', () => {
           ),
         }
       }
-      if (name === 'surveySnapshotPartial') {
+      if (name === 'publishSnapshot') {
         return {
           find: jest.fn().mockResolvedValue(
             publications.map((p) => ({
-              _id: p.snapshotId,
+              _id: p.publishSnapshotId,
               surveyPartial: {
                 language: { default: 'en' },
-                access: { embed: embeddedSnapshotIds.includes(p.snapshotId) },
+                access: {
+                  embed: embeddedSnapshotIds.includes(p.publishSnapshotId),
+                },
                 schedule: { start: null },
               },
             })),
           ),
         }
       }
-      if (name === 'surveySnapshot') {
+      if (name === 'publishSnapshotData') {
         return { findOne: findSnapshotData }
       }
-      if (name === 'surveyLanguageSnapshot') {
+      if (name === 'publishSnapshotLanguage') {
         return {
           find: jest.fn().mockResolvedValue(
             publications.flatMap((p) => [
-              { snapshotId: p.snapshotId, languageCode: 'en' },
-              { snapshotId: p.snapshotId, languageCode: 'de' },
+              { publishSnapshotId: p.publishSnapshotId, languageCode: 'en' },
+              { publishSnapshotId: p.publishSnapshotId, languageCode: 'de' },
             ]),
           ),
         }
@@ -312,8 +317,8 @@ describe('ServiceSurveyEmbedArtefact', () => {
     test('rewrites the pointer of only the live surveys whose snapshot allows embedding', async () => {
       mockProjectRepos(
         [
-          { surveyId: 'a', snapshotId: 'snap_a' },
-          { surveyId: 'b', snapshotId: 'snap_b' },
+          { surveyId: 'a', publishSnapshotId: 'snap_a' },
+          { surveyId: 'b', publishSnapshotId: 'snap_b' },
         ],
         ['snap_b'],
       )
@@ -326,7 +331,10 @@ describe('ServiceSurveyEmbedArtefact', () => {
     })
 
     test('writes the same pointer fields as a full write', async () => {
-      mockProjectRepos([{ surveyId: 'b', snapshotId: 'snap_b' }], ['snap_b'])
+      mockProjectRepos(
+        [{ surveyId: 'b', publishSnapshotId: 'snap_b' }],
+        ['snap_b'],
+      )
 
       await service.refreshProject({ projectId })
 
@@ -334,7 +342,7 @@ describe('ServiceSurveyEmbedArtefact', () => {
       expect(body).toMatchObject({
         version: 1,
         surveyId: 'b',
-        snapshotId: 'snap_b',
+        publishSnapshotId: 'snap_b',
         publicationId: 'pub_b',
         languages: ['en', 'de'],
         defaultLanguage: 'en',
@@ -348,8 +356,8 @@ describe('ServiceSurveyEmbedArtefact', () => {
     test('loads no snapshot data and writes no language artefacts', async () => {
       mockProjectRepos(
         [
-          { surveyId: 'a', snapshotId: 'snap_a' },
-          { surveyId: 'b', snapshotId: 'snap_b' },
+          { surveyId: 'a', publishSnapshotId: 'snap_a' },
+          { surveyId: 'b', publishSnapshotId: 'snap_b' },
         ],
         ['snap_a', 'snap_b'],
       )
@@ -366,11 +374,11 @@ describe('ServiceSurveyEmbedArtefact', () => {
     test('computes the project settings once however many surveys it refreshes', async () => {
       const publications = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({
         surveyId: id,
-        snapshotId: `snap_${id}`,
+        publishSnapshotId: `snap_${id}`,
       }))
       mockProjectRepos(
         publications,
-        publications.map((p) => p.snapshotId),
+        publications.map((p) => p.publishSnapshotId),
       )
 
       await service.refreshProject({ projectId })
@@ -388,8 +396,8 @@ describe('ServiceSurveyEmbedArtefact', () => {
     test('keeps going when one survey fails to write', async () => {
       mockProjectRepos(
         [
-          { surveyId: 'a', snapshotId: 'snap_a' },
-          { surveyId: 'b', snapshotId: 'snap_b' },
+          { surveyId: 'a', publishSnapshotId: 'snap_a' },
+          { surveyId: 'b', publishSnapshotId: 'snap_b' },
         ],
         ['snap_a', 'snap_b'],
       )
@@ -434,9 +442,9 @@ describe('ServiceSurveyEmbedArtefact', () => {
     test('rewrites each live embed-enabled survey and reports the count', async () => {
       mockProjectRepos(
         [
-          { surveyId: 'a', snapshotId: 'snap_a' },
-          { surveyId: 'b', snapshotId: 'snap_b' },
-          { surveyId: 'c', snapshotId: 'snap_c' },
+          { surveyId: 'a', publishSnapshotId: 'snap_a' },
+          { surveyId: 'b', publishSnapshotId: 'snap_b' },
+          { surveyId: 'c', publishSnapshotId: 'snap_c' },
         ],
         ['snap_a', 'snap_c'],
       )
@@ -454,8 +462,8 @@ describe('ServiceSurveyEmbedArtefact', () => {
     test('keeps going after a survey fails and counts it as failed', async () => {
       mockProjectRepos(
         [
-          { surveyId: 'a', snapshotId: 'snap_a' },
-          { surveyId: 'b', snapshotId: 'snap_b' },
+          { surveyId: 'a', publishSnapshotId: 'snap_a' },
+          { surveyId: 'b', publishSnapshotId: 'snap_b' },
         ],
         ['snap_a', 'snap_b'],
       )

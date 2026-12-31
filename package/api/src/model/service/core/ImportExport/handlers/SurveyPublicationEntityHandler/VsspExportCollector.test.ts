@@ -1,7 +1,7 @@
 import type {
   RepoSurveyPublication,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
   RepoSurveyResponse,
   RepoFile,
 } from 'model'
@@ -16,8 +16,8 @@ jest.mock('common', () => ({
 
 describe('VsspExportCollector — response file bundling', () => {
   let mockRepoSurveyPublication: { findOne: jest.Mock }
-  let mockRepoSurveySnapshotPartial: { findOne: jest.Mock }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
   let mockRepoSurveyResponse: { find: jest.Mock }
   let mockRepoFile: { findOne: jest.Mock }
   let collector: VsspExportCollector
@@ -25,7 +25,7 @@ describe('VsspExportCollector — response file bundling', () => {
   const projectId = 'project-1'
   const surveyId = 'survey-1'
   const publicationId = 'publication-1'
-  const snapshotId = 'snapshot-1'
+  const publishSnapshotId = 'snapshot-1'
 
   const baseContext = {
     projectId,
@@ -37,12 +37,14 @@ describe('VsspExportCollector — response file bundling', () => {
     jest.clearAllMocks()
 
     mockRepoSurveyPublication = {
-      findOne: jest.fn().mockResolvedValue({ _id: publicationId, snapshotId }),
+      findOne: jest
+        .fn()
+        .mockResolvedValue({ _id: publicationId, publishSnapshotId }),
     }
-    mockRepoSurveySnapshotPartial = {
-      findOne: jest.fn().mockResolvedValue({ _id: snapshotId }),
+    mockRepoPublishSnapshot = {
+      findOne: jest.fn().mockResolvedValue({ _id: publishSnapshotId }),
     }
-    mockRepoSurveySnapshot = {
+    mockRepoPublishSnapshotData = {
       findOne: jest.fn().mockResolvedValue({
         survey: { elements: { questionList: () => [] } },
       }),
@@ -52,8 +54,8 @@ describe('VsspExportCollector — response file bundling', () => {
 
     collector = new VsspExportCollector(
       mockRepoSurveyPublication as unknown as RepoSurveyPublication,
-      mockRepoSurveySnapshotPartial as unknown as RepoSurveySnapshotPartial,
-      mockRepoSurveySnapshot as unknown as RepoSurveySnapshot,
+      mockRepoPublishSnapshot as unknown as RepoPublishSnapshot,
+      mockRepoPublishSnapshotData as unknown as RepoPublishSnapshotData,
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
       undefined,
       mockRepoFile as unknown as RepoFile,
@@ -193,8 +195,8 @@ describe('VsspExportCollector — response file bundling', () => {
   test('does not bundle response files when repoFile/storageConfig are unavailable', async () => {
     const bareCollector = new VsspExportCollector(
       mockRepoSurveyPublication as unknown as RepoSurveyPublication,
-      mockRepoSurveySnapshotPartial as unknown as RepoSurveySnapshotPartial,
-      mockRepoSurveySnapshot as unknown as RepoSurveySnapshot,
+      mockRepoPublishSnapshot as unknown as RepoPublishSnapshot,
+      mockRepoPublishSnapshotData as unknown as RepoPublishSnapshotData,
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
     )
     mockRepoSurveyResponse.find.mockResolvedValueOnce([
@@ -211,15 +213,15 @@ describe('VsspExportCollector — response file bundling', () => {
 
 describe('VsspExportCollector.estimateSize', () => {
   let mockRepoSurveyPublication: { findOne: jest.Mock }
-  let mockRepoSurveySnapshotPartial: { findOne: jest.Mock }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
   let mockRepoSurveyResponse: { find: jest.Mock }
   let mockRepoFile: { findOne: jest.Mock; find: jest.Mock }
   let collector: VsspExportCollector
 
   const projectId = 'project-1'
   const publicationId = 'publication-1'
-  const snapshotId = 'snapshot-1'
+  const publishSnapshotId = 'snapshot-1'
   const imageSetId = 'imgset-1'
 
   const baseContext = {
@@ -242,10 +244,12 @@ describe('VsspExportCollector.estimateSize', () => {
     jest.clearAllMocks()
 
     mockRepoSurveyPublication = {
-      findOne: jest.fn().mockResolvedValue({ _id: publicationId, snapshotId }),
+      findOne: jest
+        .fn()
+        .mockResolvedValue({ _id: publicationId, publishSnapshotId }),
     }
-    mockRepoSurveySnapshotPartial = { findOne: jest.fn() }
-    mockRepoSurveySnapshot = {
+    mockRepoPublishSnapshot = { findOne: jest.fn() }
+    mockRepoPublishSnapshotData = {
       findOne: jest
         .fn()
         .mockResolvedValue({ survey: surveyWithAnswerOptionImage }),
@@ -263,8 +267,8 @@ describe('VsspExportCollector.estimateSize', () => {
 
     collector = new VsspExportCollector(
       mockRepoSurveyPublication as unknown as RepoSurveyPublication,
-      mockRepoSurveySnapshotPartial as unknown as RepoSurveySnapshotPartial,
-      mockRepoSurveySnapshot as unknown as RepoSurveySnapshot,
+      mockRepoPublishSnapshot as unknown as RepoPublishSnapshot,
+      mockRepoPublishSnapshotData as unknown as RepoPublishSnapshotData,
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
       undefined,
       mockRepoFile as unknown as RepoFile,

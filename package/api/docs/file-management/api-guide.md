@@ -95,11 +95,11 @@ Upload logo.png to Survey A
   refs: [{ type: 'survey', id: 'survey_a' }]
     ↓
 Publish Survey A
-  refs: [{ type: 'survey', id: 'survey_a' }, { type: 'surveySnapshot', id: 'snap_1' }]
+  refs: [{ type: 'survey', id: 'survey_a' }, { type: 'publishSnapshotData', id: 'snap_1' }]
     ↓
 Delete answer option in UI (removes logo from question)
   System checks: File still used? No → Remove survey ref
-  refs: [{ type: 'surveySnapshot', id: 'snap_1' }]
+  refs: [{ type: 'publishSnapshotData', id: 'snap_1' }]
   Try delete → BLOCKED (snapshot ref exists)
     ↓
 Delete snapshot
@@ -247,7 +247,7 @@ client-supplied `surveyId`/`responseId`/`projectId`, every scoping identifier is
 from `aclContext`, which the participant ACL role assessor populates from the verified
 participant JWT (mirroring `ServiceSurveyParticipantResponse`). The service:
 
-- Resolves the caller's own in-progress response by `(surveyId, snapshotId,
+- Resolves the caller's own in-progress response by `(surveyId, publishSnapshotId,
   participantId | sessionId)` from the JWT, never by a client-passed `responseId`, and
   requires it already exist (created by a prior `saveSurveyParticipantResponse` call).
 - Loads the target question's `fileUploadOptions` attribute (`maxFileSize`,

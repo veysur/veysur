@@ -11,7 +11,7 @@ const SURVEY_STATS_STALE_TIME_MS = 5 * 60 * 1000
 
 export function useSurveyStats(
   surveyId: string,
-  snapshotId?: string,
+  publishSnapshotId?: string,
   publicationId?: string,
   completed: CompletionStatusFilter = 'all',
   startDate?: string | null,
@@ -23,10 +23,10 @@ export function useSurveyStats(
   const project = useProjectDomain()
 
   const fetchStats = async () => {
-    if (!project?._id || !surveyId || !snapshotId) return null
+    if (!project?._id || !surveyId || !publishSnapshotId) return null
     return getSurveyStatsApi().getStats(
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       publicationId,
       completed,
       startDate,
@@ -38,11 +38,11 @@ export function useSurveyStats(
 
   const { data, isLoading, isFetching, error } = useAuthdQuery(
     {
-      enabled: !!project?._id && !!surveyId && !!snapshotId,
+      enabled: !!project?._id && !!surveyId && !!publishSnapshotId,
       queryKey: [
         KEY_STATE_SURVEY_STATS,
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId,
         completed,
         startDate,

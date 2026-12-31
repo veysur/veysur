@@ -19,13 +19,13 @@ jest.mock('model', () => ({
 
 type MergeQuery = {
   _id?: string
-  snapshotId?: string
+  publishSnapshotId?: string
   publicationId?: string
 }
 
 describe('ServiceResponseMerge - Deduplication Logic', () => {
   let service: ServiceResponseMerge
-  let mockSurveySnapshotPartialRepo: {
+  let mockPublishSnapshotRepo: {
     find: jest.Mock
     findOne: jest.Mock
     insertOne: jest.Mock
@@ -35,7 +35,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       transactionRollback: jest.Mock
     }
   }
-  let mockSurveySnapshotRepo: { findOne: jest.Mock }
+  let mockPublishSnapshotDataRepo: { findOne: jest.Mock }
   let mockSurveyResponseRepo: {
     find: jest.Mock
     insertOne: jest.Mock
@@ -56,7 +56,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
     service = new ServiceResponseMerge()
 
     // Mock repositories
-    mockSurveySnapshotPartialRepo = {
+    mockPublishSnapshotRepo = {
       find: jest.fn(),
       findOne: jest.fn(),
       insertOne: jest.fn(),
@@ -66,7 +66,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         transactionRollback: jest.fn(),
       },
     }
-    mockSurveySnapshotRepo = {
+    mockPublishSnapshotDataRepo = {
       findOne: jest.fn(),
     }
     const mockDataSource = {
@@ -95,8 +95,8 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
     // Mock getRepo on the service instance
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
-        surveySnapshotPartial: mockSurveySnapshotPartialRepo,
-        surveySnapshot: mockSurveySnapshotRepo,
+        publishSnapshot: mockPublishSnapshotRepo,
+        publishSnapshotData: mockPublishSnapshotDataRepo,
         surveyResponse: mockSurveyResponseRepo,
         surveyPublication: mockSurveyPublicationRepo,
         surveyParticipantAttribute: {
@@ -124,7 +124,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -137,7 +137,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -146,14 +146,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Mock publication for target snapshot
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-a',
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
       })
 
       // Step 1: Original response X in Snapshot A
       const originalResponseX = new SurveyResponse({
         _id: 'response-x',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         merge: null, // Original response
       })
@@ -162,7 +162,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const mergedResponseY = new SurveyResponse({
         _id: 'response-y',
         surveyId,
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
         answers: { Q1: 'answer' },
         merge: {
           fromSnapshotId: snapshotAId,
@@ -173,11 +173,11 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       // Mock source responses (Snapshot B contains merged response Y)
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           // Source responses from Snapshot B
           return Promise.resolve([mergedResponseY])
         }
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           // Target responses from Snapshot A
           return Promise.resolve([originalResponseX])
         }
@@ -216,7 +216,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -229,7 +229,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -238,14 +238,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Mock publication for target snapshot
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-b',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Step 1: Original response X in Snapshot A
       const originalResponseX = new SurveyResponse({
         _id: 'response-x',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         merge: null, // Original response
       })
@@ -254,7 +254,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const alreadyMergedY = new SurveyResponse({
         _id: 'response-y',
         surveyId,
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
         answers: { Q1: 'answer' },
         merge: {
           fromSnapshotId: snapshotAId,
@@ -265,11 +265,11 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       // Mock source responses (Snapshot A contains original X)
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           // Source responses from Snapshot A
           return Promise.resolve([originalResponseX])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           // Target responses from Snapshot B (already contains merged response)
           return Promise.resolve([alreadyMergedY])
         }
@@ -308,7 +308,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -321,7 +321,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -331,7 +331,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const responseX = new SurveyResponse({
         _id: 'response-x',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer-x' },
         merge: null, // Original response
       })
@@ -339,17 +339,17 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const responseY = new SurveyResponse({
         _id: 'response-y',
         surveyId,
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
         answers: { Q1: 'answer-y' },
         merge: null, // Different original response
       })
 
       // Mock source responses
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([responseX])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([responseY])
         }
         return Promise.resolve([])
@@ -358,7 +358,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Need to mock publication for this test
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-1',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Merge A → B (should allow - different responses)
@@ -392,7 +392,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -405,7 +405,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -415,7 +415,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const legacyMergedResponse = new SurveyResponse({
         _id: 'response-legacy',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         merge: {
           fromSnapshotId: snapshotBId,
@@ -426,10 +426,10 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       // Mock source and target responses
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([legacyMergedResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([])
         }
         return Promise.resolve([])
@@ -438,7 +438,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Need to mock publication for this test
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-1',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Try to merge A → B (legacy response should use _id as origResponseId)
@@ -473,7 +473,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -486,7 +486,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -495,14 +495,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Mock publication for target snapshot
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-a',
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
       })
 
       // Chain: X (A) → Y (B) → Z (C)
       const originalResponseX = new SurveyResponse({
         _id: 'response-x',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         merge: null,
       })
@@ -510,7 +510,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const responseZinC = new SurveyResponse({
         _id: 'response-z',
         surveyId,
-        snapshotId: snapshotCId,
+        publishSnapshotId: snapshotCId,
         answers: { Q1: 'answer' },
         merge: {
           fromSnapshotId: snapshotBId,
@@ -521,10 +521,10 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       // Mock responses
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotCId) {
+        if (query.publishSnapshotId === snapshotCId) {
           return Promise.resolve([responseZinC])
         }
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([originalResponseX])
         }
         return Promise.resolve([])
@@ -561,7 +561,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -574,7 +574,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -583,17 +583,17 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const sourceResponse = new SurveyResponse({
         _id: 'response-1',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         merge: null,
       })
 
       // Mock responses - target is empty
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([sourceResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([]) // Empty target
         }
         return Promise.resolve([])
@@ -602,7 +602,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Need to mock publication for this test
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-1',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Merge A → B (empty target should allow all)
@@ -636,7 +636,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -649,7 +649,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -659,7 +659,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const mergedSourceResponse = new SurveyResponse({
         _id: 'response-merged',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         merge: {
           fromSnapshotId: 'snapshot-original',
@@ -671,17 +671,17 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const originalSourceResponse = new SurveyResponse({
         _id: 'response-native',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer2' },
         merge: null, // Native response
       })
 
       // Mock responses
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([mergedSourceResponse, originalSourceResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([]) // Empty target
         }
         return Promise.resolve([])
@@ -690,7 +690,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Need to mock publication for this test
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-1',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       const createdResponses: SurveyResponse[] = []
@@ -741,7 +741,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -753,14 +753,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         },
       )
 
-      mockSurveySnapshotRepo.findOne.mockImplementation((_query: MergeQuery) =>
-        Promise.resolve({ survey: mockSurvey }),
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
+        (_query: MergeQuery) => Promise.resolve({ survey: mockSurvey }),
       )
 
       const sourceResponse = new SurveyResponse({
         _id: 'response-1',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer' },
         completed: true,
         completedAt: null, // Timestamp setting was off when this response completed
@@ -768,7 +768,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([sourceResponse])
         }
         return Promise.resolve([])
@@ -776,7 +776,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-1',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       const createdResponses: SurveyResponse[] = []
@@ -824,7 +824,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -836,9 +836,9 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         },
       )
 
-      mockSurveySnapshotRepo.findOne.mockImplementation(
-        (query: { snapshotId?: string }) => {
-          if (query.snapshotId === snapshotAId) {
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
+        (query: { publishSnapshotId?: string }) => {
+          if (query.publishSnapshotId === snapshotAId) {
             return Promise.resolve({ survey: sourceSurvey })
           }
           return Promise.resolve({ survey: targetSurvey })
@@ -848,7 +848,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const sourceResponse = new SurveyResponse({
         _id: 'response-1',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         answers: { Q1: 'answer', Q2: 'answer2' },
         completed: true,
         completedAt: new Date(),
@@ -856,7 +856,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([sourceResponse])
         }
         return Promise.resolve([])
@@ -864,7 +864,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-1',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       const createdResponses: SurveyResponse[] = []
@@ -905,7 +905,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       })
 
       // Mock snapshots exist
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -918,7 +918,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       )
 
       // Mock snapshot data
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -927,11 +927,11 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       // Mock target publication exists
       const targetPublication = {
         _id: 'publication-target',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       }
       mockSurveyPublicationRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
-          if (query.snapshotId === snapshotBId) {
+          if (query.publishSnapshotId === snapshotBId) {
             return Promise.resolve(targetPublication)
           }
           return Promise.resolve(null)
@@ -941,7 +941,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const sourceResponse = new SurveyResponse({
         _id: 'response-1',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         publicationId: 'publication-source', // Should be ignored
         answers: { Q1: 'answer' },
         merge: null,
@@ -949,10 +949,10 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       // Mock responses
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([sourceResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([]) // Empty target
         }
         return Promise.resolve([])
@@ -999,7 +999,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -1011,7 +1011,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         },
       )
 
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -1019,14 +1019,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-b',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Same participant, independent responses in each snapshot — no merge lineage
       const sourceResponse = new SurveyResponse({
         _id: 'response-source',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         participantId,
         answers: { Q1: 'answer-a' },
         merge: null,
@@ -1035,17 +1035,17 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const existingTargetResponse = new SurveyResponse({
         _id: 'response-target',
         surveyId,
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
         participantId,
         answers: { Q1: 'answer-b' },
         merge: null,
       })
 
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([sourceResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([existingTargetResponse])
         }
         return Promise.resolve([])
@@ -1081,7 +1081,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -1093,7 +1093,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         },
       )
 
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -1101,14 +1101,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-b',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Two source responses share a participantId not yet present in target
       const firstResponse = new SurveyResponse({
         _id: 'response-first',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         participantId,
         answers: { Q1: 'answer-1' },
         merge: null,
@@ -1117,17 +1117,17 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const secondResponse = new SurveyResponse({
         _id: 'response-second',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         participantId,
         answers: { Q1: 'answer-2' },
         merge: null,
       })
 
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([firstResponse, secondResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([])
         }
         return Promise.resolve([])
@@ -1161,7 +1161,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockImplementation(
+      mockPublishSnapshotRepo.findOne.mockImplementation(
         (query: MergeQuery) => {
           if (query._id === snapshotAId) {
             return Promise.resolve({ _id: snapshotAId, surveyId, projectId })
@@ -1173,7 +1173,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         },
       )
 
-      mockSurveySnapshotRepo.findOne.mockImplementation(
+      mockPublishSnapshotDataRepo.findOne.mockImplementation(
         (_query: MergeQuery) => {
           return Promise.resolve({ survey: mockSurvey })
         },
@@ -1181,14 +1181,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
 
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: 'publication-b',
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
       })
 
       // Anonymous responses (no participantId) on both sides
       const anonymousSourceResponse = new SurveyResponse({
         _id: 'response-anon-source',
         surveyId,
-        snapshotId: snapshotAId,
+        publishSnapshotId: snapshotAId,
         participantId: null,
         answers: { Q1: 'answer-a' },
         merge: null,
@@ -1197,17 +1197,17 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const anonymousTargetResponse = new SurveyResponse({
         _id: 'response-anon-target',
         surveyId,
-        snapshotId: snapshotBId,
+        publishSnapshotId: snapshotBId,
         participantId: null,
         answers: { Q1: 'answer-b' },
         merge: null,
       })
 
       mockSurveyResponseRepo.find.mockImplementation((query: MergeQuery) => {
-        if (query.snapshotId === snapshotAId) {
+        if (query.publishSnapshotId === snapshotAId) {
           return Promise.resolve([anonymousSourceResponse])
         }
-        if (query.snapshotId === snapshotBId) {
+        if (query.publishSnapshotId === snapshotBId) {
           return Promise.resolve([anonymousTargetResponse])
         }
         return Promise.resolve([])
@@ -1232,7 +1232,7 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
     test('copies responses from source publication to target publication when snapshot is unchanged', async () => {
       const surveyId = 'survey-123'
       const projectId = 'project-456'
-      const snapshotId = 'snapshot-shared'
+      const publishSnapshotId = 'snapshot-shared'
       const sourcePublicationId = 'publication-old'
       const targetPublicationId = 'publication-new'
 
@@ -1244,23 +1244,25 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockResolvedValue({
-        _id: snapshotId,
+      mockPublishSnapshotRepo.findOne.mockResolvedValue({
+        _id: publishSnapshotId,
         surveyId,
         projectId,
       })
-      mockSurveySnapshotRepo.findOne.mockResolvedValue({ survey: mockSurvey })
+      mockPublishSnapshotDataRepo.findOne.mockResolvedValue({
+        survey: mockSurvey,
+      })
       mockSurveyPublicationRepo.findOne.mockImplementation(
         (query: { _id?: string }) =>
           query._id === targetPublicationId
-            ? Promise.resolve({ _id: targetPublicationId, snapshotId })
+            ? Promise.resolve({ _id: targetPublicationId, publishSnapshotId })
             : Promise.resolve(null),
       )
 
       const oldResponse = new SurveyResponse({
         _id: 'response-old',
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId: sourcePublicationId,
         answers: { Q1: 'answer' },
         merge: null,
@@ -1288,8 +1290,8 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const result = await service.merge({
         surveyId,
         projectId,
-        targetSnapshotId: snapshotId,
-        sourceSnapshotId: snapshotId,
+        targetSnapshotId: publishSnapshotId,
+        sourceSnapshotId: publishSnapshotId,
         targetPublicationId,
         sourcePublicationId,
         aclConditions: { projectAdmin: [projectId] },
@@ -1300,14 +1302,14 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       expect(result.stats.responsesAlreadyMerged).toBe(0)
       expect(createdResponses).toHaveLength(1)
       expect(createdResponses[0].publicationId).toBe(targetPublicationId)
-      expect(createdResponses[0].snapshotId).toBe(snapshotId)
+      expect(createdResponses[0].publishSnapshotId).toBe(publishSnapshotId)
       expect(createdResponses[0].merge.origResponseId).toBe('response-old')
     })
 
     test('does not re-copy a response already merged into the target publication', async () => {
       const surveyId = 'survey-123'
       const projectId = 'project-456'
-      const snapshotId = 'snapshot-shared'
+      const publishSnapshotId = 'snapshot-shared'
       const sourcePublicationId = 'publication-old'
       const targetPublicationId = 'publication-new'
 
@@ -1319,23 +1321,25 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         ],
       })
 
-      mockSurveySnapshotPartialRepo.findOne.mockResolvedValue({
-        _id: snapshotId,
+      mockPublishSnapshotRepo.findOne.mockResolvedValue({
+        _id: publishSnapshotId,
         surveyId,
         projectId,
       })
-      mockSurveySnapshotRepo.findOne.mockResolvedValue({ survey: mockSurvey })
+      mockPublishSnapshotDataRepo.findOne.mockResolvedValue({
+        survey: mockSurvey,
+      })
       mockSurveyPublicationRepo.findOne.mockImplementation(
         (query: { _id?: string }) =>
           query._id === targetPublicationId
-            ? Promise.resolve({ _id: targetPublicationId, snapshotId })
+            ? Promise.resolve({ _id: targetPublicationId, publishSnapshotId })
             : Promise.resolve(null),
       )
 
       const oldResponse = new SurveyResponse({
         _id: 'response-old',
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId: sourcePublicationId,
         answers: { Q1: 'answer' },
         merge: null,
@@ -1346,11 +1350,11 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const alreadyCopiedResponse = new SurveyResponse({
         _id: 'response-copy-1',
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId: targetPublicationId,
         answers: { Q1: 'answer' },
         merge: {
-          fromSnapshotId: snapshotId,
+          fromSnapshotId: publishSnapshotId,
           origResponseId: 'response-old',
           at: new Date(),
         },
@@ -1369,8 +1373,8 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
       const result = await service.merge({
         surveyId,
         projectId,
-        targetSnapshotId: snapshotId,
-        sourceSnapshotId: snapshotId,
+        targetSnapshotId: publishSnapshotId,
+        sourceSnapshotId: publishSnapshotId,
         targetPublicationId,
         sourcePublicationId,
         aclConditions: { projectAdmin: [projectId] },
@@ -1384,10 +1388,10 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
     test('throws when snapshots are identical and no source publication is given', async () => {
       const surveyId = 'survey-123'
       const projectId = 'project-456'
-      const snapshotId = 'snapshot-shared'
+      const publishSnapshotId = 'snapshot-shared'
 
-      mockSurveySnapshotPartialRepo.findOne.mockResolvedValue({
-        _id: snapshotId,
+      mockPublishSnapshotRepo.findOne.mockResolvedValue({
+        _id: publishSnapshotId,
         surveyId,
         projectId,
       })
@@ -1397,8 +1401,8 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         await service.merge({
           surveyId,
           projectId,
-          targetSnapshotId: snapshotId,
-          sourceSnapshotId: snapshotId,
+          targetSnapshotId: publishSnapshotId,
+          sourceSnapshotId: publishSnapshotId,
           aclConditions: { projectAdmin: [projectId] },
           options: { dryRun: true } as MergeOptions,
         })
@@ -1415,20 +1419,20 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
     test('throws when source and target publication are the same', async () => {
       const surveyId = 'survey-123'
       const projectId = 'project-456'
-      const snapshotId = 'snapshot-shared'
+      const publishSnapshotId = 'snapshot-shared'
       const publicationId = 'publication-same'
 
-      mockSurveySnapshotPartialRepo.findOne.mockResolvedValue({
-        _id: snapshotId,
+      mockPublishSnapshotRepo.findOne.mockResolvedValue({
+        _id: publishSnapshotId,
         surveyId,
         projectId,
       })
-      mockSurveySnapshotRepo.findOne.mockResolvedValue({
+      mockPublishSnapshotDataRepo.findOne.mockResolvedValue({
         survey: new Survey({ _id: surveyId, title: { en: 'Test Survey' } }),
       })
       mockSurveyPublicationRepo.findOne.mockResolvedValue({
         _id: publicationId,
-        snapshotId,
+        publishSnapshotId,
       })
 
       let thrown: unknown
@@ -1436,8 +1440,8 @@ describe('ServiceResponseMerge - Deduplication Logic', () => {
         await service.merge({
           surveyId,
           projectId,
-          targetSnapshotId: snapshotId,
-          sourceSnapshotId: snapshotId,
+          targetSnapshotId: publishSnapshotId,
+          sourceSnapshotId: publishSnapshotId,
           targetPublicationId: publicationId,
           sourcePublicationId: publicationId,
           aclConditions: { projectAdmin: [projectId] },

@@ -11,7 +11,7 @@ describe('ServiceSurveyResponse', () => {
     deleteOne: jest.Mock
     deleteMany: jest.Mock
   }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
   let mockBulkDeleteForResponses: jest.Mock
 
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('ServiceSurveyResponse', () => {
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
 
-    mockRepoSurveySnapshot = { findOne: jest.fn().mockResolvedValue(null) }
+    mockRepoPublishSnapshotData = { findOne: jest.fn().mockResolvedValue(null) }
     mockBulkDeleteForResponses = jest.fn().mockResolvedValue(undefined)
     jest.spyOn(service, 'getService').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
@@ -42,7 +42,7 @@ describe('ServiceSurveyResponse', () => {
       const map: Record<string, unknown> = {
         surveyResponse: mockRepoSurveyResponse,
         surveyParticipant: { find: jest.fn().mockResolvedValue([]) },
-        surveySnapshot: mockRepoSurveySnapshot,
+        publishSnapshotData: mockRepoPublishSnapshotData,
       }
       return map[name] ?? {}
     }) as typeof service.getRepo)
@@ -55,7 +55,7 @@ describe('ServiceSurveyResponse', () => {
       const result = await service.create({
         response,
         surveyId: 'survey_1',
-        snapshotId: 'snapshot_1',
+        publishSnapshotId: 'snapshot_1',
         publicationId: 'publication_1',
         projectId: 'proj_1',
         aclContext: { jwt: { _id: 'user_1' } },
@@ -63,13 +63,13 @@ describe('ServiceSurveyResponse', () => {
 
       expect(mockRepoSurveyResponse.insertOne).toHaveBeenCalled()
       expect(result.surveyId).toBe('survey_1')
-      expect(result.snapshotId).toBe('snapshot_1')
+      expect(result.publishSnapshotId).toBe('snapshot_1')
       expect(result.publicationId).toBe('publication_1')
       expect(result.createdById).toBe('user_1')
     })
 
     test('anonymous survey: strips participant id and stamps sentinel timestamps', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
         survey: { access: { anonymous: true } },
       })
 
@@ -80,7 +80,7 @@ describe('ServiceSurveyResponse', () => {
           completedAt: new Date('2026-01-01'),
         },
         surveyId: 'survey_1',
-        snapshotId: 'snapshot_1',
+        publishSnapshotId: 'snapshot_1',
         projectId: 'proj_1',
         aclContext: { jwt: { _id: 'user_1' } },
       })
@@ -100,7 +100,7 @@ describe('ServiceSurveyResponse', () => {
       const result = await service.create({
         response: { answers: { q1: 'a' } },
         surveyId: 'survey_1',
-        snapshotId: 'snapshot_1',
+        publishSnapshotId: 'snapshot_1',
         projectId: 'proj_1',
         aclContext: { jwt: { _id: 'user_1' } },
       })
@@ -114,7 +114,7 @@ describe('ServiceSurveyResponse', () => {
       const result = await service.create({
         response: { answers: { q1: 'a' }, completedAt: new Date('2026-01-01') },
         surveyId: 'survey_1',
-        snapshotId: 'snapshot_1',
+        publishSnapshotId: 'snapshot_1',
         projectId: 'proj_1',
         aclContext: { jwt: { _id: 'user_1' } },
       })
@@ -161,7 +161,7 @@ describe('ServiceSurveyResponse', () => {
       const response = {
         _id: 'attacker-id',
         surveyId: 'attacker-survey',
-        snapshotId: 'attacker-snapshot',
+        publishSnapshotId: 'attacker-snapshot',
         projectId: 'attacker-project',
         createdAt: new Date('2020-01-01'),
         answers: { q1: 'edited' },
@@ -177,7 +177,7 @@ describe('ServiceSurveyResponse', () => {
       const setArg = mockRepoSurveyResponse.updateOne.mock.calls[0][1].$set
       expect(setArg._id).toBeUndefined()
       expect(setArg.surveyId).toBeUndefined()
-      expect(setArg.snapshotId).toBeUndefined()
+      expect(setArg.publishSnapshotId).toBeUndefined()
       expect(setArg.createdAt).toBeUndefined()
       expect(setArg.updatedAt).toBeInstanceOf(Date)
       expect(setArg.answers).toEqual({ q1: 'edited' })
@@ -201,9 +201,9 @@ describe('ServiceSurveyResponse', () => {
     test('anonymous survey: nulls the participant id and uses the sentinel updatedAt', async () => {
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         _id: 'resp_1',
-        snapshotId: 'snapshot_1',
+        publishSnapshotId: 'snapshot_1',
       })
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
         survey: { access: { anonymous: true } },
       })
 
@@ -313,7 +313,7 @@ describe('ServiceSurveyResponse', () => {
       const result = await service.getForParticipant({
         aclContext: {
           surveyId: 'survey_1',
-          snapshotId: 'snapshot_1',
+          publishSnapshotId: 'snapshot_1',
           projectId: 'proj_1',
           participantId: 'participant_1',
         },
@@ -328,7 +328,7 @@ describe('ServiceSurveyResponse', () => {
       const result = await service.getForParticipant({
         aclContext: {
           surveyId: 'survey_1',
-          snapshotId: 'snapshot_1',
+          publishSnapshotId: 'snapshot_1',
           projectId: 'proj_1',
           participantId: 'participant_1',
         },
@@ -347,7 +347,7 @@ describe('ServiceSurveyResponse', () => {
     test('completed filter alone sets the OR condition directly on the query', async () => {
       await service.getAll({
         surveyId: 'survey_1',
-        snapshotId: undefined,
+        publishSnapshotId: undefined,
         publicationId: undefined,
         projectId: 'proj_1',
         completed: 'completed',
@@ -369,7 +369,7 @@ describe('ServiceSurveyResponse', () => {
     test('search filter alone sets the OR condition directly on the query', async () => {
       await service.getAll({
         surveyId: 'survey_1',
-        snapshotId: undefined,
+        publishSnapshotId: undefined,
         publicationId: undefined,
         projectId: 'proj_1',
         completed: undefined,
@@ -388,7 +388,7 @@ describe('ServiceSurveyResponse', () => {
     test('a search of only spaces adds no condition', async () => {
       await service.getAll({
         surveyId: 'survey_1',
-        snapshotId: undefined,
+        publishSnapshotId: undefined,
         publicationId: undefined,
         projectId: 'proj_1',
         completed: undefined,
@@ -407,7 +407,7 @@ describe('ServiceSurveyResponse', () => {
     test('completed + search together combine via $and instead of colliding on $or', async () => {
       await service.getAll({
         surveyId: 'survey_1',
-        snapshotId: undefined,
+        publishSnapshotId: undefined,
         publicationId: undefined,
         projectId: 'proj_1',
         completed: 'completed',
@@ -430,7 +430,7 @@ describe('ServiceSurveyResponse', () => {
     test('merged filter coexists with the completed+search $and combination', async () => {
       await service.getAll({
         surveyId: 'survey_1',
-        snapshotId: undefined,
+        publishSnapshotId: undefined,
         publicationId: undefined,
         projectId: 'proj_1',
         completed: 'completed',

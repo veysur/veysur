@@ -29,7 +29,7 @@
   "error.invalidToken": "Token inválido",
   "error.invalidCredentials": "Credenciais inválidas",
   "error.registrationNotOpen": "O registo não está aberto para este inquérito",
-  "error.surveySnapshotNotFound": "Momento do inquérito não encontrado",
+  "error.publishSnapshotNotFound": "Momento do inquérito não encontrado",
   "error.registrationSuccessful": "Registo concluído com sucesso. Verifique o seu e-mail para o link do inquérito.",
   "error.authenticationFailed": "Falha na autenticação",
   "error.loadAnswersFailed": "Falha ao carregar as suas respostas anteriores",

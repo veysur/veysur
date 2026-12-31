@@ -9,7 +9,7 @@ describe('SchemaSurveyResponse', () => {
   const baseObject = (): Record<string, unknown> => ({
     _id: 'response1',
     surveyId: 'survey1',
-    snapshotId: 'snapshot1',
+    publishSnapshotId: 'snapshot1',
     answers: {},
   })
 

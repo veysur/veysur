@@ -116,7 +116,7 @@ the hook awaits it before considering the persist complete:
 
 ```typescript
 onPersistSuccess: async () => {
-  await queryClient.invalidateQueries({ queryKey: ['surveySnapshot', 'compare', surveyId] })
+  await queryClient.invalidateQueries({ queryKey: ['publishSnapshotData', 'compare', surveyId] })
 },
 ```
 

@@ -14,18 +14,18 @@ import { useSurveyResponseDelete } from './hook'
 type Props = {
   response: SurveyResponse
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
 }
 
 export const SurveyResponseActionDropdown: React.FC<Props> = ({
   response,
   surveyId,
-  snapshotId,
+  publishSnapshotId,
 }) => {
   const { showFlashMessage } = useFlashMessage()
   const { surveyResponseDelete } = useSurveyResponseDelete(
     surveyId,
-    snapshotId,
+    publishSnapshotId,
     response.publicationId,
   )
 

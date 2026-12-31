@@ -5,6 +5,7 @@ import { ServerErrorBadRequest } from '@datacapy/server'
 import { EntityEmbeddedFileManifestEntry } from '../../EntityHandlerInterface'
 import { FormatHandlerInterface } from '../../format/FormatHandlerInterface'
 import { ArchiveReader } from '../../format/ArchiveReader'
+import { readSurveyVersions } from '../util/surveyVersionArchive'
 import { VsstParsedBundle } from './types'
 
 type SurveyData = VsstParsedBundle['surveyData']
@@ -87,6 +88,11 @@ export class VsstImportParser {
         'templates/',
       )
 
-    return { surveyData, embeddedFileEntries, parsedData: reader }
+    return {
+      surveyData,
+      embeddedFileEntries,
+      versions: readSurveyVersions(reader),
+      parsedData: reader,
+    }
   }
 }

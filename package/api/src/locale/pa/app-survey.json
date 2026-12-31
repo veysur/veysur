@@ -29,7 +29,7 @@
   "error.invalidToken": "ਅਵੈਧ ਟੋਕਨ",
   "error.invalidCredentials": "ਅਵੈਧ ਪ੍ਰਮਾਣ ਪੱਤਰ",
   "error.registrationNotOpen": "ਇਸ ਸਰਵੇਖਣ ਲਈ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਖੁੱਲ੍ਹੀ ਨਹੀਂ ਹੈ",
-  "error.surveySnapshotNotFound": "ਸਰਵੇਖਣ ਸਨੈਪਸ਼ਾਟ ਨਹੀਂ ਮਿਲਿਆ",
+  "error.publishSnapshotNotFound": "ਸਰਵੇਖਣ ਸਨੈਪਸ਼ਾਟ ਨਹੀਂ ਮਿਲਿਆ",
   "error.registrationSuccessful": "ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸਫਲ ਹੋਈ। ਸਰਵੇਖਣ ਲਿੰਕ ਲਈ ਆਪਣੀ ਈਮੇਲ ਚੈੱਕ ਕਰੋ।",
   "error.authenticationFailed": "ਪ੍ਰਮਾਣੀਕਰਨ ਅਸਫਲ ਹੋਇਆ",
   "error.loadAnswersFailed": "ਤੁਹਾਡੇ ਪਿਛਲੇ ਜਵਾਬ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫਲ",

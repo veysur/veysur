@@ -1,5 +1,9 @@
 import {
   SurveyLanguageData,
+  SurveyVersionKind,
+  SurveyVersionLanguageRecord,
+  SurveyVersionParticipantAttributeLanguageRecord,
+  SurveyVersionParticipantAttributeRecord,
   ImportSurveyEntity,
   ImportSectionEntity,
   ImportElementEntity,
@@ -10,6 +14,38 @@ import {
   EntityParsedData,
 } from '../../EntityHandlerInterface'
 import { FileResolution } from '../SurveyPublicationEntityHandler/types'
+
+export type SurveyVersionArchiveRecord = {
+  _id: string
+  kind: SurveyVersionKind
+  pinned?: boolean
+  label: string | null
+  notes: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  closedAt?: Date | string | null
+  sourceVersionId?: string | null
+  provenance?: {
+    source: 'agent' | 'automation'
+    provider?: string | null
+    model?: string | null
+  } | null
+  data: {
+    survey: Record<string, unknown>
+    languages?: SurveyVersionLanguageRecord[]
+    participantAttribute?: SurveyVersionParticipantAttributeRecord | null
+    participantAttributeLanguages?: SurveyVersionParticipantAttributeLanguageRecord[]
+  }
+}
+
+export type ImportedSurveyVersion = Omit<SurveyVersionArchiveRecord, 'data'> & {
+  data: {
+    survey: Record<string, unknown>
+    languages: SurveyVersionLanguageRecord[]
+    participantAttribute: SurveyVersionParticipantAttributeRecord | null
+    participantAttributeLanguages: SurveyVersionParticipantAttributeLanguageRecord[]
+  }
+}
 
 export type VsstParticipantAttribute = {
   name: string
@@ -42,6 +78,7 @@ export type VsstParsedBundle = {
     emailTemplates?: EmailTemplateEntry[]
   }
   embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
+  versions?: ImportedSurveyVersion[]
   parsedData: EntityParsedData
 }
 
@@ -82,6 +119,7 @@ export type VsstResolvedContext = {
   parsedData: EntityParsedData
   fileResolutions: FileResolution[]
   imageSetIdMap: Record<string, string>
+  versions?: ImportedSurveyVersion[]
 }
 
 export { FileResolution }

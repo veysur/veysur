@@ -41,7 +41,7 @@ export class ServiceSurveyCompletionEmail extends Service {
   }: {
     projectId: string
     surveyId: string
-    snapshotId: string
+    publishSnapshotId: string
     participantId?: string
     sessionId?: string
     response: { answers?: Record<string, unknown> }

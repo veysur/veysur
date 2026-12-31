@@ -1,8 +1,8 @@
 import type {
   RepoSurveyResponse,
   RepoSurveyPublication,
-  RepoSurveySnapshot,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshot,
   RepoSurvey,
   RepoSurveyParticipant,
   RepoSurveyElement,
@@ -27,7 +27,7 @@ describe('SurveyPublicationEntityHandler.estimateExportSize', () => {
 
   let mockRepoSurveyResponse: { count: jest.Mock }
   let mockRepoSurveyPublication: { find: jest.Mock; findOne: jest.Mock }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
   let mockRepoFile: { findOne: jest.Mock; find: jest.Mock }
   let handler: SurveyPublicationEntityHandler
 
@@ -37,14 +37,14 @@ describe('SurveyPublicationEntityHandler.estimateExportSize', () => {
       find: jest.fn().mockResolvedValue([]),
       findOne: jest.fn(),
     }
-    mockRepoSurveySnapshot = { findOne: jest.fn() }
+    mockRepoPublishSnapshotData = { findOne: jest.fn() }
     mockRepoFile = { findOne: jest.fn(), find: jest.fn() }
 
     handler = new SurveyPublicationEntityHandler(
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
       mockRepoSurveyPublication as unknown as RepoSurveyPublication,
-      mockRepoSurveySnapshot as unknown as RepoSurveySnapshot,
-      {} as RepoSurveySnapshotPartial,
+      mockRepoPublishSnapshotData as unknown as RepoPublishSnapshotData,
+      {} as RepoPublishSnapshot,
       {} as RepoSurvey,
       {} as RepoSurveyParticipant,
       {} as RepoSurveyElement,
@@ -59,9 +59,9 @@ describe('SurveyPublicationEntityHandler.estimateExportSize', () => {
     mockRepoSurveyResponse.count.mockResolvedValue(5)
     mockRepoSurveyPublication.findOne.mockResolvedValue({
       _id: 'pub-1',
-      snapshotId: 'snap-1',
+      publishSnapshotId: 'snap-1',
     })
-    mockRepoSurveySnapshot.findOne.mockResolvedValue({
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue({
       survey: { elements: { questionList: () => [] } },
     })
 
@@ -81,17 +81,17 @@ describe('SurveyPublicationEntityHandler.estimateExportSize', () => {
     ])
     mockRepoSurveyPublication.findOne.mockImplementation(
       ({ _id }: { _id: string }) =>
-        Promise.resolve({ _id, snapshotId: `snap-${_id}` }),
+        Promise.resolve({ _id, publishSnapshotId: `snap-${_id}` }),
     )
-    mockRepoSurveySnapshot.findOne.mockImplementation(
-      ({ snapshotId }: { snapshotId: string }) =>
+    mockRepoPublishSnapshotData.findOne.mockImplementation(
+      ({ publishSnapshotId }: { publishSnapshotId: string }) =>
         Promise.resolve({
           survey: {
             elements: {
               questionList: () => [
                 {
                   answerOptions: [
-                    { image: { en: { fileId: `file-${snapshotId}` } } },
+                    { image: { en: { fileId: `file-${publishSnapshotId}` } } },
                   ],
                 },
               ],

@@ -29,7 +29,7 @@
   "error.invalidToken": "Jeton invalide",
   "error.invalidCredentials": "Identifiants invalides",
   "error.registrationNotOpen": "Les inscriptions ne sont pas ouvertes pour ce sondage",
-  "error.surveySnapshotNotFound": "Instantané du sondage introuvable",
+  "error.publishSnapshotNotFound": "Instantané du sondage introuvable",
   "error.registrationSuccessful": "Inscription réussie. Consultez votre e-mail pour obtenir le lien du sondage.",
   "error.authenticationFailed": "Échec de l'authentification",
   "error.loadAnswersFailed": "Échec du chargement de vos réponses précédentes",

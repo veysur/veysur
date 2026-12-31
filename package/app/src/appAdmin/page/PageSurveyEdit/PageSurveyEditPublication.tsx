@@ -18,7 +18,7 @@ import {
   useSurveyEditorStore,
 } from 'appAdmin/component/SurveyEditor'
 import { SurveyEditorPublish } from 'appAdmin/component/SurveyEditorPublish'
-import { useSurveySnapshotList } from 'appAdmin/component/SurveySnapshot'
+import { usePublishSnapshotList } from 'appAdmin/component/PublishSnapshot'
 import {
   usePublicationList,
   usePublicationDeleteMany,
@@ -47,7 +47,7 @@ export const PageSurveyEditPublication: React.FC = () => {
     suffix: 'Veysur Admin',
   })
 
-  const { snapshots } = useSurveySnapshotList({
+  const { snapshots } = usePublishSnapshotList({
     surveyId: survey?._id,
   })
 
@@ -102,14 +102,16 @@ export const PageSurveyEditPublication: React.FC = () => {
       render: (publication) => publication._id.slice(-8),
     },
     {
-      key: 'snapshotId',
+      key: 'publishSnapshotId',
       title: 'Snapshot ID',
       render: (publication) => {
-        const snapshot = snapshots.find((s) => s._id === publication.snapshotId)
+        const snapshot = snapshots.find(
+          (s) => s._id === publication.publishSnapshotId,
+        )
         const snapshotLabel = snapshot?.label ? ` (${snapshot.label})` : ''
         return (
           <span>
-            {publication.snapshotId.slice(-8)}
+            {publication.publishSnapshotId.slice(-8)}
             {snapshotLabel && (
               <span className="text-muted-foreground ml-1">
                 {snapshotLabel}

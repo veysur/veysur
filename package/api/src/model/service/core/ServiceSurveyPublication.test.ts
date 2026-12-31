@@ -167,7 +167,7 @@ describe('ServicePublication.publish — snapshot settings resolution', () => {
     const repoSurveyLanguage = {
       find: jest.fn().mockResolvedValue([]),
     }
-    const repoSurveyLanguageSnapshot = {
+    const repoPublishSnapshotLanguage = {
       insertOne: jest.fn().mockResolvedValue(undefined),
     }
     const repoSurveyParticipantAttribute = {
@@ -176,23 +176,21 @@ describe('ServicePublication.publish — snapshot settings resolution', () => {
     const repoSurveyParticipantAttributeLanguage = {
       find: jest.fn().mockResolvedValue([]),
     }
-    const repoSurveyParticipantAttributeSnapshot = {
+    const repoPublishSnapshotParticipantAttribute = {
       insertOne: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveyParticipantAttributeLanguageSnapshot = {
+    const repoPublishSnapshotParticipantAttributeLanguage = {
       insertOne: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveySnapshotPartial = {
+    const repoPublishSnapshot = {
       findOne: jest.fn().mockResolvedValue(null),
       insertOne: jest.fn().mockResolvedValue(undefined),
       getDataSource: jest.fn().mockResolvedValue(mockDataSource),
       releaseDataSource: jest.fn(),
       transaction: jest.fn(),
     }
-    repoSurveySnapshotPartial.transaction = mockRepoTransaction(
-      repoSurveySnapshotPartial,
-    )
-    const repoSurveySnapshot = {
+    repoPublishSnapshot.transaction = mockRepoTransaction(repoPublishSnapshot)
+    const repoPublishSnapshotData = {
       insertOne: jest.fn().mockImplementation((data) => {
         snapshotInsertCapture = data
         return Promise.resolve(undefined)
@@ -212,16 +210,16 @@ describe('ServicePublication.publish — snapshot settings resolution', () => {
         survey: repoSurvey,
         settingSurvey: repoSettingSurvey,
         surveyLanguage: repoSurveyLanguage,
-        surveyLanguageSnapshot: repoSurveyLanguageSnapshot,
+        publishSnapshotLanguage: repoPublishSnapshotLanguage,
         surveyParticipantAttribute: repoSurveyParticipantAttribute,
         surveyParticipantAttributeLanguage:
           repoSurveyParticipantAttributeLanguage,
-        surveyParticipantAttributeSnapshot:
-          repoSurveyParticipantAttributeSnapshot,
-        surveyParticipantAttributeLanguageSnapshot:
-          repoSurveyParticipantAttributeLanguageSnapshot,
-        surveySnapshotPartial: repoSurveySnapshotPartial,
-        surveySnapshot: repoSurveySnapshot,
+        publishSnapshotParticipantAttribute:
+          repoPublishSnapshotParticipantAttribute,
+        publishSnapshotParticipantAttributeLanguage:
+          repoPublishSnapshotParticipantAttributeLanguage,
+        publishSnapshot: repoPublishSnapshot,
+        publishSnapshotData: repoPublishSnapshotData,
         surveyPublication: repoSurveyPublication,
         file: repoFile,
       }
@@ -236,7 +234,7 @@ describe('ServicePublication.publish — snapshot settings resolution', () => {
 
     jest.spyOn(service, 'getService').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
-        surveySnapshot: mockSnapshotService,
+        publishSnapshot: mockSnapshotService,
         eventLog: mockEventLog,
       }
       return map[name] ?? {}
@@ -294,7 +292,7 @@ describe('ServicePublication.publish — snapshot settings resolution', () => {
   })
 
   test('creates the snapshot again when a deadlock rolls the first attempt back', async () => {
-    const repoPartial = service.getRepo('surveySnapshotPartial') as unknown as {
+    const repoPartial = service.getRepo('publishSnapshot') as unknown as {
       transaction: jest.Mock
     }
     const transactionOnce = repoPartial.transaction
@@ -313,7 +311,7 @@ describe('ServicePublication.publish — snapshot settings resolution', () => {
 
     await service.publish(publishArgs)
 
-    const repoSnapshot = service.getRepo('surveySnapshot') as unknown as {
+    const repoSnapshot = service.getRepo('publishSnapshotData') as unknown as {
       insertOne: jest.Mock
     }
     expect(repoSnapshot.insertOne).toHaveBeenCalledTimes(2)
@@ -428,7 +426,7 @@ describe('ServicePublication.deleteMany', () => {
     _id: 'publication-1',
     surveyId: 'survey-1',
     projectId: 'project-1',
-    snapshotId: 'snapshot-1',
+    publishSnapshotId: 'snapshot-1',
     stoppedAt: null,
     ...overrides,
   })
@@ -452,19 +450,19 @@ describe('ServicePublication.deleteMany', () => {
       find: jest.fn().mockResolvedValue([{ _id: 'response-1' }]),
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveySnapshotPartial = {
+    const repoPublishSnapshot = {
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveySnapshot = {
+    const repoPublishSnapshotData = {
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveyLanguageSnapshot = {
+    const repoPublishSnapshotLanguage = {
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveyParticipantAttributeSnapshot = {
+    const repoPublishSnapshotParticipantAttribute = {
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
-    const repoSurveyParticipantAttributeLanguageSnapshot = {
+    const repoPublishSnapshotParticipantAttributeLanguage = {
       deleteMany: jest.fn().mockResolvedValue(undefined),
     }
 
@@ -472,13 +470,13 @@ describe('ServicePublication.deleteMany', () => {
       const map: Record<string, unknown> = {
         surveyPublication: repoPublication,
         surveyResponse: repoSurveyResponse,
-        surveySnapshotPartial: repoSurveySnapshotPartial,
-        surveySnapshot: repoSurveySnapshot,
-        surveyLanguageSnapshot: repoSurveyLanguageSnapshot,
-        surveyParticipantAttributeSnapshot:
-          repoSurveyParticipantAttributeSnapshot,
-        surveyParticipantAttributeLanguageSnapshot:
-          repoSurveyParticipantAttributeLanguageSnapshot,
+        publishSnapshot: repoPublishSnapshot,
+        publishSnapshotData: repoPublishSnapshotData,
+        publishSnapshotLanguage: repoPublishSnapshotLanguage,
+        publishSnapshotParticipantAttribute:
+          repoPublishSnapshotParticipantAttribute,
+        publishSnapshotParticipantAttributeLanguage:
+          repoPublishSnapshotParticipantAttributeLanguage,
       }
       return map[name] ?? {}
     }) as typeof service.getRepo)
@@ -598,7 +596,7 @@ describe('ServicePublication.deleteMany', () => {
     expect(mockEmbedRemoveSnapshots).toHaveBeenCalledWith({
       surveyId: 'survey-1',
       projectId: 'project-1',
-      snapshotIds: [expect.any(String)],
+      publishSnapshotIds: [expect.any(String)],
     })
     expect(participantCache.invalidateSurvey).toHaveBeenCalledWith(
       'project-1',
@@ -630,7 +628,7 @@ describe('ServicePublication.deleteMany', () => {
     expect(mockEmbedRemoveSnapshots).toHaveBeenCalledWith({
       surveyId: 'survey-1',
       projectId: 'project-1',
-      snapshotIds: [expect.any(String)],
+      publishSnapshotIds: [expect.any(String)],
     })
     expect(mockEmbedRefresh).not.toHaveBeenCalled()
   })
@@ -666,7 +664,7 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
   let survey: Survey
   let settingSurvey: SettingSurvey
   let repoPublication: { findOne: jest.Mock }
-  let repoSurveySnapshotPartial: { findOne: jest.Mock }
+  let repoPublishSnapshot: { findOne: jest.Mock }
 
   const hasUnpublishedChangesArgs = {
     surveyId: 'survey-1',
@@ -682,7 +680,7 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
     settingSurvey = makeSettingSurvey()
 
     repoPublication = { findOne: jest.fn() }
-    repoSurveySnapshotPartial = { findOne: jest.fn() }
+    repoPublishSnapshot = { findOne: jest.fn() }
 
     const repoSurvey = { findOne: jest.fn().mockResolvedValue(survey) }
     const repoSettingSurvey = {
@@ -699,7 +697,7 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
         surveyPublication: repoPublication,
-        surveySnapshotPartial: repoSurveySnapshotPartial,
+        publishSnapshot: repoPublishSnapshot,
         survey: repoSurvey,
         settingSurvey: repoSettingSurvey,
         surveyLanguage: repoSurveyLanguage,
@@ -719,12 +717,14 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
     )
 
     expect(result).toEqual({ hasChanges: false })
-    expect(repoSurveySnapshotPartial.findOne).not.toHaveBeenCalled()
+    expect(repoPublishSnapshot.findOne).not.toHaveBeenCalled()
   })
 
   test('returns false when the snapshot record is missing (orphaned publication)', async () => {
-    repoPublication.findOne.mockResolvedValue({ snapshotId: 'snapshot-1' })
-    repoSurveySnapshotPartial.findOne.mockResolvedValue(null)
+    repoPublication.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot-1',
+    })
+    repoPublishSnapshot.findOne.mockResolvedValue(null)
 
     const result = await service.hasUnpublishedChanges(
       hasUnpublishedChangesArgs,
@@ -734,7 +734,9 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
   })
 
   test('returns false when the live survey hash matches the published snapshot hash', async () => {
-    repoPublication.findOne.mockResolvedValue({ snapshotId: 'snapshot-1' })
+    repoPublication.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot-1',
+    })
 
     // Compute the real hash the service would produce for this survey/settings,
     // by calling the private helper directly, so the snapshot's stored hash
@@ -751,7 +753,7 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
       }
     ).computeContentHash(survey, settingSurvey, [], null, [])
 
-    repoSurveySnapshotPartial.findOne.mockResolvedValue({ contentHash })
+    repoPublishSnapshot.findOne.mockResolvedValue({ contentHash })
 
     const result = await service.hasUnpublishedChanges(
       hasUnpublishedChangesArgs,
@@ -761,8 +763,10 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
   })
 
   test('returns true when the live survey hash differs from the published snapshot hash', async () => {
-    repoPublication.findOne.mockResolvedValue({ snapshotId: 'snapshot-1' })
-    repoSurveySnapshotPartial.findOne.mockResolvedValue({
+    repoPublication.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot-1',
+    })
+    repoPublishSnapshot.findOne.mockResolvedValue({
       contentHash: 'stale-hash-from-a-previous-publish',
     })
 
@@ -803,8 +807,10 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
       }
     ).computeContentHash(survey.applySortOrder(), settingSurvey, [], null, [])
 
-    repoPublication.findOne.mockResolvedValue({ snapshotId: 'snapshot-1' })
-    repoSurveySnapshotPartial.findOne.mockResolvedValue({
+    repoPublication.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot-1',
+    })
+    repoPublishSnapshot.findOne.mockResolvedValue({
       contentHash: publishedHash,
     })
 
@@ -848,8 +854,10 @@ describe('ServicePublication.hasUnpublishedChanges', () => {
     survey.elementIds = ['q2', 'q1']
     survey.elementIds = ['q1', 'q2']
 
-    repoPublication.findOne.mockResolvedValue({ snapshotId: 'snapshot-1' })
-    repoSurveySnapshotPartial.findOne.mockResolvedValue({
+    repoPublication.findOne.mockResolvedValue({
+      publishSnapshotId: 'snapshot-1',
+    })
+    repoPublishSnapshot.findOne.mockResolvedValue({
       contentHash: publishedHash,
     })
 

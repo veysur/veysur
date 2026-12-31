@@ -11,7 +11,7 @@ import {
 
 export interface StatsQueryParams {
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
   publicationId?: string
   completed?: CompletionStatusFilter
   startDate?: string
@@ -34,7 +34,7 @@ export class StatsQueryBuilder {
   ): Promise<StatsQueryResult> {
     const {
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       publicationId,
       completed,
       startDate,
@@ -46,7 +46,7 @@ export class StatsQueryBuilder {
 
     const query: Record<string, unknown> = {
       surveyId,
-      snapshotId,
+      publishSnapshotId,
     }
 
     if (publicationId) {

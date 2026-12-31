@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 export interface Publication {
   _id: string
-  snapshotId: string
+  publishSnapshotId: string
 }
 
 export interface UseResponseFilterProps {
@@ -28,7 +28,7 @@ export const useResponseFilter = ({
   const getSnapshotIdForData = (): string => {
     return (
       publications.find((p) => p._id === actualSelectedPublicationId)
-        ?.snapshotId || ''
+        ?.publishSnapshotId || ''
     )
   }
 

@@ -29,7 +29,7 @@
   "error.invalidToken": "Ungültiges Token",
   "error.invalidCredentials": "Ungültige Anmeldedaten",
   "error.registrationNotOpen": "Die Registrierung für diese Umfrage ist nicht geöffnet",
-  "error.surveySnapshotNotFound": "Umfrage-Snapshot nicht gefunden",
+  "error.publishSnapshotNotFound": "Umfrage-Snapshot nicht gefunden",
   "error.registrationSuccessful": "Registrierung erfolgreich. Prüfen Sie Ihre E-Mails auf den Umfragelink.",
   "error.authenticationFailed": "Authentifizierung fehlgeschlagen",
   "error.loadAnswersFailed": "Ihre bisherigen Antworten konnten nicht geladen werden",

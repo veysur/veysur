@@ -209,7 +209,7 @@ export const useResponseTableColumns = ({
           <SurveyResponseActionDropdown
             response={response}
             surveyId={surveyId}
-            snapshotId={selectedSnapshotId}
+            publishSnapshotId={selectedSnapshotId}
           />
         ),
         className: 'action-menu text-end py-0.5',

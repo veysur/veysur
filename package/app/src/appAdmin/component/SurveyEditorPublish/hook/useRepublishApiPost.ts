@@ -13,7 +13,7 @@ type Props = {
 }
 
 type RepublishParams = {
-  snapshotId: string
+  publishSnapshotId: string
   label?: string | null
   notes?: string | null
 }
@@ -31,7 +31,7 @@ export function useRepublishApiPost({ surveyId }: Props) {
       }
       const response = await getPublicationApi().republish(
         surveyId,
-        params.snapshotId,
+        params.publishSnapshotId,
         params.label,
         params.notes,
       )

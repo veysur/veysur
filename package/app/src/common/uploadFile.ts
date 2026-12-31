@@ -282,7 +282,7 @@ export interface SurveyParticipantUploadResult {
 
 /**
  * Upload a file as the answer to a `fileUpload` survey question.
- * `surveyId`, `snapshotId` and the caller's own in-progress response are all
+ * `surveyId`, `publishSnapshotId` and the caller's own in-progress response are all
  * resolved server-side from the participant JWT (`authToken`) — this
  * function only names the question and the file being answered with.
  *

@@ -83,7 +83,7 @@ describe('surveyResponse endpoint config', () => {
               required: false,
               src: 'query',
             },
-            snapshotId: {
+            publishSnapshotId: {
               required: false,
               src: 'query',
             },
@@ -151,7 +151,7 @@ describe('surveyResponse endpoint config', () => {
               required: true,
               src: 'body',
             },
-            snapshotId: {
+            publishSnapshotId: {
               required: true,
               src: 'param',
             },
@@ -163,7 +163,7 @@ describe('surveyResponse endpoint config', () => {
           enable: true,
           errors: {},
           method: 'create',
-          path: '/:surveyId/:snapshotId',
+          path: '/:surveyId/:publishSnapshotId',
           verbs: ['post'],
         },
         update: {

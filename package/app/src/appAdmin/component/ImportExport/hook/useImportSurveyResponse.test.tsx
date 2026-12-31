@@ -59,7 +59,7 @@ describe('useImportSurveyResponse', () => {
       file: new File(['a'], 'a.csv'),
       surveyId,
       publicationId: 'publication-1',
-      snapshotId: 'snapshot-1',
+      publishSnapshotId: 'snapshot-1',
     })
 
     await waitFor(() => {
@@ -96,7 +96,7 @@ describe('useImportSurveyResponse', () => {
       file: new File(['a'], 'a.csv'),
       surveyId,
       publicationId: 'publication-1',
-      snapshotId: 'snapshot-1',
+      publishSnapshotId: 'snapshot-1',
     })
 
     await waitFor(() => {

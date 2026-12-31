@@ -24,7 +24,7 @@ import {
   RepoSurvey,
   RepoSurveyParticipant,
   RepoSurveyResponse,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshot,
   RepoSurveyPublication,
   ServiceProject,
 } from 'model'
@@ -85,9 +85,8 @@ export class ServiceAuthParticipant extends Service {
     })
     const repoPublication =
       this.getRepo<RepoSurveyPublication>('surveyPublication')
-    const repoSurveySnapshot = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    )
+    const repoPublishSnapshotData =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
 
     const { publication, snapshot } = await this.getParticipantCache().getLive(
       projectId,
@@ -109,9 +108,9 @@ export class ServiceAuthParticipant extends Service {
           })
         }
 
-        const snapshot = await repoSurveySnapshot.findOne(
+        const snapshot = await repoPublishSnapshotData.findOne(
           {
-            _id: publication.snapshotId,
+            _id: publication.publishSnapshotId,
           },
           { context },
         )
@@ -119,7 +118,7 @@ export class ServiceAuthParticipant extends Service {
         if (!snapshot) {
           throw new ServerErrorNotFound({
             ref: ERROR_SNAPSHOT_NOT_FOUND,
-            key: 'error.surveySnapshotNotFound',
+            key: 'error.publishSnapshotNotFound',
             userMessage: 'Survey snapshot not found',
           })
         }
@@ -185,7 +184,7 @@ export class ServiceAuthParticipant extends Service {
         const jwtParticipant = new JwtParticipant({
           participantId: null,
           surveyId,
-          snapshotId: snapshot._id,
+          publishSnapshotId: snapshot._id,
           publicationId: publication._id,
           projectId,
           ...this.botClaims(botProtection, false),
@@ -258,16 +257,19 @@ export class ServiceAuthParticipant extends Service {
       !!existingResponse &&
       Object.keys(existingResponse.answers ?? {}).length > 0
 
-    if (hasPartialAnswers && existingResponse.snapshotId !== snapshot._id) {
-      const originalSnapshot = await repoSurveySnapshot.findOne(
-        { _id: existingResponse.snapshotId },
+    if (
+      hasPartialAnswers &&
+      existingResponse.publishSnapshotId !== snapshot._id
+    ) {
+      const originalSnapshot = await repoPublishSnapshotData.findOne(
+        { _id: existingResponse.publishSnapshotId },
         { context },
       )
 
       if (originalSnapshot) {
         // Original snapshot still exists — resume against it, even though it
         // is no longer the live publication.
-        resumeSnapshotId = existingResponse.snapshotId
+        resumeSnapshotId = existingResponse.publishSnapshotId
         resumePublicationId = existingResponse.publicationId
       } else {
         // Original snapshot was deleted mid-survey — there is nowhere to
@@ -290,7 +292,7 @@ export class ServiceAuthParticipant extends Service {
       // sessionId is the only identifier that reaches the response layer.
       participantId: survey.access.anonymous ? null : participant._id,
       surveyId,
-      snapshotId: resumeSnapshotId,
+      publishSnapshotId: resumeSnapshotId,
       publicationId: resumePublicationId,
       projectId,
     })
@@ -337,7 +339,10 @@ export class ServiceAuthParticipant extends Service {
     const context = DataSourceContext.fromDataSources({
       project: { lookupKey: projectId },
     })
-    const survey = await this.loadSnapshotSurvey(aclContext.snapshotId, context)
+    const survey = await this.loadSnapshotSurvey(
+      aclContext.publishSnapshotId,
+      context,
+    )
     const botProtection = this.getBotProtectionService()
     const verified = await botProtection.verify({
       setting: await this.loadProjectBotProtection(projectId, context, true),
@@ -358,7 +363,7 @@ export class ServiceAuthParticipant extends Service {
       participantId: aclContext.participantId,
       sessionId: aclContext.sessionId,
       surveyId,
-      snapshotId: aclContext.snapshotId,
+      publishSnapshotId: aclContext.publishSnapshotId,
       publicationId: aclContext.publicationId,
       projectId,
       botRequired: true,
@@ -400,12 +405,12 @@ export class ServiceAuthParticipant extends Service {
   }
 
   private async loadSnapshotSurvey(
-    snapshotId: string,
+    publishSnapshotId: string,
     context: DataSourceContext,
   ): Promise<Survey | undefined> {
-    const snapshot = await this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    ).findOne({ _id: snapshotId }, { context })
+    const snapshot = await this.getRepo<RepoPublishSnapshot>(
+      'publishSnapshot',
+    ).findOne({ _id: publishSnapshotId }, { context })
     return snapshot?.surveyPartial
   }
 
@@ -502,9 +507,8 @@ export class ServiceAuthParticipant extends Service {
 
     const repoPublication =
       this.getRepo<RepoSurveyPublication>('surveyPublication')
-    const repoSurveySnapshot = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    )
+    const repoPublishSnapshotData =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
 
     const publication = await repoPublication.findOne(
       { surveyId, stoppedAt: null },
@@ -518,14 +522,14 @@ export class ServiceAuthParticipant extends Service {
       })
     }
 
-    const snapshot = await repoSurveySnapshot.findOne(
-      { _id: publication.snapshotId },
+    const snapshot = await repoPublishSnapshotData.findOne(
+      { _id: publication.publishSnapshotId },
       { context },
     )
     if (!snapshot) {
       throw new ServerErrorNotFound({
         ref: ERROR_SNAPSHOT_NOT_FOUND,
-        key: 'error.surveySnapshotNotFound',
+        key: 'error.publishSnapshotNotFound',
         userMessage: 'Survey snapshot not found',
       })
     }

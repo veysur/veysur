@@ -26,7 +26,7 @@ describe('VsspImportParser — response file manifest discovery', () => {
     parser = new VsspImportParser()
     reader = new ArchiveReader({} as S3Adaptor, 'bucket')
     reader.setJson('surveyPublication.json', { _id: 'pub-1' })
-    reader.setJson('surveySnapshotData.json', {})
+    reader.setJson('publishSnapshotData.json', {})
   })
 
   function makeFormatHandler(): FormatHandlerInterface {
@@ -39,6 +39,55 @@ describe('VsspImportParser — response file manifest discovery', () => {
       getMimeType: jest.fn(),
     }
   }
+
+  test('reads legacy archive filenames and normalises snapshotId fields', async () => {
+    reader = new ArchiveReader({} as S3Adaptor, 'bucket')
+    reader.setJson('surveyPublication.json', {
+      _id: 'pub-legacy',
+      snapshotId: 'snap-legacy',
+    })
+    reader.setJson('surveySnapshotData.json', {
+      _id: 'data-legacy',
+      snapshotId: 'snap-legacy',
+      survey: { _id: 'survey-1' },
+    })
+    reader.setJson('surveySnapshot.json', {
+      _id: 'snap-legacy',
+      snapshotId: 'snap-legacy',
+      contentHash: 'a'.repeat(64),
+    })
+    reader.setJson('surveyLanguageSnapshots.json', [
+      { _id: 'lang-1', snapshotId: 'snap-legacy', languageCode: 'en' },
+    ])
+    reader.setJson('surveyParticipantAttributeSnapshot.json', {
+      _id: 'attr-1',
+      snapshotId: 'snap-legacy',
+      attributes: [],
+    })
+    reader.setJson('surveyParticipantAttributeLanguageSnapshots.json', [
+      { _id: 'attr-lang-1', snapshotId: 'snap-legacy', languageCode: 'en' },
+    ])
+
+    const result = await parser.parse(undefined as never, makeFormatHandler())
+
+    expect(result.publication).toMatchObject({
+      publishSnapshotId: 'snap-legacy',
+    })
+    expect(result.publication).not.toHaveProperty('snapshotId')
+    expect(result.snapshotData).toMatchObject({
+      publishSnapshotId: 'snap-legacy',
+    })
+    expect(result.snapshot).toMatchObject({ publishSnapshotId: 'snap-legacy' })
+    expect(result.publishSnapshotLanguages[0]).toMatchObject({
+      publishSnapshotId: 'snap-legacy',
+    })
+    expect(result.publishSnapshotParticipantAttribute).toMatchObject({
+      publishSnapshotId: 'snap-legacy',
+    })
+    expect(
+      result.publishSnapshotParticipantAttributeLanguages?.[0],
+    ).toMatchObject({ publishSnapshotId: 'snap-legacy' })
+  })
 
   test('merges entries from multiple per-bucket manifests', async () => {
     reader.setJson('files/response-manifest-001.json', {

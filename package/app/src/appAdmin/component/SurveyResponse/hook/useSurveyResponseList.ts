@@ -9,7 +9,7 @@ import { getSurveyResponseApi } from '../registry'
 
 export function useSurveyResponseList(
   surveyId: string,
-  snapshotId?: string,
+  publishSnapshotId?: string,
   page: number = 1,
   perPage: number = 20,
   publicationId?: string,
@@ -33,7 +33,7 @@ export function useSurveyResponseList(
       surveyId,
       pageNumber,
       perPage,
-      snapshotId,
+      publishSnapshotId,
       publicationId,
       completed,
       startDate,
@@ -49,11 +49,13 @@ export function useSurveyResponseList(
   >(
     {
       enabled:
-        !!project?._id && !!surveyId && (!!snapshotId || !!publicationId),
+        !!project?._id &&
+        !!surveyId &&
+        (!!publishSnapshotId || !!publicationId),
       queryKey: [
         KEY_STATE_SURVEY_RESPONSE_LIST,
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId,
         page,
         perPage,

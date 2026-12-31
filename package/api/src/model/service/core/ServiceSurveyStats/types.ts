@@ -1,5 +1,5 @@
 /**
- * Question shape read from a merged snapshot survey. `mergeSurveyLanguageSnapshots`
+ * Question shape read from a merged snapshot survey. `mergePublishSnapshotLanguages`
  * returns a constructed `Survey`, so these are `SurveyQuestion` instances iterated
  * via the `survey.elements.questions()` filtered collection; only the fields below are used.
  */
@@ -122,7 +122,7 @@ export interface QuestionStats {
 
 export interface SurveyStatsResult {
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
   totalResponses: number
   filter: {
     publicationId?: string

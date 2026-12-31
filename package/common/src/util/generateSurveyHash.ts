@@ -35,9 +35,9 @@ export const generateSurveyHash = generateSurveyStructuralHash
  * @param surveyLanguage - Language record to hash
  * @returns SHA-256 hash (64 char hex string)
  */
-export function generateSurveyLanguageHash(
-  surveyLanguage: SurveyLanguage,
-): string {
+export function generateSurveyLanguageHash(surveyLanguage: {
+  data?: SurveyLanguage['data']
+}): string {
   const canonical = sortKeysDeep(surveyLanguage.data)
   return crypto
     .createHash('sha256')

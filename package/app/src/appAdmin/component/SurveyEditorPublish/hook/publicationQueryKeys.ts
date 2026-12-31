@@ -12,8 +12,8 @@ import {
  */
 export function publicationQueryKeys(surveyId?: string): QueryKey[] {
   return [
-    ['surveySnapshot', 'compare'],
-    ['surveySnapshot', 'recent'],
+    ['publishSnapshotData', 'compare'],
+    ['publishSnapshotData', 'recent'],
     [KEY_STATE_PUBLICATION_LIST, surveyId],
     [KEY_STATE_PUBLICATION_HAS_CHANGES, surveyId],
   ]

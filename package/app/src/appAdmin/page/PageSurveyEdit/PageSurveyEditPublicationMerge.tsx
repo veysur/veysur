@@ -96,7 +96,7 @@ export const PageSurveyEditPublicationMerge: React.FC = () => {
 
       // Navigate back to responses page with success message
       navigate(
-        `/survey/${surveyId}/response/snapshot/${targetPublication?.snapshotId}?filterMode=publication&publicationId=${publicationId}`,
+        `/survey/${surveyId}/response/snapshot/${targetPublication?.publishSnapshotId}?filterMode=publication&publicationId=${publicationId}`,
         {
           state: {
             mergeSuccess: true,

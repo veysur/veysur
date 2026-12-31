@@ -29,7 +29,7 @@
   "error.invalidToken": "Tokeni batili",
   "error.invalidCredentials": "Vitambulisho batili",
   "error.registrationNotOpen": "Usajili haujafunguliwa kwa utafiti huu",
-  "error.surveySnapshotNotFound": "Muhtasari wa utafiti haukupatikana",
+  "error.publishSnapshotNotFound": "Muhtasari wa utafiti haukupatikana",
   "error.registrationSuccessful": "Usajili umefanikiwa. Angalia barua pepe yako kwa kiungo cha utafiti.",
   "error.authenticationFailed": "Uthibitishaji umeshindwa",
   "error.loadAnswersFailed": "Imeshindwa kupakia majibu yako ya awali",

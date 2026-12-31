@@ -19,8 +19,8 @@ export function embedPointerUrl(projectId: string, surveyId: string) {
 export function embedArtefactUrl(
   projectId: string,
   surveyId: string,
-  snapshotId: string,
+  publishSnapshotId: string,
   lang: string,
 ) {
-  return `${embedDirUrl(projectId, surveyId)}/${snapshotId}/${lang}.json`
+  return `${embedDirUrl(projectId, surveyId)}/${publishSnapshotId}/${lang}.json`
 }

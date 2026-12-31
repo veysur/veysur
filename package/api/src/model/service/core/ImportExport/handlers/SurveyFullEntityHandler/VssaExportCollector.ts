@@ -17,6 +17,8 @@ import {
   ResponseFileManifestEntry,
 } from '../SurveyPublicationEntityHandler/types'
 import { buildStructuralSurveyJson } from '../util/buildStructuralSurveyJson'
+import { buildSurveyVersionArchiveFiles } from '../util/surveyVersionArchive'
+import { SurveyVersionArchiveRecord } from '../SurveyEntityHandler/types'
 import { SurveyEntityHandler } from '../SurveyEntityHandler'
 import {
   EmailTemplateEntry,
@@ -39,6 +41,7 @@ export class VssaExportCollector {
   async collect(
     surveyId: string,
     context: EntityExportContext,
+    options?: Record<string, string | boolean | undefined>,
   ): Promise<{ entries: FormatFileEntry[]; cleanup: () => Promise<void> }> {
     const dsContext = contextForProject(context.projectId)
 
@@ -46,12 +49,14 @@ export class VssaExportCollector {
     const surveyData = (await this.surveyHandler.fetchForExport(
       surveyId,
       context,
+      options,
     )) as {
       survey: Survey
       surveyLanguages: SurveyLanguage[]
       embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
       participantAttributes?: VsstParticipantAttribute[]
       emailTemplates?: EmailTemplateEntry[]
+      versions?: SurveyVersionArchiveRecord[]
     }
 
     const surveyJson = buildStructuralSurveyJson(surveyData.survey)
@@ -97,6 +102,12 @@ export class VssaExportCollector {
       })
     }
 
+    for (const versionFile of buildSurveyVersionArchiveFiles(
+      surveyData.versions ?? [],
+    )) {
+      entries.push(versionFile)
+    }
+
     const publications = await this.repoSurveyPublication.find(
       { surveyId },
       { context: dsContext },
@@ -110,7 +121,7 @@ export class VssaExportCollector {
         publication: RawJson
         snapshot: RawJson | null
         snapshotData: RawJson
-        surveyLanguageSnapshots: RawJson[]
+        publishSnapshotLanguages: RawJson[]
         responseEntries: FormatFileEntry[]
         publicationId: string
         embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
@@ -129,26 +140,26 @@ export class VssaExportCollector {
         })
       }
 
-      const snapshotId =
+      const publishSnapshotId =
         pubData.snapshot?._id?.toString() ??
-        pubData.publication.snapshotId?.toString()
-      if (snapshotId && !seenSnapshotIds.has(snapshotId)) {
-        seenSnapshotIds.add(snapshotId)
+        pubData.publication.publishSnapshotId?.toString()
+      if (publishSnapshotId && !seenSnapshotIds.has(publishSnapshotId)) {
+        seenSnapshotIds.add(publishSnapshotId)
         if (pubData.snapshot) {
           entries.push({
-            filename: `snapshots/${snapshotId}.json`,
+            filename: `snapshots/${publishSnapshotId}.json`,
             content: JSON.stringify(pubData.snapshot, null, 2),
           })
         }
         if (pubData.snapshotData) {
           entries.push({
-            filename: `snapshotData/${snapshotId}.json`,
+            filename: `snapshotData/${publishSnapshotId}.json`,
             content: JSON.stringify(pubData.snapshotData, null, 2),
           })
         }
-        for (const langSnap of pubData.surveyLanguageSnapshots ?? []) {
+        for (const langSnap of pubData.publishSnapshotLanguages ?? []) {
           entries.push({
-            filename: `surveyLanguageSnapshots/${snapshotId}/${langSnap.languageCode}.json`,
+            filename: `publishSnapshotLanguages/${publishSnapshotId}/${langSnap.languageCode}.json`,
             content: JSON.stringify(langSnap, null, 2),
           })
         }

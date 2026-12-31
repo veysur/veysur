@@ -69,7 +69,7 @@ function buildService(survey: Survey) {
     name: string,
   ) => {
     switch (name) {
-      case 'surveySnapshotPartial':
+      case 'publishSnapshot':
         return {
           findOne: jest.fn().mockResolvedValue({
             _id: 'snap-1',
@@ -77,13 +77,17 @@ function buildService(survey: Survey) {
             surveyPartial: { language: { default: 'en', options: ['en'] } },
           }),
         }
-      case 'surveySnapshot':
+      case 'publishSnapshotData':
         return {
           findOne: jest
             .fn()
-            .mockResolvedValue({ _id: 'snap-1', snapshotId: 'snap-1', survey }),
+            .mockResolvedValue({
+              _id: 'snap-1',
+              publishSnapshotId: 'snap-1',
+              survey,
+            }),
         }
-      case 'surveyLanguageSnapshot':
+      case 'publishSnapshotLanguage':
         return { find: jest.fn().mockResolvedValue([]) }
       case 'surveyResponse':
         return { count: jest.fn().mockResolvedValue(3), find: responseFind }
@@ -100,7 +104,7 @@ function buildService(survey: Survey) {
 describe('ServiceSurveyStats.getStats', () => {
   const args = {
     surveyId: 'survey-1',
-    snapshotId: 'snap-1',
+    publishSnapshotId: 'snap-1',
     projectId: 'project-1',
     publicationId: undefined,
     completed: undefined,

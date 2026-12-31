@@ -12,12 +12,12 @@ export function useExportSurveyResponseCsv() {
     mutationFn: async ({
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       mergedFilter,
     }: {
       surveyId: string
       publicationId: string
-      snapshotId: string
+      publishSnapshotId: string
       mergedFilter?: 'all' | 'merged' | 'notMerged'
     }) => {
       if (!project?._id) {
@@ -25,7 +25,10 @@ export function useExportSurveyResponseCsv() {
       }
 
       const api = getImportExportApi()
-      const options: Record<string, string> = { publicationId, snapshotId }
+      const options: Record<string, string> = {
+        publicationId,
+        publishSnapshotId,
+      }
       if (mergedFilter && mergedFilter !== 'all') {
         options.merged = mergedFilter
       }

@@ -1,13 +1,13 @@
 import { Readable } from 'stream'
 
 import {
-  RepoSurveyLanguageSnapshot,
-  RepoSurveyParticipantAttributeSnapshot,
-  RepoSurveyParticipantAttributeLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
+  RepoPublishSnapshotParticipantAttribute,
+  RepoPublishSnapshotParticipantAttributeLanguage,
   RepoSurveyPublication,
   RepoSurveyResponse,
-  RepoSurveySnapshot,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshot,
   RepoSurvey,
   RepoSurveyParticipant,
   RepoSurveyElement,
@@ -57,51 +57,51 @@ export class SurveyPublicationEntityHandler implements EntityHandlerInterface {
   constructor(
     private repoSurveyResponse: RepoSurveyResponse,
     private repoSurveyPublication: RepoSurveyPublication,
-    private repoSurveySnapshot: RepoSurveySnapshot,
-    private repoSurveySnapshotPartial: RepoSurveySnapshotPartial,
+    private repoPublishSnapshotData: RepoPublishSnapshotData,
+    private repoPublishSnapshot: RepoPublishSnapshot,
     private repoSurvey: RepoSurvey,
     private repoSurveyParticipant: RepoSurveyParticipant,
     private repoSurveyElement: RepoSurveyElement,
     private repoSurveySection: RepoSurveySection,
-    private repoSurveyLanguageSnapshot?: RepoSurveyLanguageSnapshot,
+    private repoPublishSnapshotLanguage?: RepoPublishSnapshotLanguage,
     private repoFile?: RepoFile,
     private storageConfig?: StorageConfig,
-    private repoSurveyParticipantAttributeSnapshot?: RepoSurveyParticipantAttributeSnapshot,
-    private repoSurveyParticipantAttributeLanguageSnapshot?: RepoSurveyParticipantAttributeLanguageSnapshot,
+    private repoPublishSnapshotParticipantAttribute?: RepoPublishSnapshotParticipantAttribute,
+    private repoPublishSnapshotParticipantAttributeLanguage?: RepoPublishSnapshotParticipantAttributeLanguage,
   ) {
     this.collector = new VsspExportCollector(
       repoSurveyPublication,
-      repoSurveySnapshotPartial,
-      repoSurveySnapshot,
+      repoPublishSnapshot,
+      repoPublishSnapshotData,
       repoSurveyResponse,
-      repoSurveyLanguageSnapshot,
+      repoPublishSnapshotLanguage,
       repoFile,
       storageConfig,
-      repoSurveyParticipantAttributeSnapshot,
-      repoSurveyParticipantAttributeLanguageSnapshot,
+      repoPublishSnapshotParticipantAttribute,
+      repoPublishSnapshotParticipantAttributeLanguage,
     )
     this.parser = new VsspImportParser()
     this.resolver = new VsspImportResolver(
       repoSurvey,
-      repoSurveySnapshotPartial,
+      repoPublishSnapshot,
       repoSurveyPublication,
       repoFile,
     )
     this.persister = new VsspImportPersister(
       repoSurveyResponse,
       repoSurveyPublication,
-      repoSurveySnapshot,
-      repoSurveySnapshotPartial,
+      repoPublishSnapshotData,
+      repoPublishSnapshot,
       repoSurvey,
       repoSurveyParticipant,
       repoSurveyElement,
       repoSurveySection,
       new SnapshotDataRemapper(),
-      repoSurveyLanguageSnapshot,
+      repoPublishSnapshotLanguage,
       repoFile,
       storageConfig,
-      repoSurveyParticipantAttributeSnapshot,
-      repoSurveyParticipantAttributeLanguageSnapshot,
+      repoPublishSnapshotParticipantAttribute,
+      repoPublishSnapshotParticipantAttributeLanguage,
     )
   }
 
@@ -122,9 +122,9 @@ export class SurveyPublicationEntityHandler implements EntityHandlerInterface {
       publication,
       snapshot,
       snapshotData,
-      surveyLanguageSnapshots = [],
-      surveyParticipantAttributeSnapshot = null,
-      surveyParticipantAttributeLanguageSnapshots = [],
+      publishSnapshotLanguages = [],
+      publishSnapshotParticipantAttribute = null,
+      publishSnapshotParticipantAttributeLanguages = [],
       responseEntries,
       publicationId: _publicationId,
       embeddedFileEntries,
@@ -133,9 +133,9 @@ export class SurveyPublicationEntityHandler implements EntityHandlerInterface {
       publication: RawJson
       snapshot: RawJson | null
       snapshotData: RawJson
-      surveyLanguageSnapshots: RawJson[]
-      surveyParticipantAttributeSnapshot: RawJson | null
-      surveyParticipantAttributeLanguageSnapshots: RawJson[]
+      publishSnapshotLanguages: RawJson[]
+      publishSnapshotParticipantAttribute: RawJson | null
+      publishSnapshotParticipantAttributeLanguages: RawJson[]
       responseEntries: FormatFileEntry[]
       publicationId: string | null
       embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
@@ -148,37 +148,37 @@ export class SurveyPublicationEntityHandler implements EntityHandlerInterface {
         content: JSON.stringify(publication, null, 2),
       },
       {
-        filename: 'surveySnapshotData.json',
+        filename: 'publishSnapshotData.json',
         content: JSON.stringify(snapshotData, null, 2),
       },
     ]
 
     if (snapshot) {
       files.push({
-        filename: 'surveySnapshot.json',
+        filename: 'publishSnapshot.json',
         content: JSON.stringify(snapshot, null, 2),
       })
     }
 
-    if (surveyLanguageSnapshots.length > 0) {
+    if (publishSnapshotLanguages.length > 0) {
       files.push({
-        filename: 'surveyLanguageSnapshots.json',
-        content: JSON.stringify(surveyLanguageSnapshots, null, 2),
+        filename: 'publishSnapshotLanguages.json',
+        content: JSON.stringify(publishSnapshotLanguages, null, 2),
       })
     }
 
-    if (surveyParticipantAttributeSnapshot) {
+    if (publishSnapshotParticipantAttribute) {
       files.push({
-        filename: 'surveyParticipantAttributeSnapshot.json',
-        content: JSON.stringify(surveyParticipantAttributeSnapshot, null, 2),
+        filename: 'publishSnapshotParticipantAttribute.json',
+        content: JSON.stringify(publishSnapshotParticipantAttribute, null, 2),
       })
     }
 
-    if (surveyParticipantAttributeLanguageSnapshots.length > 0) {
+    if (publishSnapshotParticipantAttributeLanguages.length > 0) {
       files.push({
-        filename: 'surveyParticipantAttributeLanguageSnapshots.json',
+        filename: 'publishSnapshotParticipantAttributeLanguages.json',
         content: JSON.stringify(
-          surveyParticipantAttributeLanguageSnapshots,
+          publishSnapshotParticipantAttributeLanguages,
           null,
           2,
         ),

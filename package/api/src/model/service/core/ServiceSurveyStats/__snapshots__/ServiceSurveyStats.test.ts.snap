@@ -9,6 +9,7 @@ exports[`ServiceSurveyStats.getStats matches the pinned getStats output shape 1`
     "publicationId": undefined,
     "startDate": undefined,
   },
+  "publishSnapshotId": "snap-1",
   "questionStats": [
     {
       "optionStats": [
@@ -69,7 +70,6 @@ exports[`ServiceSurveyStats.getStats matches the pinned getStats output shape 1`
       "totalResponses": 3,
     },
   ],
-  "snapshotId": "snap-1",
   "surveyId": "survey-1",
   "totalResponses": 3,
 }

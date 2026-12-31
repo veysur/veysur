@@ -60,7 +60,7 @@ export type ResponseBatchEntry = {
   _id: string
   participantId?: string | null
   participant?: { email?: string } | null
-  snapshotId?: string
+  publishSnapshotId?: string
   publicationId?: string
   sessionId?: string | null
   ip?: string | null
@@ -85,9 +85,9 @@ export type VsspParsedBundle = {
   publication: RawJson
   snapshotData: RawJson
   snapshot: RawJson | null
-  surveyLanguageSnapshots: RawJson[]
-  surveyParticipantAttributeSnapshot?: RawJson | null
-  surveyParticipantAttributeLanguageSnapshots?: RawJson[]
+  publishSnapshotLanguages: RawJson[]
+  publishSnapshotParticipantAttribute?: RawJson | null
+  publishSnapshotParticipantAttributeLanguages?: RawJson[]
   responseBatchKeys: string[]
   embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
   responseFileEntries?: ResponseFileManifestEntry[]

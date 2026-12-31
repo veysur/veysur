@@ -4,14 +4,14 @@ import {
   ALLOWED_FILE_MIME_TYPES,
   Survey,
   SurveyLanguage,
-  SurveyLanguageSnapshot,
-  SurveyParticipantAttributeSnapshot,
-  SurveyParticipantAttributeLanguageSnapshot,
+  PublishSnapshotLanguage,
+  PublishSnapshotParticipantAttribute,
+  PublishSnapshotParticipantAttributeLanguage,
   SurveyQuestion,
   SurveyQuestionData,
   SurveySection,
-  SurveySnapshotPartial,
-  SurveySnapshot,
+  PublishSnapshot,
+  PublishSnapshotData,
   SurveyPublication,
   SurveyParticipant,
   SurveyResponse,
@@ -26,13 +26,13 @@ import {
   generateStoredFilename,
 } from 'common'
 import {
-  RepoSurveyLanguageSnapshot,
-  RepoSurveyParticipantAttributeSnapshot,
-  RepoSurveyParticipantAttributeLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
+  RepoPublishSnapshotParticipantAttribute,
+  RepoPublishSnapshotParticipantAttributeLanguage,
   RepoSurveyPublication,
   RepoSurveyResponse,
-  RepoSurveySnapshot,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshot,
   RepoSurveyParticipant,
   RepoSurveyElement,
   RepoSurveySection,
@@ -53,6 +53,7 @@ import {
   ResponseFileManifestEntry,
   StructuralSurveyJson,
 } from './types'
+import { normalizePublishSnapshotFields } from './legacySnapshotFields'
 import { SnapshotDataRemapper, SnapshotDataJson } from './SnapshotDataRemapper'
 import { entityStamp } from '../util/entityStamp'
 
@@ -60,18 +61,18 @@ export class VsspImportPersister {
   constructor(
     private repoSurveyResponse: RepoSurveyResponse,
     private repoSurveyPublication: RepoSurveyPublication,
-    private repoSurveySnapshot: RepoSurveySnapshot,
-    private repoSurveySnapshotPartial: RepoSurveySnapshotPartial,
+    private repoPublishSnapshotData: RepoPublishSnapshotData,
+    private repoPublishSnapshot: RepoPublishSnapshot,
     private repoSurvey: RepoSurvey,
     private repoSurveyParticipant: RepoSurveyParticipant,
     private repoSurveyElement: RepoSurveyElement,
     private repoSurveySection: RepoSurveySection,
     private remapper: SnapshotDataRemapper,
-    private repoSurveyLanguageSnapshot?: RepoSurveyLanguageSnapshot,
+    private repoPublishSnapshotLanguage?: RepoPublishSnapshotLanguage,
     private repoFile?: RepoFile,
     private storageConfig?: StorageConfig,
-    private repoSurveyParticipantAttributeSnapshot?: RepoSurveyParticipantAttributeSnapshot,
-    private repoSurveyParticipantAttributeLanguageSnapshot?: RepoSurveyParticipantAttributeLanguageSnapshot,
+    private repoPublishSnapshotParticipantAttribute?: RepoPublishSnapshotParticipantAttribute,
+    private repoPublishSnapshotParticipantAttributeLanguage?: RepoPublishSnapshotParticipantAttributeLanguage,
   ) {}
 
   async persist(
@@ -91,9 +92,9 @@ export class VsspImportPersister {
       publication,
       snapshotData,
       snapshot,
-      surveyLanguageSnapshots = [],
-      surveyParticipantAttributeSnapshot = null,
-      surveyParticipantAttributeLanguageSnapshots = [],
+      publishSnapshotLanguages = [],
+      publishSnapshotParticipantAttribute = null,
+      publishSnapshotParticipantAttributeLanguages = [],
       responseBatchKeys,
       resolvedSurveyId,
       createSurvey,
@@ -136,9 +137,9 @@ export class VsspImportPersister {
               createSnapshot,
               publication,
               snapshot,
-              surveyLanguageSnapshots,
-              surveyParticipantAttributeSnapshot,
-              surveyParticipantAttributeLanguageSnapshots,
+              publishSnapshotLanguages,
+              publishSnapshotParticipantAttribute,
+              publishSnapshotParticipantAttributeLanguages,
               responseBatchKeys,
               resolvedSurveyId,
               resolvedSnapshotId,
@@ -418,9 +419,9 @@ export class VsspImportPersister {
       createSnapshot: boolean
       publication: RawJson
       snapshot: RawJson
-      surveyLanguageSnapshots: RawJson[]
-      surveyParticipantAttributeSnapshot: RawJson | null
-      surveyParticipantAttributeLanguageSnapshots: RawJson[]
+      publishSnapshotLanguages: RawJson[]
+      publishSnapshotParticipantAttribute: RawJson | null
+      publishSnapshotParticipantAttributeLanguages: RawJson[]
       responseBatchKeys: string[]
       resolvedSurveyId: string
       resolvedSnapshotId: string
@@ -442,9 +443,9 @@ export class VsspImportPersister {
       createSnapshot,
       publication,
       snapshot,
-      surveyLanguageSnapshots,
-      surveyParticipantAttributeSnapshot,
-      surveyParticipantAttributeLanguageSnapshots,
+      publishSnapshotLanguages,
+      publishSnapshotParticipantAttribute,
+      publishSnapshotParticipantAttributeLanguages,
       responseBatchKeys,
       resolvedSurveyId,
       resolvedSnapshotId,
@@ -511,12 +512,12 @@ export class VsspImportPersister {
     }
 
     if (createSnapshot) {
-      const snapshotDataRecord = new SurveySnapshot({
+      const snapshotDataRecord = new PublishSnapshotData({
         _id: DatacapyId(),
-        snapshotId: resolvedSnapshotId,
+        publishSnapshotId: resolvedSnapshotId,
         survey: remappedSnapshotData.survey,
       })
-      const snapshotRecord = new SurveySnapshotPartial({
+      const snapshotRecord = new PublishSnapshot({
         _id: resolvedSnapshotId,
         surveyId: resolvedSurveyId,
         createdById: userId,
@@ -527,25 +528,25 @@ export class VsspImportPersister {
         createdAt: this.dateOrNow(snapshot?.createdAt),
         updatedAt: new Date(),
       })
-      await this.repoSurveySnapshotPartial.insertOne(snapshotRecord, {
+      await this.repoPublishSnapshot.insertOne(snapshotRecord, {
         context: dsContext,
       })
-      await this.repoSurveySnapshot.insertOne(snapshotDataRecord, {
+      await this.repoPublishSnapshotData.insertOne(snapshotDataRecord, {
         context: dsContext,
       })
 
-      if (this.repoSurveyLanguageSnapshot) {
-        for (const langData of surveyLanguageSnapshots ?? []) {
+      if (this.repoPublishSnapshotLanguage) {
+        for (const langData of publishSnapshotLanguages ?? []) {
           const data =
-            remappedSnapshotData.surveyLanguageSnapshots?.find(
+            remappedSnapshotData.publishSnapshotLanguages?.find(
               (l) => l.languageCode === langData.languageCode,
             )?.data ??
             langData.data ??
             {}
 
-          const langSnapshot = new SurveyLanguageSnapshot({
+          const langSnapshot = new PublishSnapshotLanguage({
             _id: DatacapyId(),
-            snapshotId: resolvedSnapshotId,
+            publishSnapshotId: resolvedSnapshotId,
             surveyId: resolvedSurveyId,
             languageCode: langData.languageCode as string,
             // Regenerate hash from imported data — do not trust archived hash
@@ -556,40 +557,39 @@ export class VsspImportPersister {
             } as SurveyLanguage),
             data,
           })
-          await this.repoSurveyLanguageSnapshot.insertOne(langSnapshot, {
+          await this.repoPublishSnapshotLanguage.insertOne(langSnapshot, {
             context: dsContext,
           })
         }
       }
 
       if (
-        this.repoSurveyParticipantAttributeSnapshot &&
-        surveyParticipantAttributeSnapshot
+        this.repoPublishSnapshotParticipantAttribute &&
+        publishSnapshotParticipantAttribute
       ) {
-        const attrSnapshotRecord = new SurveyParticipantAttributeSnapshot({
-          ...surveyParticipantAttributeSnapshot,
+        const attrSnapshotRecord = new PublishSnapshotParticipantAttribute({
+          ...publishSnapshotParticipantAttribute,
           _id: DatacapyId(),
-          snapshotId: resolvedSnapshotId,
+          publishSnapshotId: resolvedSnapshotId,
           surveyId: resolvedSurveyId,
         })
-        await this.repoSurveyParticipantAttributeSnapshot.insertOne(
+        await this.repoPublishSnapshotParticipantAttribute.insertOne(
           attrSnapshotRecord,
           { context: dsContext },
         )
       }
 
-      if (this.repoSurveyParticipantAttributeLanguageSnapshot) {
-        for (const attrLangData of surveyParticipantAttributeLanguageSnapshots ??
+      if (this.repoPublishSnapshotParticipantAttributeLanguage) {
+        for (const attrLangData of publishSnapshotParticipantAttributeLanguages ??
           []) {
-          const attrLangRecord = new SurveyParticipantAttributeLanguageSnapshot(
-            {
+          const attrLangRecord =
+            new PublishSnapshotParticipantAttributeLanguage({
               ...attrLangData,
               _id: DatacapyId(),
-              snapshotId: resolvedSnapshotId,
+              publishSnapshotId: resolvedSnapshotId,
               surveyId: resolvedSurveyId,
-            },
-          )
-          await this.repoSurveyParticipantAttributeLanguageSnapshot.insertOne(
+            })
+          await this.repoPublishSnapshotParticipantAttributeLanguage.insertOne(
             attrLangRecord,
             { context: dsContext },
           )
@@ -606,7 +606,7 @@ export class VsspImportPersister {
       ...publication,
       _id: resolvedPublicationId,
       surveyId: resolvedSurveyId,
-      snapshotId: resolvedSnapshotId,
+      publishSnapshotId: resolvedSnapshotId,
       stoppedAt: importStopped,
     })
     await this.repoSurveyPublication.insertOne(pub, { context: dsContext })
@@ -648,9 +648,10 @@ export class VsspImportPersister {
     const unrestoredResponseFileNames: string[] = []
 
     for (const batchKey of responseBatchKeys) {
-      const batchData =
+      const batchData = normalizePublishSnapshotFields(
         (parsedData.getJson(batchKey) as ResponseBatchEnvelope | null)
-          ?.responses ?? []
+          ?.responses ?? [],
+      )
 
       // Pass 1: resolve + insert participants for this batch
       for (const response of batchData) {
@@ -719,7 +720,7 @@ export class VsspImportPersister {
           ...responseData,
           _id: newId,
           surveyId: resolvedSurveyId,
-          snapshotId: resolvedSnapshotId,
+          publishSnapshotId: resolvedSnapshotId,
           publicationId: resolvedPublicationId,
           participantId: newParticipantId,
           participant: undefined,

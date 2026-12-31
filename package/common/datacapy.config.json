@@ -7,11 +7,11 @@
     "src/model/constructor/ProjectAdmin.ts",
     "src/model/constructor/SettingProject.ts",
     "src/model/constructor/SurveyParticipantAttribute.ts",
-    "src/model/constructor/SurveyParticipantAttributeSnapshot.ts",
+    "src/model/constructor/PublishSnapshotParticipantAttribute.ts",
     "src/model/constructor/SurveyParticipantAttributeLanguage.ts",
-    "src/model/constructor/SurveyParticipantAttributeLanguageSnapshot.ts",
+    "src/model/constructor/PublishSnapshotParticipantAttributeLanguage.ts",
     "src/model/constructor/SurveyLanguage.ts",
-    "src/model/constructor/SurveyLanguageSnapshot.ts",
+    "src/model/constructor/PublishSnapshotLanguage.ts",
     "src/model/constructor/SurveyPublication.ts",
     "src/model/constructor/Notification.ts",
     "src/model/constructor/File.ts",
@@ -22,7 +22,10 @@
     "src/model/constructor/User.ts",
     "src/model/constructor/SettingSurveyDocument.ts",
     "src/model/constructor/SurveyDocument.ts",
-    "src/model/constructor/SurveySnapshotDocument.ts"
+    "src/model/constructor/PublishSnapshotDataDocument.ts",
+    "src/model/constructor/SurveyVersion.ts",
+    "src/model/constructor/SurveyVersionData.ts",
+    "src/model/constructor/SurveyWriteRequest.ts"
   ],
   "registry": "src/model/schema/registry.ts",
   "importMap": {

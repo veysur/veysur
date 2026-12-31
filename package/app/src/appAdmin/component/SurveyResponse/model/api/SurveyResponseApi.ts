@@ -17,7 +17,7 @@ export class SurveyResponseApi extends Api {
     surveyId: string,
     page: number = 1,
     perPage: number = 10,
-    snapshotId?: string,
+    publishSnapshotId?: string,
     publicationId?: string,
     completed?: CompletionStatusFilter,
     startDate?: string | null,
@@ -30,7 +30,7 @@ export class SurveyResponseApi extends Api {
       const params: {
         page: number
         perPage: number
-        snapshotId?: string
+        publishSnapshotId?: string
         publicationId?: string
         completed?: CompletionStatus
         startDate?: string
@@ -44,8 +44,8 @@ export class SurveyResponseApi extends Api {
       }
 
       // Add optional filters
-      if (snapshotId) {
-        params.snapshotId = snapshotId
+      if (publishSnapshotId) {
+        params.publishSnapshotId = publishSnapshotId
       }
 
       if (publicationId && publicationId.trim()) {
@@ -100,13 +100,13 @@ export class SurveyResponseApi extends Api {
 
   async create(
     surveyId: string,
-    snapshotId: string,
+    publishSnapshotId: string,
     response: Partial<PropsOf<SurveyResponse>>,
     publicationId?: string,
   ): Promise<PropsOf<SurveyResponse>> {
     try {
       return await this.getClient().post<PropsOf<SurveyResponse>>(
-        `/survey-response/${surveyId}/${snapshotId}`,
+        `/survey-response/${surveyId}/${publishSnapshotId}`,
         { response, publicationId },
       )
     } catch (error) {

@@ -4,7 +4,7 @@ import { DataSourceContext } from '@datacapy/om'
 import { generateImageSetBasePath, contextForProject } from 'common'
 import {
   RepoSurvey,
-  RepoSurveySnapshotPartial,
+  RepoPublishSnapshot,
   RepoSurveyPublication,
   RepoFile,
 } from 'model'
@@ -21,7 +21,7 @@ import {
 export class VsspImportResolver {
   constructor(
     private repoSurvey: RepoSurvey,
-    private repoSurveySnapshotPartial: RepoSurveySnapshotPartial,
+    private repoPublishSnapshot: RepoPublishSnapshot,
     private repoSurveyPublication: RepoSurveyPublication,
     private repoFile?: RepoFile,
   ) {}
@@ -127,7 +127,7 @@ export class VsspImportResolver {
       return { resolvedSnapshotId: DatacapyId(), createSnapshot: true }
     }
 
-    const existingSnapshot = await this.repoSurveySnapshotPartial.findOne(
+    const existingSnapshot = await this.repoPublishSnapshot.findOne(
       { surveyId: resolvedSurveyId, contentHash },
       { context: dsContext },
     )

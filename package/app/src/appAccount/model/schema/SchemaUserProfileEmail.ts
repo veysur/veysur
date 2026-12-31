@@ -18,37 +18,33 @@ export function createSchemaUserProfileEmail(
   validators: UserProfileEmailValidators,
 ) {
   return new Schema(
-    sb
-      .object()
-      .shape({
-        email: sb
-          .string()
-          .notEmpty({ message: 'Email is required' })
-          .email({ message: 'Invalid email address' })
-          .maxLength(255, { message: 'Email must be at most 255 characters' })
-          .validate(async (value) =>
-            validators.validateEmailNotRegistered(value),
-          ),
-        currentPassword: sb
-          .string()
-          .notEmpty({ message: 'Current password is required' })
-          .validate(async (value) => validators.validatePasswordCurrent(value)),
-      }),
+    sb.object().shape({
+      email: sb
+        .string()
+        .notEmpty({ message: 'Email is required' })
+        .email({ message: 'Invalid email address' })
+        .maxLength(255, { message: 'Email must be at most 255 characters' })
+        .validate(async (value) =>
+          validators.validateEmailNotRegistered(value),
+        ),
+      currentPassword: sb
+        .string()
+        .notEmpty({ message: 'Current password is required' })
+        .validate(async (value) => validators.validatePasswordCurrent(value)),
+    }),
   )
 }
 
 // Legacy export for backward compatibility (without remote validation)
 export const SchemaUserProfileEmail = new Schema(
-  sb
-    .object()
-    .shape({
-      email: sb
-        .string()
-        .notEmpty({ message: 'Email is required' })
-        .email({ message: 'Invalid email address' })
-        .maxLength(255, { message: 'Email must be at most 255 characters' }),
-      currentPassword: sb
-        .string()
-        .notEmpty({ message: 'Current password is required' }),
-    }),
+  sb.object().shape({
+    email: sb
+      .string()
+      .notEmpty({ message: 'Email is required' })
+      .email({ message: 'Invalid email address' })
+      .maxLength(255, { message: 'Email must be at most 255 characters' }),
+    currentPassword: sb
+      .string()
+      .notEmpty({ message: 'Current password is required' }),
+  }),
 )

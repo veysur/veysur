@@ -9,7 +9,7 @@ import { SchemaSurveyPublication } from './SurveyPublication.schema'
 it('SchemaSurveyPublication validates as recorded and rejects unknown keys', async () => {
   const behaviour = await schemaBehaviour(new SchemaSurveyPublication(), {
     _id: 'p1',
-    snapshotId: 'n1',
+    publishSnapshotId: 'n1',
     surveyId: 's1',
     publishedById: 'u1',
   })

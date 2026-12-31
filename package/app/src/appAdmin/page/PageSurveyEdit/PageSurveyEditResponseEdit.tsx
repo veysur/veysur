@@ -48,7 +48,7 @@ export const PageSurveyEditResponseEdit: React.FC = () => {
     error: updateError,
   } = useSurveyResponseUpdate(
     survey?._id || '',
-    response?.snapshotId || snapshot?._id || '',
+    response?.publishSnapshotId || snapshot?._id || '',
     response?.publicationId,
   )
 

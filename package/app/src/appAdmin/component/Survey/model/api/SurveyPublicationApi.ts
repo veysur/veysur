@@ -1,7 +1,7 @@
 import {
   SurveyPublication,
-  SurveySnapshot,
-  SurveySnapshotPartial,
+  PublishSnapshotData,
+  PublishSnapshot,
   MergeOptions,
   MergeResult,
 } from 'veysur-common'
@@ -11,16 +11,16 @@ import { Api, ErrorRest } from 'model'
 
 export interface SurveyPublicationResponse {
   publication: PropsOf<SurveyPublication>
-  snapshot: PropsOf<SurveySnapshotPartial>
-  snapshotData?: PropsOf<SurveySnapshot>
+  snapshot: PropsOf<PublishSnapshot>
+  snapshotData?: PropsOf<PublishSnapshotData>
   wasReused?: boolean
   contentHash?: string
 }
 
 export interface SurveyPublicationPublishedResponse {
   publication: PropsOf<SurveyPublication> | null
-  snapshot: PropsOf<SurveySnapshotPartial> | null
-  snapshotData: PropsOf<SurveySnapshot> | null
+  snapshot: PropsOf<PublishSnapshot> | null
+  snapshotData: PropsOf<PublishSnapshotData> | null
 }
 
 export interface SurveyPublicationListResponse {
@@ -49,14 +49,14 @@ export class SurveyPublicationApi extends Api {
 
   async republish(
     surveyId: string,
-    snapshotId: string,
+    publishSnapshotId: string,
     label?: string | null,
     notes?: string | null,
   ): Promise<SurveyPublicationResponse> {
     try {
       return await this.getClient().post<SurveyPublicationResponse>(
         `/survey-publication/${surveyId}/republish`,
-        { snapshotId, label, notes },
+        { publishSnapshotId, label, notes },
       )
     } catch (error) {
       throw ErrorRest.fromRequestError(error as Error)

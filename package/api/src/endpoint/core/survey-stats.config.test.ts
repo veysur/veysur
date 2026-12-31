@@ -43,7 +43,7 @@ describe('surveyStats endpoint config', () => {
               required: false,
               src: 'query',
             },
-            snapshotId: {
+            publishSnapshotId: {
               required: true,
               src: 'param',
             },
@@ -59,7 +59,7 @@ describe('surveyStats endpoint config', () => {
           enable: true,
           errors: {},
           method: 'getStats',
-          path: '/:surveyId/:snapshotId',
+          path: '/:surveyId/:publishSnapshotId',
           verbs: ['get'],
         },
       },

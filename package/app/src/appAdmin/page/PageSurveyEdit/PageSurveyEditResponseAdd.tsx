@@ -18,7 +18,7 @@ import { usePageTitle } from 'hook'
 
 export const PageSurveyEditResponseAdd: React.FC = () => {
   const navigate = useNavigate()
-  const { snapshotId } = useParams<{ snapshotId?: string }>()
+  const { publishSnapshotId } = useParams<{ publishSnapshotId?: string }>()
   const survey = useSurveyEditorStore((state) => state.survey)
 
   usePageTitle(`Add Response - ${survey?.name || 'Loading...'}`, {
@@ -39,7 +39,7 @@ export const PageSurveyEditResponseAdd: React.FC = () => {
 
   const handleBack = () => {
     if (!survey?._id) return
-    navigate(`/survey/${survey._id}/response/snapshot/${snapshotId}`)
+    navigate(`/survey/${survey._id}/response/snapshot/${publishSnapshotId}`)
   }
 
   const handleSubmit = async (data: Partial<PropsOf<SurveyResponse>>) => {
@@ -49,7 +49,7 @@ export const PageSurveyEditResponseAdd: React.FC = () => {
       await surveyResponseCreate({
         ...data,
         surveyId: survey._id,
-        snapshotId: snapshot._id,
+        publishSnapshotId: snapshot._id,
       })
       setFlashMessage('success', 'Response added successfully')
       handleBack()
@@ -87,7 +87,7 @@ export const PageSurveyEditResponseAdd: React.FC = () => {
   return (
     <SurveyEditorNavContainer surveyName={survey?.name}>
       <SurveyPageContent
-        backButtonUrl={`/survey/${survey?._id}/response/snapshot/${snapshotId}`}
+        backButtonUrl={`/survey/${survey?._id}/response/snapshot/${publishSnapshotId}`}
         onBackClick={handleBack}
       >
         {content}

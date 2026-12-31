@@ -29,7 +29,7 @@
   "error.invalidToken": "தவறான டோக்கன்",
   "error.invalidCredentials": "தவறான அடையாள விவரங்கள்",
   "error.registrationNotOpen": "இந்த கணக்கெடுப்புக்கான பதிவு திறக்கப்படவில்லை",
-  "error.surveySnapshotNotFound": "கணக்கெடுப்பு ஸ்னாப்ஷாட் கிடைக்கவில்லை",
+  "error.publishSnapshotNotFound": "கணக்கெடுப்பு ஸ்னாப்ஷாட் கிடைக்கவில்லை",
   "error.registrationSuccessful": "பதிவு வெற்றிகரமாக முடிந்தது. கணக்கெடுப்பு இணைப்புக்கு உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்.",
   "error.authenticationFailed": "அங்கீகாரம் தோல்வியடைந்தது",
   "error.loadAnswersFailed": "உங்கள் முந்தைய பதில்களை ஏற்றுவதில் தோல்வி",

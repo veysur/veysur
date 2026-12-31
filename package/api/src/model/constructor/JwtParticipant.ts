@@ -5,7 +5,7 @@ export class JwtParticipant {
   sessionId: string
   type: string
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
   publicationId: string
   projectId: string
   /** Set at auth when the survey has a bot check; response writes then need `botVerified`. */

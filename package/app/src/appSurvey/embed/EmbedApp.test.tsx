@@ -41,7 +41,7 @@ const makePointer = (
 ): SurveyEmbedPointer => ({
   version: 1,
   surveyId: 's1',
-  snapshotId: 'snap1',
+  publishSnapshotId: 'snap1',
   publicationId: 'pub1',
   languages: ['en'],
   defaultLanguage: 'en',

@@ -24,7 +24,7 @@ import {
   AnswersSection,
   DeleteResponseDialog,
 } from 'appAdmin/component/SurveyResponse/view'
-import { useSurveySnapshot } from 'appAdmin/component/SurveySnapshot'
+import { usePublishSnapshot } from 'appAdmin/component/PublishSnapshot'
 import { usePageTitle } from 'hook'
 
 export const PageSurveyEditResponseView: React.FC = () => {
@@ -48,12 +48,12 @@ export const PageSurveyEditResponseView: React.FC = () => {
     responseId || '',
   )
 
-  // Get snapshotId from response for loading snapshot data and navigation
-  const snapshotId = response?.snapshotId
+  // Get publishSnapshotId from response for loading snapshot data and navigation
+  const publishSnapshotId = response?.publishSnapshotId
 
-  const { snapshotData } = useSurveySnapshot(
+  const { snapshotData } = usePublishSnapshot(
     survey?._id || '',
-    snapshotId || '',
+    publishSnapshotId || '',
   )
 
   const { files: responseFiles } = useResponseFiles(
@@ -63,7 +63,7 @@ export const PageSurveyEditResponseView: React.FC = () => {
 
   const { surveyResponseDelete } = useSurveyResponseDelete(
     survey?._id || '',
-    snapshotId || '',
+    publishSnapshotId || '',
     response?.publicationId,
   )
 

@@ -9,20 +9,20 @@ import { surveyResponseQueryKeys } from './surveyResponseQueryKeys'
 
 export function useSurveyResponseCreate(
   surveyId: string,
-  snapshotId: string,
+  publishSnapshotId: string,
   publicationId?: string,
 ) {
   const project = useProjectDomain()
 
   const mutation = useInvalidatingMutation({
     mutationFn: async (data: Partial<PropsOf<SurveyResponse>>) => {
-      if (!project?._id || !surveyId || !snapshotId) {
+      if (!project?._id || !surveyId || !publishSnapshotId) {
         throw new Error('Project, survey, or snapshot not found')
       }
 
       const result = await getSurveyResponseApi().create(
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         data,
         publicationId,
       )
@@ -32,7 +32,7 @@ export function useSurveyResponseCreate(
     invalidateKeys: (data) =>
       surveyResponseQueryKeys({
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId: data.publicationId,
       }),
   })

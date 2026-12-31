@@ -98,7 +98,7 @@ export function useSurveyPatchableState({
       // Invalidate comparison cache when survey is modified
       // This ensures the publish modal shows updated comparison results
       await queryClient.invalidateQueries({
-        queryKey: ['surveySnapshot', 'compare', surveyId],
+        queryKey: ['publishSnapshotData', 'compare', surveyId],
       })
       // Invalidate the "has unpublished changes" badge/button so it re-checks
       // content against the published snapshot after every autosave - fixes

@@ -39,6 +39,7 @@ import { ServiceSettingSurvey } from './ServiceSettingSurvey'
 import { getStorageConfig } from './ServiceFile/FileS3Config'
 import { ServiceFileTempDownload } from './ServiceFile/ServiceFileTempDownload'
 import { ServiceDataTransferJob } from './ServiceDataTransferJob'
+import type { ServiceSurveyVersion } from './ServiceSurveyVersion'
 import { ASYNC_TRANSFER_SIZE_THRESHOLD_BYTES } from './ImportExport/handlers/util/asyncTransferSizeThreshold'
 import type { tagsEndpoint as e } from '@datacapy/server'
 
@@ -91,14 +92,16 @@ export class ServiceImportExport extends Service {
       this.getRepo('surveyParticipantAttribute'),
       this.getRepo('surveyParticipantAttributeLanguage'),
       this.getRepo('emailTemplate'),
+      this.getRepo('surveyVersion'),
+      this.getRepo('surveyVersionData'),
     )
     this.entityHandlerRegistry.register(surveyHandler)
 
     const surveyResponseHandler = new SurveyResponseEntityHandler(
       this.getRepo('surveyResponse'),
       this.getRepo('surveyParticipant'),
-      this.getRepo('surveySnapshot'),
-      this.getRepo('surveyLanguageSnapshot'),
+      this.getRepo('publishSnapshotData'),
+      this.getRepo('publishSnapshotLanguage'),
       this.getRepo('file'),
     )
     this.entityHandlerRegistry.register(surveyResponseHandler)
@@ -106,17 +109,17 @@ export class ServiceImportExport extends Service {
     const surveyPublicationHandler = new SurveyPublicationEntityHandler(
       this.getRepo('surveyResponse'),
       this.getRepo('surveyPublication'),
-      this.getRepo('surveySnapshot'),
-      this.getRepo('surveySnapshotPartial'),
+      this.getRepo('publishSnapshotData'),
+      this.getRepo('publishSnapshot'),
       this.getRepo('survey'),
       this.getRepo('surveyParticipant'),
       this.getRepo('surveyElement'),
       this.getRepo('surveySection'),
-      this.getRepo('surveyLanguageSnapshot'),
+      this.getRepo('publishSnapshotLanguage'),
       this.getRepo('file'),
       this.getStorageConfig(),
-      this.getRepo('surveyParticipantAttributeSnapshot'),
-      this.getRepo('surveyParticipantAttributeLanguageSnapshot'),
+      this.getRepo('publishSnapshotParticipantAttribute'),
+      this.getRepo('publishSnapshotParticipantAttributeLanguage'),
     )
     this.entityHandlerRegistry.register(surveyPublicationHandler)
 
@@ -124,20 +127,22 @@ export class ServiceImportExport extends Service {
       this.getRepo('survey'),
       this.getRepo('surveyResponse'),
       this.getRepo('surveyPublication'),
-      this.getRepo('surveySnapshot'),
-      this.getRepo('surveySnapshotPartial'),
+      this.getRepo('publishSnapshotData'),
+      this.getRepo('publishSnapshot'),
       this.getRepo('surveyParticipant'),
       this.getRepo('surveyElement'),
       this.getRepo('surveySection'),
       this.getRepo('surveyLanguage'),
-      this.getRepo('surveyLanguageSnapshot'),
+      this.getRepo('publishSnapshotLanguage'),
       this.getRepo('file'),
       this.getStorageConfig(),
       this.getRepo('surveyParticipantAttribute'),
       this.getRepo('surveyParticipantAttributeLanguage'),
-      this.getRepo('surveyParticipantAttributeSnapshot'),
-      this.getRepo('surveyParticipantAttributeLanguageSnapshot'),
+      this.getRepo('publishSnapshotParticipantAttribute'),
+      this.getRepo('publishSnapshotParticipantAttributeLanguage'),
       this.getRepo('emailTemplate'),
+      this.getRepo('surveyVersion'),
+      this.getRepo('surveyVersionData'),
     )
     this.entityHandlerRegistry.register(surveyFullHandler)
 
@@ -151,6 +156,37 @@ export class ServiceImportExport extends Service {
         getSettingsSchema: () => this.modelManager.getSchema('settingSurvey'),
       }),
     )
+  }
+
+  private async captureImportVersion({
+    entityType,
+    entityId,
+    projectId,
+    aclContext,
+  }: {
+    entityType: string
+    entityId: string
+    projectId: string
+    aclContext: AclContext
+  }): Promise<void> {
+    if (!['survey', 'surveyFull', 'surveyPublication'].includes(entityType)) {
+      return
+    }
+    const versionService =
+      this.getService<ServiceSurveyVersion>('surveyVersion')
+    if (
+      !versionService ||
+      typeof versionService.captureVersion !== 'function'
+    ) {
+      return
+    }
+    await versionService.captureVersion({
+      surveyId: entityId,
+      projectId,
+      aclContext,
+      kind: 'import',
+      closeOpenEditSessions: true,
+    })
   }
 
   private getStorageConfig() {
@@ -483,6 +519,12 @@ export class ServiceImportExport extends Service {
         validation.data || parsedData,
         { projectId, aclContext, translations: validation.repairs },
       )
+      await this.captureImportVersion({
+        entityType,
+        entityId: result.entityId,
+        projectId,
+        aclContext,
+      })
       return {
         success: true,
         entityId: result.entityId,
@@ -711,6 +753,12 @@ export class ServiceImportExport extends Service {
           projectId,
           aclContext,
           translations: validation.repairs,
+        })
+        await this.captureImportVersion({
+          entityType: file.import.entityType,
+          entityId: result.entityId,
+          projectId,
+          aclContext,
         })
 
         const combinedWarnings = [

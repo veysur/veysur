@@ -6,8 +6,8 @@ import {
 import { DataSourceContext } from '@datacapy/om'
 
 import {
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
   RepoSurveyResponse,
   RepoSurveyPublication,
   RepoSurveyParticipantAttribute,
@@ -25,7 +25,7 @@ import {
   MergePreview,
 } from 'veysur-common'
 
-import { ResponseMapper } from './ServiceSurveySnapshot/ResponseMapper'
+import { ResponseMapper } from './ServicePublishSnapshot/ResponseMapper'
 import { contextForProject } from 'common'
 
 export class ServiceResponseMerge extends Service {
@@ -102,7 +102,7 @@ export class ServiceResponseMerge extends Service {
     // target publication.
     const allSourceResponses = await repoSurveyResponse.find(
       {
-        snapshotId: sourceSnapshotId,
+        publishSnapshotId: sourceSnapshotId,
         surveyId,
         ...(sourceSnapshotId === targetSnapshotId
           ? { publicationId: sourcePublicationId }
@@ -229,14 +229,14 @@ export class ServiceResponseMerge extends Service {
     targetSurvey: Survey
     comparisonResult: SurveyComparisonResult
   }> {
-    const repoSurveySnapshotPartial = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
+    const repoPublishSnapshot =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
+    const repoPublishSnapshotData = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
     )
-    const repoSurveySnapshot =
-      this.getRepo<RepoSurveySnapshot>('surveySnapshot')
 
     // Validate both snapshots exist and belong to the same survey
-    const sourceSnapshot = await repoSurveySnapshotPartial.findOne(
+    const sourceSnapshot = await repoPublishSnapshot.findOne(
       {
         _id: sourceSnapshotId,
         surveyId,
@@ -248,7 +248,7 @@ export class ServiceResponseMerge extends Service {
       throw new ServerErrorNotFound('Source survey snapshot not found')
     }
 
-    const targetSnapshot = await repoSurveySnapshotPartial.findOne(
+    const targetSnapshot = await repoPublishSnapshot.findOne(
       {
         _id: targetSnapshotId,
         surveyId,
@@ -271,9 +271,9 @@ export class ServiceResponseMerge extends Service {
     }
 
     // Load full survey data for both snapshots
-    const sourceSnapshotData = await repoSurveySnapshot.findOne(
+    const sourceSnapshotData = await repoPublishSnapshotData.findOne(
       {
-        snapshotId: sourceSnapshotId,
+        publishSnapshotId: sourceSnapshotId,
       },
       { context },
     )
@@ -282,9 +282,9 @@ export class ServiceResponseMerge extends Service {
       throw new ServerErrorNotFound('Source survey snapshot data not found')
     }
 
-    const targetSnapshotData = await repoSurveySnapshot.findOne(
+    const targetSnapshotData = await repoPublishSnapshotData.findOne(
       {
-        snapshotId: targetSnapshotId,
+        publishSnapshotId: targetSnapshotId,
       },
       { context },
     )
@@ -355,7 +355,7 @@ export class ServiceResponseMerge extends Service {
         throw new ServerErrorNotFound('Target publication not found')
       }
 
-      if (publication.snapshotId !== targetSnapshotId) {
+      if (publication.publishSnapshotId !== targetSnapshotId) {
         throw new ServerErrorBadRequest(
           'Target publication does not match target snapshot',
         )
@@ -367,7 +367,7 @@ export class ServiceResponseMerge extends Service {
       // Priority: 1) Active publication, 2) Most recent stopped publication
       let targetPublication = await repoSurveyPublication.findOne(
         {
-          snapshotId: targetSnapshotId,
+          publishSnapshotId: targetSnapshotId,
           stoppedAt: null, // Try active first
         },
         { context },
@@ -376,7 +376,7 @@ export class ServiceResponseMerge extends Service {
       // If no active publication, find most recent publication (including stopped)
       if (!targetPublication) {
         targetPublication = await repoSurveyPublication.findOne(
-          { snapshotId: targetSnapshotId },
+          { publishSnapshotId: targetSnapshotId },
           { context, sort: { publishedAt: -1 } }, // Most recent by published date
         )
       }
@@ -418,11 +418,11 @@ export class ServiceResponseMerge extends Service {
     // When source and target snapshot are identical (unchanged republish),
     // scope to the target publication — otherwise this query would also match
     // every response being copied from the source publication, since they
-    // share the same snapshotId, and the merge would wrongly treat all of
+    // share the same publishSnapshotId, and the merge would wrongly treat all of
     // them as already-merged duplicates.
     const targetResponses = await repoSurveyResponse.find(
       {
-        snapshotId: targetSnapshotId,
+        publishSnapshotId: targetSnapshotId,
         ...(scopeToTargetPublicationId
           ? { publicationId: scopeToTargetPublicationId }
           : {}),
@@ -572,7 +572,7 @@ export class ServiceResponseMerge extends Service {
 
           const newResponse = new SurveyResponse({
             surveyId: config.surveyId,
-            snapshotId: config.targetSnapshotId,
+            publishSnapshotId: config.targetSnapshotId,
             publicationId: config.targetPublicationId,
             participantId: sourceResponse.participantId,
             sessionId: sourceResponse.sessionId,

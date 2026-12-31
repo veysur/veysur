@@ -19,7 +19,7 @@ type ImageEntry = { fileId?: string; path?: string }
  */
 export type SnapshotDataJson = RawJson & {
   survey?: StructuralSurveyJson
-  surveyLanguageSnapshots?: (RawJson & {
+  publishSnapshotLanguages?: (RawJson & {
     languageCode?: string
     data?: RawJson & {
       answerOptions?: Record<string, SurveyLanguageAnswerOptionEntry>
@@ -79,7 +79,7 @@ export class SnapshotDataRemapper {
     }
 
     // Remap language snapshot answer option images
-    for (const langSnapshot of data.surveyLanguageSnapshots ?? []) {
+    for (const langSnapshot of data.publishSnapshotLanguages ?? []) {
       if (!hasFileRemap) continue
       const answerOptions = langSnapshot.data?.answerOptions
       if (!answerOptions) continue

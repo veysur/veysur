@@ -3,7 +3,7 @@ import { extname } from 'path'
 
 import { DataSourceContext } from '@datacapy/om'
 import { ServerErrorBadRequest, ServerErrorNotFound } from '@datacapy/server'
-import { SurveySnapshot, SurveyLanguageSnapshot } from 'veysur-common'
+import { PublishSnapshotData, PublishSnapshotLanguage } from 'veysur-common'
 
 import {
   createStorageAdaptor,
@@ -11,12 +11,12 @@ import {
   responseFileBucket,
 } from 'common'
 import {
-  RepoSurveyLanguageSnapshot,
-  RepoSurveyParticipantAttributeSnapshot,
-  RepoSurveyParticipantAttributeLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
+  RepoPublishSnapshotParticipantAttribute,
+  RepoPublishSnapshotParticipantAttributeLanguage,
   RepoSurveyPublication,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
   RepoSurveyResponse,
   RepoFile,
 } from 'model'
@@ -41,14 +41,14 @@ import { ResponseFileManifestEntry } from './types'
 export class VsspExportCollector {
   constructor(
     private repoSurveyPublication: RepoSurveyPublication,
-    private repoSurveySnapshotPartial: RepoSurveySnapshotPartial,
-    private repoSurveySnapshot: RepoSurveySnapshot,
+    private repoPublishSnapshot: RepoPublishSnapshot,
+    private repoPublishSnapshotData: RepoPublishSnapshotData,
     private repoSurveyResponse: RepoSurveyResponse,
-    private repoSurveyLanguageSnapshot?: RepoSurveyLanguageSnapshot,
+    private repoPublishSnapshotLanguage?: RepoPublishSnapshotLanguage,
     private repoFile?: RepoFile,
     private storageConfig?: StorageConfig,
-    private repoSurveyParticipantAttributeSnapshot?: RepoSurveyParticipantAttributeSnapshot,
-    private repoSurveyParticipantAttributeLanguageSnapshot?: RepoSurveyParticipantAttributeLanguageSnapshot,
+    private repoPublishSnapshotParticipantAttribute?: RepoPublishSnapshotParticipantAttribute,
+    private repoPublishSnapshotParticipantAttributeLanguage?: RepoPublishSnapshotParticipantAttributeLanguage,
   ) {}
 
   async collect(
@@ -69,13 +69,13 @@ export class VsspExportCollector {
       })
     }
 
-    const snapshot = await this.repoSurveySnapshotPartial.findOne(
-      { _id: publication.snapshotId },
+    const snapshot = await this.repoPublishSnapshot.findOne(
+      { _id: publication.publishSnapshotId },
       { context: dsContext },
     )
 
-    const snapshotData = await this.repoSurveySnapshot.findOne(
-      { snapshotId: publication.snapshotId },
+    const snapshotData = await this.repoPublishSnapshotData.findOne(
+      { publishSnapshotId: publication.publishSnapshotId },
       { context: dsContext },
     )
     if (!snapshotData?.survey) {
@@ -124,31 +124,31 @@ export class VsspExportCollector {
       skip += RESPONSE_EXPORT_BATCH_SIZE
     }
 
-    const surveyLanguageSnapshots = this.repoSurveyLanguageSnapshot
-      ? await this.repoSurveyLanguageSnapshot.find(
-          { snapshotId: publication.snapshotId },
+    const publishSnapshotLanguages = this.repoPublishSnapshotLanguage
+      ? await this.repoPublishSnapshotLanguage.find(
+          { publishSnapshotId: publication.publishSnapshotId },
           { context: dsContext },
         )
       : []
 
-    const surveyParticipantAttributeSnapshot = this
-      .repoSurveyParticipantAttributeSnapshot
-      ? await this.repoSurveyParticipantAttributeSnapshot.findOne(
-          { snapshotId: publication.snapshotId },
+    const publishSnapshotParticipantAttribute = this
+      .repoPublishSnapshotParticipantAttribute
+      ? await this.repoPublishSnapshotParticipantAttribute.findOne(
+          { publishSnapshotId: publication.publishSnapshotId },
           { context: dsContext },
         )
       : null
-    const surveyParticipantAttributeLanguageSnapshots = this
-      .repoSurveyParticipantAttributeLanguageSnapshot
-      ? await this.repoSurveyParticipantAttributeLanguageSnapshot.find(
-          { snapshotId: publication.snapshotId },
+    const publishSnapshotParticipantAttributeLanguages = this
+      .repoPublishSnapshotParticipantAttributeLanguage
+      ? await this.repoPublishSnapshotParticipantAttributeLanguage.find(
+          { publishSnapshotId: publication.publishSnapshotId },
           { context: dsContext },
         )
       : []
 
     const embeddedFileEntries = await this.collectAnswerOptionFileEntries(
       snapshotData,
-      surveyLanguageSnapshots,
+      publishSnapshotLanguages,
       dsContext,
     )
     const responseFileEntries = await this.collectResponseFileEntries(
@@ -160,9 +160,9 @@ export class VsspExportCollector {
       publication,
       snapshot,
       snapshotData,
-      surveyLanguageSnapshots,
-      surveyParticipantAttributeSnapshot,
-      surveyParticipantAttributeLanguageSnapshots,
+      publishSnapshotLanguages,
+      publishSnapshotParticipantAttribute,
+      publishSnapshotParticipantAttributeLanguages,
       responseEntries,
       publicationId: options.publicationId,
       embeddedFileEntries,
@@ -192,22 +192,22 @@ export class VsspExportCollector {
     )
     if (!publication) return 0
 
-    const snapshotData = await this.repoSurveySnapshot.findOne(
-      { snapshotId: publication.snapshotId },
+    const snapshotData = await this.repoPublishSnapshotData.findOne(
+      { publishSnapshotId: publication.publishSnapshotId },
       { context: dsContext },
     )
     if (!snapshotData?.survey) return 0
 
-    const surveyLanguageSnapshots = this.repoSurveyLanguageSnapshot
-      ? await this.repoSurveyLanguageSnapshot.find(
-          { snapshotId: publication.snapshotId },
+    const publishSnapshotLanguages = this.repoPublishSnapshotLanguage
+      ? await this.repoPublishSnapshotLanguage.find(
+          { publishSnapshotId: publication.publishSnapshotId },
           { context: dsContext },
         )
       : []
 
     const embeddedFileEntries = await this.collectAnswerOptionFileEntries(
       snapshotData,
-      surveyLanguageSnapshots,
+      publishSnapshotLanguages,
       dsContext,
     )
 
@@ -240,14 +240,14 @@ export class VsspExportCollector {
   }
 
   private async collectAnswerOptionFileEntries(
-    snapshotData: SurveySnapshot,
-    languageSnapshots: SurveyLanguageSnapshot[],
+    snapshotData: PublishSnapshotData,
+    languageSnapshots: PublishSnapshotLanguage[],
     dsContext: DataSourceContext,
   ): Promise<EntityEmbeddedFileManifestEntry[]> {
     if (!this.storageConfig || !this.repoFile) return []
 
     const referencedFileIds = collectReferencedFileIds(
-      snapshotData.survey ?? ({} as SurveySnapshot['survey']),
+      snapshotData.survey ?? ({} as PublishSnapshotData['survey']),
       languageSnapshots,
     )
     const seenImageSets = new Set<string>()

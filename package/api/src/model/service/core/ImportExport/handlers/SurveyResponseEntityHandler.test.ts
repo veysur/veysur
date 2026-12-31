@@ -3,11 +3,11 @@ import { Readable } from 'stream'
 import type {
   RepoSurveyResponse,
   RepoSurveyParticipant,
-  RepoSurveySnapshot,
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshotData,
+  RepoPublishSnapshotLanguage,
   RepoFile,
 } from 'model'
-import { SurveyResponse, SurveySnapshot } from 'veysur-common'
+import { SurveyResponse, PublishSnapshotData } from 'veysur-common'
 
 import { SurveyResponseEntityHandler } from './SurveyResponseEntityHandler'
 import { CsvFormatHandler } from '../format/CsvFormatHandler'
@@ -25,7 +25,7 @@ describe('SurveyResponseEntityHandler', () => {
   const projectId = 'project-1'
   const surveyId = 'survey-1'
   const publicationId = 'publication-1'
-  const snapshotId = 'snapshot-1'
+  const publishSnapshotId = 'snapshot-1'
 
   const surveyData = {
     _id: surveyId,
@@ -106,8 +106,8 @@ describe('SurveyResponseEntityHandler', () => {
     count: jest.Mock
   }
   let mockRepoSurveyParticipant: { findOne: jest.Mock; create: jest.Mock }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
-  let mockRepoSurveyLanguageSnapshot: { find: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotLanguage: { find: jest.Mock }
   let mockRepoFile: { find: jest.Mock }
   let handler: SurveyResponseEntityHandler
 
@@ -121,10 +121,10 @@ describe('SurveyResponseEntityHandler', () => {
       findOne: jest.fn().mockResolvedValue(null),
       create: jest.fn().mockResolvedValue(undefined),
     }
-    mockRepoSurveySnapshot = {
+    mockRepoPublishSnapshotData = {
       findOne: jest.fn().mockResolvedValue({ survey: surveyData }),
     }
-    mockRepoSurveyLanguageSnapshot = {
+    mockRepoPublishSnapshotLanguage = {
       find: jest.fn().mockResolvedValue([]),
     }
     mockRepoFile = {
@@ -134,8 +134,8 @@ describe('SurveyResponseEntityHandler', () => {
     handler = new SurveyResponseEntityHandler(
       mockRepoSurveyResponse as unknown as RepoSurveyResponse,
       mockRepoSurveyParticipant as unknown as RepoSurveyParticipant,
-      mockRepoSurveySnapshot as unknown as RepoSurveySnapshot,
-      mockRepoSurveyLanguageSnapshot as unknown as RepoSurveyLanguageSnapshot,
+      mockRepoPublishSnapshotData as unknown as RepoPublishSnapshotData,
+      mockRepoPublishSnapshotLanguage as unknown as RepoPublishSnapshotLanguage,
       mockRepoFile as unknown as RepoFile,
     )
   })
@@ -145,14 +145,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q002: { C001: { R001: 'good', R002: 'bad' } },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: surveyData,
     })
 
@@ -190,14 +190,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q002: { C001: { R001: 'good', R002: 'bad' } },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: surveyData,
     })
 
@@ -226,7 +226,7 @@ describe('SurveyResponseEntityHandler', () => {
       aclContext: { jwt: { _id: 'user-1' } },
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
     })
 
     expect(validation.valid).toBe(true)
@@ -252,14 +252,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q003: { P001: 'first answer', P002: 'second answer' },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: surveyData,
     })
 
@@ -300,14 +300,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q004: { F001: true, F002: false },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: checkboxSurveyData,
     })
 
@@ -340,14 +340,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q005: { D001: { X001: true, X002: false } },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: matrixCheckboxSurveyData,
     })
 
@@ -384,14 +384,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q003: { P001: 'first answer', P002: 'second answer' },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: surveyData,
     })
 
@@ -419,7 +419,7 @@ describe('SurveyResponseEntityHandler', () => {
       aclContext: { jwt: { _id: 'user-1' } },
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
     })
 
     expect(validation.valid).toBe(true)
@@ -474,7 +474,7 @@ describe('SurveyResponseEntityHandler', () => {
     })
   })
 
-  test('fetchForExport merges SurveyLanguageSnapshot text into the structural-only survey', async () => {
+  test('fetchForExport merges PublishSnapshotLanguage text into the structural-only survey', async () => {
     const sparseSurveyData = {
       _id: surveyId,
       title: {},
@@ -490,16 +490,16 @@ describe('SurveyResponseEntityHandler', () => {
       ],
     }
 
-    mockRepoSurveySnapshot.findOne.mockResolvedValue(
-      new SurveySnapshot({
+    mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+      new PublishSnapshotData({
         _id: 'snap-1',
-        snapshotId,
+        publishSnapshotId,
         survey: sparseSurveyData,
       }),
     )
-    mockRepoSurveyLanguageSnapshot.find.mockResolvedValue([
+    mockRepoPublishSnapshotLanguage.find.mockResolvedValue([
       {
-        snapshotId,
+        publishSnapshotId,
         languageCode: 'en',
         data: {
           elements: { q1: { text: 'Fruit' } },
@@ -515,7 +515,7 @@ describe('SurveyResponseEntityHandler', () => {
         aclConditions: {},
         aclContext: { jwt: { _id: 'user-1' } },
       } as unknown as EntityExportContext,
-      { snapshotId },
+      { publishSnapshotId },
     )
 
     const stream = await handler.prepareExportData(
@@ -533,8 +533,8 @@ describe('SurveyResponseEntityHandler', () => {
     const labels = labelLine.split(',')
 
     expect(labels[headers.indexOf('Q001.F001')]).toBe('Fruit [Apple]')
-    expect(mockRepoSurveyLanguageSnapshot.find).toHaveBeenCalledWith(
-      { snapshotId, languageCode: { $in: ['en'] } },
+    expect(mockRepoPublishSnapshotLanguage.find).toHaveBeenCalledWith(
+      { publishSnapshotId, languageCode: { $in: ['en'] } },
       expect.anything(),
     )
   })
@@ -550,14 +550,14 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: {
         Q001: 'Alice',
         Q003: { P001: 'foo', P002: 'bar' },
       },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: reorderedSurveyData,
     })
 
@@ -608,11 +608,11 @@ describe('SurveyResponseEntityHandler', () => {
       _id: 'r1',
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
       answers: { Q001: 'Alice', Q002: 'Bob' },
     })
-    const snapshotData = new SurveySnapshot({
-      snapshotId,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId,
       survey: groupedSurveyData,
     })
 
@@ -665,14 +665,14 @@ describe('SurveyResponseEntityHandler', () => {
         _id: 'r1',
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         answers: {
           Q001: 'Alice',
           Q006: { fileIds: ['file-a', 'file-b'] },
         },
       })
-      const snapshotData = new SurveySnapshot({
-        snapshotId,
+      const snapshotData = new PublishSnapshotData({
+        publishSnapshotId,
         survey: fileUploadSurveyData,
       })
 
@@ -711,14 +711,14 @@ describe('SurveyResponseEntityHandler', () => {
         _id: 'r1',
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         answers: {
           Q001: 'Alice',
           Q006: { fileIds: ['file-a', 'file-deleted'] },
         },
       })
-      const snapshotData = new SurveySnapshot({
-        snapshotId,
+      const snapshotData = new PublishSnapshotData({
+        publishSnapshotId,
         survey: fileUploadSurveyData,
       })
 
@@ -745,7 +745,7 @@ describe('SurveyResponseEntityHandler', () => {
     })
 
     test('skips a fileUpload column on import rather than writing a bogus answer', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
         survey: fileUploadSurveyData,
       })
 
@@ -753,11 +753,11 @@ describe('SurveyResponseEntityHandler', () => {
         _id: 'r1',
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         answers: { Q001: 'Alice', Q006: { fileIds: ['file-a'] } },
       })
-      const snapshotData = new SurveySnapshot({
-        snapshotId,
+      const snapshotData = new PublishSnapshotData({
+        publishSnapshotId,
         survey: fileUploadSurveyData,
       })
 
@@ -786,7 +786,7 @@ describe('SurveyResponseEntityHandler', () => {
         aclContext: { jwt: { _id: 'user-1' } },
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
       })
 
       expect(validation.valid).toBe(true)
@@ -803,7 +803,7 @@ describe('SurveyResponseEntityHandler', () => {
     })
 
     test('returns a warning when the survey has a fileUpload question present in the CSV', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
         survey: fileUploadSurveyData,
       })
 
@@ -811,11 +811,11 @@ describe('SurveyResponseEntityHandler', () => {
         _id: 'r1',
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         answers: { Q001: 'Alice', Q006: { fileIds: ['file-a'] } },
       })
-      const snapshotData = new SurveySnapshot({
-        snapshotId,
+      const snapshotData = new PublishSnapshotData({
+        publishSnapshotId,
         survey: fileUploadSurveyData,
       })
 
@@ -844,7 +844,7 @@ describe('SurveyResponseEntityHandler', () => {
         aclContext: { jwt: { _id: 'user-1' } },
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
       })
 
       expect(validation.valid).toBe(true)
@@ -862,11 +862,11 @@ describe('SurveyResponseEntityHandler', () => {
         _id: 'r1',
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         answers: { Q001: 'Alice' },
       })
-      const snapshotData = new SurveySnapshot({
-        snapshotId,
+      const snapshotData = new PublishSnapshotData({
+        publishSnapshotId,
         survey: surveyData,
       })
 
@@ -895,7 +895,7 @@ describe('SurveyResponseEntityHandler', () => {
         aclContext: { jwt: { _id: 'user-1' } },
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
       })
 
       expect(validation.valid).toBe(true)
@@ -914,18 +914,18 @@ describe('SurveyResponseEntityHandler', () => {
     }
 
     async function exportThenImport(answers: Record<string, unknown>) {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue({
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue({
         survey: mapSurveyData,
       })
       const response = new SurveyResponse({
         _id: 'r1',
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
         answers,
       })
-      const snapshotData = new SurveySnapshot({
-        snapshotId,
+      const snapshotData = new PublishSnapshotData({
+        publishSnapshotId,
         survey: mapSurveyData,
       })
       const exportStream = await handler.prepareExportData(
@@ -952,7 +952,7 @@ describe('SurveyResponseEntityHandler', () => {
         aclContext: { jwt: { _id: 'user-1' } },
         surveyId,
         publicationId,
-        snapshotId,
+        publishSnapshotId,
       })
       if (!validation.valid) throw new Error('import did not validate')
       await handler.persistImport(validation.data, {

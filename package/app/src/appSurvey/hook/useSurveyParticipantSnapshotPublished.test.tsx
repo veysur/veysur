@@ -28,25 +28,25 @@ function makeJwt(payload: Record<string, unknown>): string {
 
 describe('useSurveyParticipantSnapshotPublished', () => {
   const surveyId = 'survey-1'
-  const mockGetSurveySnapshot = jest.fn()
+  const mockGetPublishSnapshot = jest.fn()
 
   beforeEach(() => {
     jest.clearAllMocks()
     ;(getSurveyParticipantSnapshotApi as jest.Mock).mockReturnValue({
-      getSurveySnapshot: mockGetSurveySnapshot,
+      getPublishSnapshot: mockGetPublishSnapshot,
     })
-    mockGetSurveySnapshot.mockResolvedValue({
+    mockGetPublishSnapshot.mockResolvedValue({
       snapshotData: { survey: { _id: surveyId } },
       settingSurveyData: {},
     })
   })
 
-  test('refetches when the JWT resolves to a different snapshotId, even though surveyId and lang are unchanged', async () => {
+  test('refetches when the JWT resolves to a different publishSnapshotId, even though surveyId and lang are unchanged', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
-    const jwtV1 = makeJwt({ snapshotId: 'snapshot_v1' })
-    const jwtV2 = makeJwt({ snapshotId: 'snapshot_v2' })
+    const jwtV1 = makeJwt({ publishSnapshotId: 'snapshot_v1' })
+    const jwtV2 = makeJwt({ publishSnapshotId: 'snapshot_v2' })
 
     const { result, rerender } = renderHook(
       ({ jwt }) => useSurveyParticipantSnapshotPublished(surveyId, jwt, 'en'),
@@ -59,26 +59,26 @@ describe('useSurveyParticipantSnapshotPublished', () => {
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false)
     })
-    expect(mockGetSurveySnapshot).toHaveBeenCalledTimes(1)
+    expect(mockGetPublishSnapshot).toHaveBeenCalledTimes(1)
 
     rerender({ jwt: jwtV2 })
 
     await waitFor(() => {
-      expect(mockGetSurveySnapshot).toHaveBeenCalledTimes(2)
+      expect(mockGetPublishSnapshot).toHaveBeenCalledTimes(2)
     })
-    expect(mockGetSurveySnapshot).toHaveBeenLastCalledWith(
+    expect(mockGetPublishSnapshot).toHaveBeenLastCalledWith(
       surveyId,
       jwtV2,
       'en',
     )
   })
 
-  test('does not refetch when the JWT changes but decodes to the same snapshotId', async () => {
+  test('does not refetch when the JWT changes but decodes to the same publishSnapshotId', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     })
-    const jwtA = makeJwt({ snapshotId: 'snapshot_v1', iat: 1 })
-    const jwtB = makeJwt({ snapshotId: 'snapshot_v1', iat: 2 })
+    const jwtA = makeJwt({ publishSnapshotId: 'snapshot_v1', iat: 1 })
+    const jwtB = makeJwt({ publishSnapshotId: 'snapshot_v1', iat: 2 })
 
     const { result, rerender } = renderHook(
       ({ jwt }) => useSurveyParticipantSnapshotPublished(surveyId, jwt, 'en'),
@@ -91,13 +91,13 @@ describe('useSurveyParticipantSnapshotPublished', () => {
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false)
     })
-    expect(mockGetSurveySnapshot).toHaveBeenCalledTimes(1)
+    expect(mockGetPublishSnapshot).toHaveBeenCalledTimes(1)
 
     rerender({ jwt: jwtB })
 
     await waitFor(() => {
       expect(result.current.isFetching).toBe(false)
     })
-    expect(mockGetSurveySnapshot).toHaveBeenCalledTimes(1)
+    expect(mockGetPublishSnapshot).toHaveBeenCalledTimes(1)
   })
 })

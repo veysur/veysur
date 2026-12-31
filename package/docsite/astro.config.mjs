@@ -96,6 +96,7 @@ export default defineConfig({
                 { label: 'Participants', slug: 'reference/survey-editor/participants' },
                 { label: 'Participant Attributes', slug: 'reference/survey-editor/participant-attributes' },
                 { label: 'Publications', slug: 'reference/survey-editor/publications' },
+                { label: 'Version History', slug: 'reference/survey-editor/version-history' },
                 { label: 'Responses', slug: 'reference/survey-editor/responses' },
                 { label: 'Settings', slug: 'reference/survey-editor/settings' },
                 { label: 'Statistics', slug: 'reference/survey-editor/statistics' },

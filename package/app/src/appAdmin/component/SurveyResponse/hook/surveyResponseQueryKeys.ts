@@ -14,17 +14,22 @@ import {
  */
 export function surveyResponseQueryKeys({
   surveyId,
-  snapshotId,
+  publishSnapshotId,
   publicationId,
   responseId,
 }: {
   surveyId: string
-  snapshotId?: string
+  publishSnapshotId?: string
   publicationId?: string
   responseId?: string
 }): QueryKey[] {
   const keys: QueryKey[] = [
-    [KEY_STATE_SURVEY_RESPONSE_LIST, surveyId, snapshotId, publicationId],
+    [
+      KEY_STATE_SURVEY_RESPONSE_LIST,
+      surveyId,
+      publishSnapshotId,
+      publicationId,
+    ],
     [KEY_STATE_SURVEY_STATS, surveyId],
   ]
   if (responseId) {

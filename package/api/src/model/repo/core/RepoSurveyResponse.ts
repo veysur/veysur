@@ -1,5 +1,9 @@
 import { SurveyResponse } from 'veysur-common/model/constructor'
-import { Repo, RepoRelationBuilder as relb, RepoIndexBuilder as repib } from '@datacapy/server'
+import {
+  Repo,
+  RepoRelationBuilder as relb,
+  RepoIndexBuilder as repib,
+} from '@datacapy/server'
 
 export class RepoSurveyResponse extends Repo<SurveyResponse> {
   constructor() {
@@ -17,7 +21,9 @@ export class RepoSurveyResponse extends Repo<SurveyResponse> {
         publication: relb
           .belongsToOne('surveyPublication')
           .key('publicationId'),
-        snapshot: relb.belongsToOne('surveySnapshot').key('snapshotId'),
+        snapshot: relb
+          .belongsToOne('publishSnapshotData')
+          .key('publishSnapshotId'),
       },
       indexes: {
         createdAt: repib.desc('createdAt').timestamp(),
@@ -26,8 +32,8 @@ export class RepoSurveyResponse extends Repo<SurveyResponse> {
           .asc('surveyId')
           .desc('createdAt')
           .timestamp('createdAt'),
-        snapshotId: repib
-          .asc('snapshotId')
+        publishSnapshotId: repib
+          .asc('publishSnapshotId')
           .asc('surveyId')
           .desc('createdAt')
           .timestamp('createdAt'),
@@ -39,13 +45,13 @@ export class RepoSurveyResponse extends Repo<SurveyResponse> {
         participantId: repib
           .asc('participantId')
           .asc('surveyId')
-          .asc('snapshotId')
+          .asc('publishSnapshotId')
           .desc('createdAt')
           .timestamp('createdAt'),
         sessionId: repib
           .asc('sessionId')
           .asc('surveyId')
-          .asc('snapshotId')
+          .asc('publishSnapshotId')
           .desc('createdAt')
           .timestamp('createdAt'),
         mergeFromSnapshotId: repib

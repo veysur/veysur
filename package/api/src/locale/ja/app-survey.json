@@ -29,7 +29,7 @@
   "error.invalidToken": "無効なトークンです",
   "error.invalidCredentials": "認証情報が無効です",
   "error.registrationNotOpen": "このアンケートの登録は受け付けていません",
-  "error.surveySnapshotNotFound": "アンケートのスナップショットが見つかりません",
+  "error.publishSnapshotNotFound": "アンケートのスナップショットが見つかりません",
   "error.registrationSuccessful": "登録が完了しました。アンケートのリンクをメールでご確認ください。",
   "error.authenticationFailed": "認証に失敗しました",
   "error.loadAnswersFailed": "以前の回答の読み込みに失敗しました",

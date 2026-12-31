@@ -35,7 +35,7 @@ When a survey is published, the system:
 - Created/updated timestamps
 - Creator user ID
 - Snapshot label and notes
-- All L10n/translation text, language content is stored in separate `SurveyLanguageSnapshot` records, each carrying their own `contentHash` via `generateSurveyLanguageHash`
+- All L10n/translation text, language content is stored in separate `PublishSnapshotLanguage` records, each carrying their own `contentHash` via `generateSurveyLanguageHash`
 
 The overall snapshot content hash is a composite of the structural hash plus all per-language hashes, computed by `generateSnapshotContentHash`.
 
@@ -51,7 +51,7 @@ Before creating a new snapshot, the publish service:
 The lookup uses an indexed query:
 ```typescript
 // Composite index: { surveyId, contentHash, created }
-db.surveySnapshots.find({
+db.publishSnapshotData.find({
   surveyId: 'survey-123',
   contentHash: 'abc123...',
 }).sort({ created: -1 })
@@ -166,12 +166,12 @@ Note: `generateSurveyHash` is a deprecated alias for `generateSurveyStructuralHa
 
 ### Database Schema
 
-Two distinct classes are involved, do not confuse them. **`SurveySnapshotPartial`** is the metadata/dedup record (what this document and `survey-publishing.md` call "the snapshot"); **`SurveySnapshot`** is a second, separate class holding the full denormalized survey document keyed by the partial's `_id`.
+Two distinct classes are involved, do not confuse them. **`PublishSnapshot`** is the metadata/dedup record (what this document and `survey-publishing.md` call "the snapshot"); **`PublishSnapshotData`** is a second, separate class holding the full denormalized survey document keyed by the partial's `_id`.
 
-**SurveySnapshotPartial** with `contentHash` field:
+**PublishSnapshot** with `contentHash` field:
 
 ```typescript
-export class SurveySnapshotPartial {
+export class PublishSnapshot {
   _id: string
   surveyId: string
   createdById: string
@@ -185,17 +185,17 @@ export class SurveySnapshotPartial {
 }
 ```
 
-**SurveySnapshot** (full survey data, no hash):
+**PublishSnapshotData** (full survey data, no hash):
 
 ```typescript
-export class SurveySnapshot {
+export class PublishSnapshotData {
   _id: string
-  snapshotId: string // References SurveySnapshotPartial._id
+  publishSnapshotId: string // References PublishSnapshot._id
   survey: Survey
 }
 ```
 
-**Database Index** (on `SurveySnapshotPartial`):
+**Database Index** (on `PublishSnapshot`):
 
 ```typescript
 {
@@ -207,22 +207,22 @@ export class SurveySnapshot {
 
 ### Service Method
 
-**Location**: `package/api/src/model/service/core/ServiceSurveySnapshot.ts`
+**Location**: `package/api/src/model/service/core/ServicePublishSnapshot.ts`
 
 ```typescript
 async findByContentHash(
   surveyId: string,
   contentHash: string
-): Promise<{ snapshotPartial: SurveySnapshotPartial; snapshot: SurveySnapshot } | null> {
-  const snapshotPartial = await this.repoSurveySnapshotPartial.findOne(
+): Promise<{ snapshotPartial: PublishSnapshot; snapshot: PublishSnapshotData } | null> {
+  const snapshotPartial = await this.repoPublishSnapshot.findOne(
     { surveyId, contentHash },
     { sort: { created: -1 } }
   )
 
   if (!snapshotPartial) return null
 
-  const snapshot = await this.repoSurveySnapshot.findOne({
-    snapshotId: snapshotPartial._id
+  const snapshot = await this.repoPublishSnapshotData.findOne({
+    publishSnapshotId: snapshotPartial._id
   })
 
   return { snapshotPartial, snapshot }
@@ -246,12 +246,12 @@ async publish({
     surveyLanguages.map(generateSurveyLanguageHash),
   )
 
-  let snapshotPartial: SurveySnapshotPartial
+  let snapshotPartial: PublishSnapshot
   let wasReused = false
 
   // 2. LOOKUP EXISTING SNAPSHOT BY HASH (unless forced)
   if (!forceNewSnapshot) {
-    const existing = await serviceSurveySnapshot.findByContentHash(
+    const existing = await servicePublishSnapshotData.findByContentHash(
       surveyId,
       contentHash
     )
@@ -265,18 +265,18 @@ async publish({
 
   // 3. CREATE NEW SNAPSHOT if not found
   if (!snapshotPartial) {
-    snapshotPartial = new SurveySnapshotPartial({
+    snapshotPartial = new PublishSnapshot({
       surveyId,
       createdById: userId,
       contentHash,  // Store hash
       // ... other fields
     })
-    await repoSurveySnapshotPartial.insertOne(snapshotPartial)
+    await repoPublishSnapshot.insertOne(snapshotPartial)
   }
 
   // 4. ALWAYS CREATE NEW PUBLICATION, one Snapshot can back many Publications
   const publication = new SurveyPublication({
-    snapshotId: snapshotPartial._id,
+    publishSnapshotId: snapshotPartial._id,
     surveyId,
     publishedById: userId,
     published: new Date(),
@@ -298,7 +298,7 @@ POST /survey-publication/:surveyId/publish
 Response:
 {
   publication: SurveyPublication,
-  snapshot: SurveySnapshotPartial,
+  snapshot: PublishSnapshot,
   wasReused: boolean,      // Indicates snapshot reuse
   contentHash: string      // Hash for verification
 }
@@ -523,7 +523,7 @@ Test complete publish flow:
 
 - [Survey Publishing](./survey-publishing.md) - Overall publishing workflow
 - [Survey Comparison](../package/common/docs/survey-comparison.md) - Change detection logic
-- [SurveySnapshotPartial Schema](../package/common/src/model/constructor/SurveySnapshotPartial.ts)
-- [SurveySnapshot Schema](../package/common/src/model/constructor/SurveySnapshot.ts)
+- [PublishSnapshot Schema](../package/common/src/model/constructor/PublishSnapshot.ts)
+- [PublishSnapshotData Schema](../package/common/src/model/constructor/PublishSnapshotData.ts)
 - [Hash Generation Utility](../package/common/src/util/generateSurveyHash.ts)
 - [Publish Service](../package/api/src/model/service/core/ServiceSurveyPublication.ts)

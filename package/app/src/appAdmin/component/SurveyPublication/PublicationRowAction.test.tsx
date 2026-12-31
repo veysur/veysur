@@ -53,7 +53,7 @@ const makePublication = (
   ({
     _id: 'publication-12345678',
     surveyId: 'survey-1',
-    snapshotId: 'snapshot-1',
+    publishSnapshotId: 'snapshot-1',
     label: null,
     notes: null,
     publishedAt: new Date(),

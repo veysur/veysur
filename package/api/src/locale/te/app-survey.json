@@ -29,7 +29,7 @@
   "error.invalidToken": "చెల్లని టోకెన్",
   "error.invalidCredentials": "చెల్లని ఆధారాలు",
   "error.registrationNotOpen": "ఈ సర్వే కోసం నమోదు తెరవలేదు",
-  "error.surveySnapshotNotFound": "సర్వే స్నాప్‌షాట్ కనుగొనబడలేదు",
+  "error.publishSnapshotNotFound": "సర్వే స్నాప్‌షాట్ కనుగొనబడలేదు",
   "error.registrationSuccessful": "నమోదు విజయవంతమైంది. సర్వే లింక్ కోసం మీ ఇమెయిల్‌ను తనిఖీ చేయండి.",
   "error.authenticationFailed": "ప్రామాణీకరణ విఫలమైంది",
   "error.loadAnswersFailed": "మీ మునుపటి సమాధానాలను లోడ్ చేయడంలో విఫలమైంది",

@@ -12,7 +12,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     updateOne: jest.Mock
     insertOne: jest.Mock
   }
-  let mockRepoSurveySnapshot: { findOne: jest.Mock }
+  let mockRepoPublishSnapshotData: { findOne: jest.Mock }
   let mockEventLog: { log: jest.Mock }
   let guardSpy: jest.SpyInstance
   let recordSpy: jest.SpyInstance
@@ -20,7 +20,7 @@ describe('ServiceSurveyParticipantResponse', () => {
 
   const baseAclContext = () => ({
     surveyId: 'survey_1',
-    snapshotId: 'snapshot_1',
+    publishSnapshotId: 'snapshot_1',
     publicationId: 'pub_1',
     projectId: 'proj_1',
     participantId: 'participant_1',
@@ -37,12 +37,12 @@ describe('ServiceSurveyParticipantResponse', () => {
       updateOne: jest.fn().mockResolvedValue(undefined),
       insertOne: jest.fn().mockResolvedValue(undefined),
     }
-    mockRepoSurveySnapshot = { findOne: jest.fn() }
+    mockRepoPublishSnapshotData = { findOne: jest.fn() }
 
     jest.spyOn(service, 'getRepo').mockImplementation(((name: string) => {
       const map: Record<string, unknown> = {
         surveyResponse: mockRepoSurveyResponse,
-        surveySnapshot: mockRepoSurveySnapshot,
+        publishSnapshotData: mockRepoPublishSnapshotData,
       }
       return map[name] ?? {}
     }) as typeof service.getRepo)
@@ -256,7 +256,9 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('invalid answers against the snapshot schema are rejected, nothing is persisted', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
 
       await expect(
@@ -270,7 +272,9 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('valid answers on a new response insert and log response.submitted', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
 
       const result = await service.save({
@@ -294,14 +298,16 @@ describe('ServiceSurveyParticipantResponse', () => {
         expect.objectContaining({
           projectId: 'proj_1',
           surveyId: 'survey_1',
-          snapshotId: 'snapshot_1',
+          publishSnapshotId: 'snapshot_1',
           participantId: 'participant_1',
         }),
       )
     })
 
     test('sending completion emails failing does not fail the submission', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
       mockServiceSurveyCompletionEmail.sendCompletionEmails.mockRejectedValue(
         new Error('SMTP down'),
@@ -317,7 +323,9 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('re-submitting to an already-completed response is forbidden', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         completed: true,
         completedAt: new Date('2024-01-01'),
@@ -335,7 +343,9 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('completing an existing in-progress response merges randomSeeds rather than overwriting', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         completedAt: null,
         randomSeeds: { groupA: 111 },
@@ -359,7 +369,9 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('strips identifying fields from the update payload so they cannot be reassigned', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({ completedAt: null })
 
       await service.save({
@@ -376,7 +388,9 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('refreshes publicationId on the existing response to the current aclContext value', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshotWithQuestions)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
+        snapshotWithQuestions,
+      )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
         completedAt: null,
         publicationId: 'stale-pub',
@@ -402,7 +416,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('marks completed=true but leaves completedAt null when data.timestamp is disabled (insert)', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithTimestampSetting(false),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -417,7 +431,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('marks completed=true but leaves completedAt null when data.timestamp is disabled (update)', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithTimestampSetting(false),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
@@ -436,7 +450,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('still fires the usage/eventLog/completion-email side effects when data.timestamp is disabled', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithTimestampSetting(false),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -456,7 +470,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('blocks resubmission when the existing response is completed=true with a null completedAt', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithTimestampSetting(false),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
@@ -482,7 +496,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('does not capture ip/referrerUrl when neither setting is enabled', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithDataSettings({}),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -499,7 +513,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('captures ip on insert when the setting is enabled', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithDataSettings({ ip: true }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -514,7 +528,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('does not capture ip when the setting is disabled', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithDataSettings({ ip: false }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -529,7 +543,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('truncates the ip before storing when anonymiseIp is also enabled', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithDataSettings({ ip: true, anonymiseIp: true }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -544,7 +558,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('captures referrerUrl on insert when the setting is enabled', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         snapshotWithDataSettings({ referrerUrl: true }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -597,7 +611,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('insert: no participant id, sentinel timestamps, ip/referrer forced null', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         anonSnapshot({ ip: true, referrerUrl: true, timestamp: true }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -621,7 +635,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('completing: completedAt is the sentinel even when the timestamp setting is off', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         anonSnapshot({ timestamp: false }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
@@ -636,7 +650,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('update: sentinel timestamps written into the $set payload', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(
         anonSnapshot({ timestamp: true }),
       )
       mockRepoSurveyResponse.findOne.mockResolvedValue({
@@ -656,7 +670,7 @@ describe('ServiceSurveyParticipantResponse', () => {
     })
 
     test('completion emails still run with a null participant id', async () => {
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(anonSnapshot())
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(anonSnapshot())
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
 
       await expect(
@@ -677,7 +691,7 @@ describe('ServiceSurveyParticipantResponse', () => {
 
     test('loads a snapshot once across saves and sessions', async () => {
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshot)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(snapshot)
 
       for (const sessionId of ['s1', 's2', 's3']) {
         await service.save({
@@ -686,12 +700,12 @@ describe('ServiceSurveyParticipantResponse', () => {
         })
       }
 
-      expect(mockRepoSurveySnapshot.findOne).toHaveBeenCalledTimes(1)
+      expect(mockRepoPublishSnapshotData.findOne).toHaveBeenCalledTimes(1)
     })
 
     test('keeps snapshots of different projects apart', async () => {
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(snapshot)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(snapshot)
 
       for (const projectId of ['proj_1', 'proj_2']) {
         await service.save({
@@ -700,12 +714,12 @@ describe('ServiceSurveyParticipantResponse', () => {
         })
       }
 
-      expect(mockRepoSurveySnapshot.findOne).toHaveBeenCalledTimes(2)
+      expect(mockRepoPublishSnapshotData.findOne).toHaveBeenCalledTimes(2)
     })
 
     test('does not cache a missing snapshot', async () => {
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(null)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(null)
 
       for (let i = 0; i < 2; i++) {
         await service.save({
@@ -714,7 +728,7 @@ describe('ServiceSurveyParticipantResponse', () => {
         })
       }
 
-      expect(mockRepoSurveySnapshot.findOne).toHaveBeenCalledTimes(2)
+      expect(mockRepoPublishSnapshotData.findOne).toHaveBeenCalledTimes(2)
     })
 
     test('a second pod reads the snapshot from shared Redis, as plain JSON', async () => {
@@ -739,7 +753,7 @@ describe('ServiceSurveyParticipantResponse', () => {
         },
       }
       mockRepoSurveyResponse.findOne.mockResolvedValue(null)
-      mockRepoSurveySnapshot.findOne.mockResolvedValue(questionSnapshot)
+      mockRepoPublishSnapshotData.findOne.mockResolvedValue(questionSnapshot)
 
       const otherPod = new ServiceSurveyParticipantResponse()
       for (const pod of [service, otherPod]) {
@@ -747,7 +761,7 @@ describe('ServiceSurveyParticipantResponse', () => {
           ((name: string) =>
             ({
               surveyResponse: mockRepoSurveyResponse,
-              surveySnapshot: mockRepoSurveySnapshot,
+              publishSnapshotData: mockRepoPublishSnapshotData,
             })[name]) as typeof service.getRepo,
         )
         jest.spyOn(pod, 'getService').mockImplementation((() => ({
@@ -781,7 +795,7 @@ describe('ServiceSurveyParticipantResponse', () => {
         })
       }
 
-      expect(mockRepoSurveySnapshot.findOne).toHaveBeenCalledTimes(1)
+      expect(mockRepoPublishSnapshotData.findOne).toHaveBeenCalledTimes(1)
     })
   })
 })

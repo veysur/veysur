@@ -2,13 +2,31 @@ import { SettingSurveyBase } from './SettingSurvey/SettingSurveyBase'
 import { SurveyBase } from './Survey/SurveyBase'
 import { SurveyParticipant } from './SurveyParticipant'
 import { SurveyPublication } from './SurveyPublication'
-import { SurveySnapshotPartial } from './SurveySnapshotPartial'
+import { PublishSnapshot } from './PublishSnapshot'
+import { SurveyVersion } from './SurveyVersion'
+import { SurveyVersionData } from './SurveyVersionData'
+import { SurveyWriteRequest } from './SurveyWriteRequest'
 
 const createdAtOnly = { createdAt: new Date('2026-01-01T00:00:00Z') }
 
 const constructors: Array<[string, (data: object) => { updatedAt: Date }]> = [
   ['SurveyPublication', (data) => new SurveyPublication(data)],
-  ['SurveySnapshotPartial', (data) => new SurveySnapshotPartial(data)],
+  ['PublishSnapshot', (data) => new PublishSnapshot(data)],
+  ['SurveyVersion', (data) => new SurveyVersion(data)],
+  [
+    'SurveyVersionData',
+    (data) => new SurveyVersionData({ ...data, versionId: 'v1', survey: {} }),
+  ],
+  [
+    'SurveyWriteRequest',
+    (data) =>
+      new SurveyWriteRequest({
+        ...data,
+        surveyId: 's1',
+        requestedById: 'u1',
+        idempotencyKey: 'k1',
+      }),
+  ],
   ['SurveyParticipant', (data) => new SurveyParticipant(data)],
   ['SurveyBase', (data) => new SurveyBase(data)],
   ['SettingSurveyBase', (data) => new SettingSurveyBase(data)],

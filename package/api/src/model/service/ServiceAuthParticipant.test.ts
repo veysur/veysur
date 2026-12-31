@@ -12,7 +12,7 @@ const PUBLICATION_ID = 'pub-1'
 const PARTICIPANT_ID = 'participant-1'
 const PARTICIPANT_TOKEN = 'valid-token'
 
-const mockPublication = { _id: PUBLICATION_ID, snapshotId: SNAPSHOT_ID }
+const mockPublication = { _id: PUBLICATION_ID, publishSnapshotId: SNAPSHOT_ID }
 
 const makeSnapshot = (
   open: boolean,
@@ -51,7 +51,7 @@ const makeService = (
   const repoPublication = {
     findOne: jest.fn().mockResolvedValue(mockPublication),
   }
-  const repoSurveySnapshot = {
+  const repoPublishSnapshotData = {
     findOne: jest
       .fn()
       .mockResolvedValue(
@@ -85,7 +85,7 @@ const makeService = (
 
   service.getRepo = jest.fn((name: string) => {
     if (name === 'surveyPublication') return repoPublication
-    if (name === 'surveySnapshotPartial') return repoSurveySnapshot
+    if (name === 'publishSnapshot') return repoPublishSnapshotData
     if (name === 'surveyParticipant') return repoSurveyParticipant
     if (name === 'surveyResponse') return repoSurveyResponse
     if (name === 'settingSurvey') return repoSettingSurvey
@@ -111,7 +111,7 @@ const makeService = (
     service,
     repoSurveyParticipant,
     repoPublication,
-    repoSurveySnapshot,
+    repoPublishSnapshotData,
     repoSurveyResponse,
     repoSettingProject,
     botProtectionService,
@@ -263,7 +263,7 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
     )
     expect(service.createJsonWebToken).toHaveBeenCalledWith(
       expect.objectContaining({
-        snapshotId: SNAPSHOT_ID,
+        publishSnapshotId: SNAPSHOT_ID,
         publicationId: PUBLICATION_ID,
       }),
       expect.anything(),
@@ -278,7 +278,7 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
       PARTICIPANT_TOKEN,
       {},
       {
-        snapshotId: SNAPSHOT_ID,
+        publishSnapshotId: SNAPSHOT_ID,
         publicationId: 'some-older-publication',
       },
     )
@@ -286,7 +286,7 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
 
     expect(service.createJsonWebToken).toHaveBeenCalledWith(
       expect.objectContaining({
-        snapshotId: SNAPSHOT_ID,
+        publishSnapshotId: SNAPSHOT_ID,
         publicationId: PUBLICATION_ID,
       }),
       expect.anything(),
@@ -295,18 +295,18 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
   })
 
   test('in-progress response on a different snapshot that still exists → JWT resumes against the original publication/snapshot', async () => {
-    const { service, repoSurveySnapshot } = makeService(
+    const { service, repoPublishSnapshotData } = makeService(
       false,
       false,
       PARTICIPANT_TOKEN,
       {},
       {
-        snapshotId: ORIGINAL_SNAPSHOT_ID,
+        publishSnapshotId: ORIGINAL_SNAPSHOT_ID,
         publicationId: ORIGINAL_PUBLICATION_ID,
         answers: { q1: true },
       },
     )
-    repoSurveySnapshot.findOne.mockImplementation(
+    repoPublishSnapshotData.findOne.mockImplementation(
       async (query: { _id?: string }) => {
         if (query._id === ORIGINAL_SNAPSHOT_ID) {
           return { _id: ORIGINAL_SNAPSHOT_ID }
@@ -319,7 +319,7 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
 
     expect(service.createJsonWebToken).toHaveBeenCalledWith(
       expect.objectContaining({
-        snapshotId: ORIGINAL_SNAPSHOT_ID,
+        publishSnapshotId: ORIGINAL_SNAPSHOT_ID,
         publicationId: ORIGINAL_PUBLICATION_ID,
       }),
       expect.anything(),
@@ -328,18 +328,18 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
   })
 
   test('in-progress response on a different snapshot but with no answers saved (e.g. just clicked "Start") → JWT uses the current live publication/snapshot, reset is falsy', async () => {
-    const { service, repoSurveySnapshot } = makeService(
+    const { service, repoPublishSnapshotData } = makeService(
       false,
       false,
       PARTICIPANT_TOKEN,
       {},
       {
-        snapshotId: ORIGINAL_SNAPSHOT_ID,
+        publishSnapshotId: ORIGINAL_SNAPSHOT_ID,
         publicationId: ORIGINAL_PUBLICATION_ID,
         answers: {},
       },
     )
-    repoSurveySnapshot.findOne.mockImplementation(
+    repoPublishSnapshotData.findOne.mockImplementation(
       async (query: { _id?: string }) => {
         if (query._id === ORIGINAL_SNAPSHOT_ID) {
           return { _id: ORIGINAL_SNAPSHOT_ID }
@@ -352,7 +352,7 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
 
     expect(service.createJsonWebToken).toHaveBeenCalledWith(
       expect.objectContaining({
-        snapshotId: SNAPSHOT_ID,
+        publishSnapshotId: SNAPSHOT_ID,
         publicationId: PUBLICATION_ID,
       }),
       expect.anything(),
@@ -361,18 +361,18 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
   })
 
   test('in-progress response on a different snapshot that no longer exists → resets to the live publication/snapshot and flags reset', async () => {
-    const { service, repoSurveySnapshot } = makeService(
+    const { service, repoPublishSnapshotData } = makeService(
       false,
       false,
       PARTICIPANT_TOKEN,
       {},
       {
-        snapshotId: ORIGINAL_SNAPSHOT_ID,
+        publishSnapshotId: ORIGINAL_SNAPSHOT_ID,
         publicationId: ORIGINAL_PUBLICATION_ID,
         answers: { q1: true },
       },
     )
-    repoSurveySnapshot.findOne.mockImplementation(
+    repoPublishSnapshotData.findOne.mockImplementation(
       async (query: { _id?: string }) => {
         if (query._id === ORIGINAL_SNAPSHOT_ID) return null
         return makeSnapshot(false, false)
@@ -383,7 +383,7 @@ describe('ServiceAuthParticipant.auth — resuming a started survey', () => {
 
     expect(service.createJsonWebToken).toHaveBeenCalledWith(
       expect.objectContaining({
-        snapshotId: SNAPSHOT_ID,
+        publishSnapshotId: SNAPSHOT_ID,
         publicationId: PUBLICATION_ID,
       }),
       expect.anything(),
@@ -467,7 +467,7 @@ describe('ServiceAuthParticipant.register — registration email uses participan
     const repoPublication = {
       findOne: jest.fn().mockResolvedValue(mockPublication),
     }
-    const repoSurveySnapshot = {
+    const repoPublishSnapshotData = {
       findOne: jest.fn().mockResolvedValue(makeSnapshot(false, true)),
     }
     const repoSurveyParticipant = {
@@ -521,7 +521,7 @@ describe('ServiceAuthParticipant.register — registration email uses participan
 
     service.getRepo = jest.fn((name: string) => {
       if (name === 'surveyPublication') return repoPublication
-      if (name === 'surveySnapshotPartial') return repoSurveySnapshot
+      if (name === 'publishSnapshot') return repoPublishSnapshotData
       if (name === 'surveyParticipant') return repoSurveyParticipant
       if (name === 'survey') return repoSurvey
       if (name === 'settingSurvey') return repoSettingSurvey
@@ -698,7 +698,7 @@ describe('ServiceAuthParticipant.register — email verification & sent-status w
     const repoPublication = {
       findOne: jest.fn().mockResolvedValue(mockPublication),
     }
-    const repoSurveySnapshot = {
+    const repoPublishSnapshotData = {
       findOne: jest.fn().mockResolvedValue(makeSnapshot(false, true)),
     }
     const repoSurveyParticipant = {
@@ -746,7 +746,7 @@ describe('ServiceAuthParticipant.register — email verification & sent-status w
 
     service.getRepo = jest.fn((name: string) => {
       if (name === 'surveyPublication') return repoPublication
-      if (name === 'surveySnapshotPartial') return repoSurveySnapshot
+      if (name === 'publishSnapshot') return repoPublishSnapshotData
       if (name === 'surveyParticipant') return repoSurveyParticipant
       if (name === 'survey') return repoSurvey
       if (name === 'settingSurvey') return repoSettingSurvey
@@ -887,7 +887,7 @@ describe('ServiceAuthParticipant.register — email verification & sent-status w
 describe('ServiceAuthParticipant.auth — embed origin', () => {
   const makeEmbedService = (embed: boolean, embedDomains: string[]) => {
     const made = makeService(true, false)
-    made.repoSurveySnapshot.findOne.mockResolvedValue({
+    made.repoPublishSnapshotData.findOne.mockResolvedValue({
       _id: SNAPSHOT_ID,
       surveyPartial: {
         access: { open: true, publicReg: false, embed, embedDomains },
@@ -980,7 +980,7 @@ describe('ServiceAuthParticipant — bot protection', () => {
       false,
       PARTICIPANT_TOKEN,
       {},
-      { answers: { q1: 'a' }, snapshotId: SNAPSHOT_ID },
+      { answers: { q1: 'a' }, publishSnapshotId: SNAPSHOT_ID },
       false,
       simple,
     )
@@ -1012,7 +1012,7 @@ describe('ServiceAuthParticipant — bot protection', () => {
     const aclContext = {
       surveyId: SURVEY_ID,
       projectId: PROJECT_ID,
-      snapshotId: SNAPSHOT_ID,
+      publishSnapshotId: SNAPSHOT_ID,
       publicationId: PUBLICATION_ID,
       participantId: null,
       sessionId: 'session-1',
@@ -1042,7 +1042,7 @@ describe('ServiceAuthParticipant — bot protection', () => {
       expect(service.createJsonWebToken.mock.calls[0][0]).toMatchObject({
         sessionId: 'session-1',
         surveyId: SURVEY_ID,
-        snapshotId: SNAPSHOT_ID,
+        publishSnapshotId: SNAPSHOT_ID,
         botRequired: true,
         botVerified: true,
       })

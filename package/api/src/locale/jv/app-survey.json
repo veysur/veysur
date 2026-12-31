@@ -29,7 +29,7 @@
   "error.invalidToken": "Token ora sah",
   "error.invalidCredentials": "Kredensial ora sah",
   "error.registrationNotOpen": "Pendaftaran durung dibukak kanggo survei iki",
-  "error.surveySnapshotNotFound": "Snapshot survei ora ditemokake",
+  "error.publishSnapshotNotFound": "Snapshot survei ora ditemokake",
   "error.registrationSuccessful": "Pendaftaran kasil. Priksa emailmu kanggo tautan survei.",
   "error.authenticationFailed": "Otentikasi gagal",
   "error.loadAnswersFailed": "Gagal ngemot jawaban sadurunge",

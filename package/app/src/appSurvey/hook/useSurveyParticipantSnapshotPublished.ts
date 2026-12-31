@@ -29,8 +29,9 @@ export function useSurveyParticipantSnapshotPublished(
   // surveyId/lang) so that a resumed/reset JWT — which can point at a
   // different snapshot without surveyId or lang changing — always triggers
   // a refetch instead of silently serving a previously cached snapshot.
-  const snapshotId = jwt
-    ? (decodeJwtPayload<{ snapshotId?: string }>(jwt)?.snapshotId ?? jwt)
+  const publishSnapshotId = jwt
+    ? (decodeJwtPayload<{ publishSnapshotId?: string }>(jwt)
+        ?.publishSnapshotId ?? jwt)
     : undefined
 
   const shouldEnable = !!surveyId && !!jwt
@@ -58,7 +59,7 @@ export function useSurveyParticipantSnapshotPublished(
         KEY_STATE_SURVEY_SNAPSHOT_PUBLISHED,
         surveyId,
         lang,
-        snapshotId,
+        publishSnapshotId,
       ],
       staleTime: 0,
       gcTime: Infinity,
@@ -70,14 +71,14 @@ export function useSurveyParticipantSnapshotPublished(
           )
         }
 
-        const fetchKey = `${surveyId}:${lang ?? ''}:${snapshotId ?? ''}`
+        const fetchKey = `${surveyId}:${lang ?? ''}:${publishSnapshotId ?? ''}`
         if (lastFetchedKeyRef.current === fetchKey) {
           return cachedDataRef.current
         }
         lastFetchedKeyRef.current = fetchKey
 
         const response =
-          await getSurveyParticipantSnapshotApi().getSurveySnapshot(
+          await getSurveyParticipantSnapshotApi().getPublishSnapshot(
             surveyId,
             jwt,
             lang,

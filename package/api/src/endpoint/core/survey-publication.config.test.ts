@@ -252,7 +252,7 @@ describe('surveyPublication endpoint config', () => {
               src: 'header',
               srcPath: 'X-Project-Id',
             },
-            snapshotId: {
+            publishSnapshotId: {
               required: true,
               src: 'body',
             },

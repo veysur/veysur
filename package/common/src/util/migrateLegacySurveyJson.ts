@@ -20,7 +20,7 @@ import { ELEMENT_KIND_QUESTION } from '../model/constructor/Survey/SurveyQuestio
  * clean break on canonical keys only.
  *
  * Applies to the `survey` table jdoc and to the full Survey embedded in
- * `surveySnapshot.survey` / `surveySnapshotPartial.surveyPartial`.
+ * `publishSnapshot.survey` / `publishSnapshot.surveyPartial`.
  *
  * Transforms:
  * - `questions` → `elements`, `groups` → `sections`

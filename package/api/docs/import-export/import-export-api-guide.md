@@ -55,7 +55,7 @@ Poll `GET /api/data-transfer-job/status/:jobId` until `status: "completed"` retu
   }
 }
 ```
-`options.publicationId` is required for `surveyResponse` and `surveyPublication`.
+`options.publicationId` is required for `surveyResponse` and `surveyPublication`. `options.includeVersions` defaults to `true` for `survey` (`.vsst`) and `surveyFull` (`.vssa`) exports; set it to `false` to exclude draft version history.
 
 **Authorization**: Requires `projectAdmin` role
 

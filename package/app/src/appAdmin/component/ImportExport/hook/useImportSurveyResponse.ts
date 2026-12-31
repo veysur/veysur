@@ -8,17 +8,17 @@ import { useImportFlow, ImportFlowVariables } from './useImportFlow'
 export type ImportSurveyResponseParams = ImportFlowVariables & {
   surveyId: string
   publicationId: string
-  snapshotId: string
+  publishSnapshotId: string
 }
 
 export function useImportSurveyResponse() {
   const flow = useImportFlow<ImportSurveyResponseParams>({
     entityType: 'surveyResponse',
     format: 'csv',
-    buildOptions: ({ surveyId, publicationId, snapshotId }) => ({
+    buildOptions: ({ surveyId, publicationId, publishSnapshotId }) => ({
       surveyId,
       publicationId,
-      snapshotId,
+      publishSnapshotId,
     }),
     invalidateKeys: (_data, variables) => [
       [KEY_STATE_SURVEY_RESPONSE_LIST],

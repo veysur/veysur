@@ -29,7 +29,7 @@
   "error.invalidToken": "无效令牌",
   "error.invalidCredentials": "无效凭据",
   "error.registrationNotOpen": "此调查尚未开放注册",
-  "error.surveySnapshotNotFound": "未找到调查快照",
+  "error.publishSnapshotNotFound": "未找到调查快照",
   "error.registrationSuccessful": "注册成功。请查收电子邮件获取调查链接。",
   "error.authenticationFailed": "身份验证失败",
   "error.loadAnswersFailed": "加载您之前的答案失败",

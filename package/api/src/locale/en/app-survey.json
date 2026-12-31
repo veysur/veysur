@@ -30,7 +30,7 @@
   "error.invalidToken": "Invalid token",
   "error.invalidCredentials": "Invalid credentials",
   "error.registrationNotOpen": "Registration is not open for this survey",
-  "error.surveySnapshotNotFound": "Survey snapshot not found",
+  "error.publishSnapshotNotFound": "Survey snapshot not found",
   "error.registrationSuccessful": "Registration successful. Check your email for the survey link.",
   "error.authenticationFailed": "Authentication failed",
   "error.loadAnswersFailed": "Failed to load your previous answers",

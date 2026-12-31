@@ -1,3 +1,4 @@
 export * from './SurveyPublicationApi'
 export * from './SurveyApi'
-export * from './SurveySnapshotApi'
+export * from './PublishSnapshotApi'
+export * from './SurveyVersionApi'

@@ -72,7 +72,7 @@ export class SchemaFile extends Schema.from(
               force: sb.boolean(),
               surveyId: sb.string().nullable(),
               publicationId: sb.string().nullable(),
-              snapshotId: sb.string().nullable(),
+              publishSnapshotId: sb.string().nullable(),
               apply: sb.array(sb.string().required()).default(null).optional(),
             })
             .nullable(),

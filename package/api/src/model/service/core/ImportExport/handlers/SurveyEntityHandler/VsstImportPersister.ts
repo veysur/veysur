@@ -1,6 +1,7 @@
 import { DataSourceContext } from '@datacapy/om'
 import {
   ALLOWED_FILE_MIME_TYPES,
+  SettingSurvey,
   Survey,
   SurveyLanguage,
   SurveyLanguageAnswerOptionEntry,
@@ -12,7 +13,17 @@ import {
   SurveyContent,
   CONTENT_TYPES,
   File,
+  SurveyVersion,
+  SurveyVersionData,
+  SurveyVersionProvenance,
 } from 'veysur-common'
+import {
+  generateParticipantAttributeLanguageHash,
+  generateParticipantAttributeStructureHash,
+  generateSnapshotContentHash,
+  generateSurveyHash,
+  generateSurveyLanguageHash,
+} from 'veysur-common/util/generateSurveyHash'
 import { genUniqueId } from '@datacapy/id'
 
 import {
@@ -29,6 +40,8 @@ import {
   RepoSurveyParticipantAttributeLanguage,
   RepoSurveyElement,
   RepoSurveySection,
+  RepoSurveyVersion,
+  RepoSurveyVersionData,
 } from 'model'
 import { AclContext } from 'model/entity/AclContext'
 import { StorageConfig } from 'model/service/core/ServiceFile/FileS3Config'
@@ -36,6 +49,7 @@ import { StorageConfig } from 'model/service/core/ServiceFile/FileS3Config'
 import { EntityParsedData } from '../../EntityHandlerInterface'
 import { entityStamp } from '../util/entityStamp'
 import { importSectionFields } from '../util/importSectionFields'
+import { FileReference } from '../../../ServiceFile/FileReference'
 import {
   FileResolution,
   ResolvedEmailTemplate,
@@ -52,6 +66,8 @@ export class VsstImportPersister {
     private repoSurveyParticipantAttribute?: RepoSurveyParticipantAttribute,
     private repoSurveyParticipantAttributeLanguage?: RepoSurveyParticipantAttributeLanguage,
     private repoEmailTemplate?: RepoEmailTemplate,
+    private repoSurveyVersion?: RepoSurveyVersion,
+    private repoSurveyVersionData?: RepoSurveyVersionData,
   ) {}
 
   async persist(
@@ -81,6 +97,15 @@ export class VsstImportPersister {
       data.imageSetIdMap,
       data.survey._id,
       projectId,
+    )
+    const remappedVersions = (data.versions ?? []).map((version) =>
+      this.remapVersionData(
+        version,
+        fileIdMap,
+        data.imageSetIdMap,
+        data.survey._id,
+        projectId,
+      ),
     )
 
     let survey: Survey
@@ -213,6 +238,13 @@ export class VsstImportPersister {
           )
         }
       }
+
+      await this.persistVersions({
+        versions: remappedVersions,
+        surveyId: data.survey._id,
+        userId,
+        context: dsContext,
+      })
     })
 
     if (this.repoEmailTemplate) {
@@ -238,6 +270,209 @@ export class VsstImportPersister {
       entityId: survey._id,
       ...(warnings.length > 0 ? { warnings } : {}),
     }
+  }
+
+  private remapVersionData(
+    version: NonNullable<VsstResolvedContext['versions']>[number],
+    fileIdMap: Record<string, { newFileId: string; newFilePath: string }>,
+    imageSetIdMap: Record<string, string>,
+    surveyId: string,
+    projectId: string,
+  ): NonNullable<VsstResolvedContext['versions']>[number] {
+    const remapValue = (value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map(remapValue)
+      if (!value || typeof value !== 'object') return value
+      const record = value as Record<string, unknown>
+      const out: Record<string, unknown> = {}
+      for (const [key, entry] of Object.entries(record)) {
+        if (key === 'surveyId' && typeof entry === 'string') {
+          out[key] = surveyId
+        } else if (
+          key === 'fileId' &&
+          typeof entry === 'string' &&
+          fileIdMap[entry]
+        ) {
+          out[key] = fileIdMap[entry].newFileId
+        } else if (key === 'path' && typeof entry === 'string') {
+          const match = /\/imgset-([^/]+)\//.exec(entry)
+          const newSetId = match ? imageSetIdMap[match[1]] : undefined
+          if (newSetId) {
+            out[key] =
+              generateImageSetBasePath(newSetId, {
+                projectId,
+                surveyId,
+                fileContext: 'survey',
+              }) + '/edited.jpg'
+          } else {
+            out[key] = entry
+          }
+        } else {
+          out[key] = remapValue(entry)
+        }
+      }
+      return out
+    }
+
+    const survey = remapValue({
+      ...version.data.survey,
+      _id: surveyId,
+    }) as Record<string, unknown>
+    return {
+      ...version,
+      data: {
+        survey,
+        languages: remapValue(
+          version.data.languages,
+        ) as typeof version.data.languages,
+        participantAttribute: remapValue(
+          version.data.participantAttribute,
+        ) as typeof version.data.participantAttribute,
+        participantAttributeLanguages: remapValue(
+          version.data.participantAttributeLanguages,
+        ) as typeof version.data.participantAttributeLanguages,
+      },
+    }
+  }
+
+  private async persistVersions({
+    versions,
+    surveyId,
+    userId,
+    context,
+  }: {
+    versions: NonNullable<VsstResolvedContext['versions']>
+    surveyId: string
+    userId: string
+    context: DataSourceContext
+  }): Promise<void> {
+    if (!this.repoSurveyVersion || !this.repoSurveyVersionData) return
+    const idMap = new Map<string, string>()
+    for (const version of versions) {
+      idMap.set(version._id, genUniqueId())
+    }
+    const settingSurvey = new SettingSurvey()
+
+    for (const version of versions) {
+      const newVersionId = idMap.get(version._id)!
+      const languages = (version.data.languages ?? []).map((language) => ({
+        ...language,
+        contentHash: generateSurveyLanguageHash({ data: language.data }),
+      }))
+      const participantAttribute = version.data.participantAttribute
+        ? {
+            ...version.data.participantAttribute,
+            contentHash: generateParticipantAttributeStructureHash(
+              version.data.participantAttribute.attributes,
+            ),
+          }
+        : null
+      const participantAttributeLanguages = (
+        version.data.participantAttributeLanguages ?? []
+      ).map((language) => ({
+        ...language,
+        contentHash: generateParticipantAttributeLanguageHash(
+          language.data as Record<
+            string,
+            { label?: string; description?: string }
+          >,
+        ),
+      }))
+      const survey = new Survey(version.data.survey)
+      const contentHash = generateSnapshotContentHash(
+        generateSurveyHash(survey, settingSurvey),
+        languages.map((language) => language.contentHash),
+        participantAttribute?.contentHash,
+        participantAttribute
+          ? participantAttributeLanguages.map(
+              (language) => language.contentHash,
+            )
+          : undefined,
+      )
+      const provenance: SurveyVersionProvenance | null = version.provenance
+        ? {
+            source: version.provenance.source,
+            provider: version.provenance.provider ?? null,
+            model: version.provenance.model ?? null,
+          }
+        : null
+      const createdAt = this.dateOrNow(version.createdAt)
+      const updatedAt = this.dateOrNow(version.updatedAt ?? version.createdAt)
+      const closedAt = version.closedAt
+        ? this.dateOrNow(version.closedAt)
+        : null
+      const record = new SurveyVersion({
+        _id: newVersionId,
+        surveyId,
+        createdById: userId,
+        kind: version.kind,
+        pinned: version.pinned ?? false,
+        label: version.label ?? null,
+        notes: version.notes ?? null,
+        contentHash,
+        sourceVersionId: version.sourceVersionId
+          ? (idMap.get(version.sourceVersionId) ?? null)
+          : null,
+        publishSnapshotId: null,
+        sessionKey: null,
+        provenance,
+        createdAt,
+        updatedAt,
+        closedAt,
+      })
+      await this.repoSurveyVersion.insertOne(record, { context })
+      await this.repoSurveyVersionData.insertOne(
+        new SurveyVersionData({
+          _id: genUniqueId(),
+          surveyId,
+          versionId: newVersionId,
+          survey: version.data.survey,
+          languages,
+          participantAttribute,
+          participantAttributeLanguages,
+          createdAt,
+          updatedAt,
+        }),
+        { context },
+      )
+
+      if (this.repoFile) {
+        const fileIds = new Set<string>()
+        const visit = (value: unknown): void => {
+          if (Array.isArray(value)) {
+            value.forEach(visit)
+            return
+          }
+          if (!value || typeof value !== 'object') return
+          for (const [key, entry] of Object.entries(value)) {
+            if (key === 'fileId' && typeof entry === 'string') {
+              fileIds.add(entry)
+            } else {
+              visit(entry)
+            }
+          }
+        }
+        visit(version.data.survey)
+        visit(languages)
+        for (const fileId of fileIds) {
+          try {
+            await FileReference.addFileReference(
+              this.repoFile,
+              fileId,
+              'surveyVersion',
+              newVersionId,
+              context,
+            )
+          } catch {
+            // Missing/restored file is reported by the import warnings elsewhere.
+          }
+        }
+      }
+    }
+  }
+
+  private dateOrNow(value: unknown): Date {
+    const parsed = value ? new Date(value as string) : null
+    return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date()
   }
 
   /**

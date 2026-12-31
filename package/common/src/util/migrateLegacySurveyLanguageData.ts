@@ -4,7 +4,7 @@ import { SurveyLanguageData } from '../model/constructor/SurveyLanguage'
  * Pure, idempotent transform from the pre-`elements`-branch SurveyLanguage
  * `data` tree to the canonical section/element shape. Used only by the
  * production data migration — applies to `surveyLanguage.data` and to each
- * `surveyLanguageSnapshot.data` row.
+ * `publishSnapshotLanguage.data` row.
  *
  * Transforms:
  * - `data.groups` → `data.sections` (entry shape unchanged: `{ name?, desc? }`)

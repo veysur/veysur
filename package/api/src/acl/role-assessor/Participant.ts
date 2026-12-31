@@ -14,7 +14,7 @@ export class ServerAclRoleAssessorParticipant extends ServerAclRoleAssessor {
       !jwt ||
       jwt?.type !== JWT_TYPE_PARTICIPANT ||
       !jwt?.surveyId ||
-      !jwt?.snapshotId ||
+      !jwt?.publishSnapshotId ||
       !jwt?.publicationId ||
       !jwt?.projectId ||
       (!jwt?.participantId && !jwt?.sessionId)
@@ -56,7 +56,7 @@ export class ServerAclRoleAssessorParticipant extends ServerAclRoleAssessor {
             context.jwt = jwt
             context.participantId = jwt.participantId || null
             context.sessionId = jwt.sessionId || null
-            context.snapshotId = jwt.snapshotId
+            context.publishSnapshotId = jwt.publishSnapshotId
             context.publicationId = jwt.publicationId
             context.surveyId = jwt.surveyId
             context.projectId = jwt.projectId

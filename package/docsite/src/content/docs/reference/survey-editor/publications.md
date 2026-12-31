@@ -3,7 +3,7 @@ title: Publications
 description: How publications work in VeySur - creating, managing, and stopping them.
 ---
 
-A publication records the event of publishing a survey. When you create a publication, VeySur takes a snapshot of the survey at that moment, including its questions, settings, and participant attribute definitions. The snapshot is what participants see and what their answers are recorded against. Changes you make to the survey after publishing do not affect existing publications or their responses.
+A publication records the event of publishing a survey. When you create a publication, VeySur records a publish snapshot of the survey at that moment, including its questions, settings, and participant attribute definitions. The snapshot is what participants see and what their answers are recorded against. Changes you make to the survey after publishing do not affect existing publications or their responses.
 
 Each publication is tied to exactly one snapshot, but the same snapshot can be shared by more than one publication. This happens automatically when a survey is republished without any changes: rather than creating a duplicate snapshot, VeySur reuses the existing one and records a new publication against it.
 
@@ -18,7 +18,7 @@ The list displays the following columns:
 | Column | Description |
 |--------|-------------|
 | ID | A unique identifier for the publication (last 8 characters shown). |
-| Snapshot | The survey snapshot this publication is tied to. |
+| Publish snapshot | The publish snapshot this publication is tied to. |
 | Label | An optional name you assign, for example "Wave 1" or "Q3 2025". |
 | Published | The date and time the publication was created. |
 | Stopped | The date and time the publication was stopped, if applicable. |
@@ -43,6 +43,8 @@ To stop a publication, go to the survey Edit tab and click the **Published** but
 A stopped publication cannot be restarted. Create a new publication if you need to resume collecting responses.
 
 ## Importing publications
+
+Publication archives exported by older versions still import; the legacy `surveySnapshot.json` and `surveySnapshotData.json` filenames are accepted alongside the current `publishSnapshot.json` and `publishSnapshotData.json`. Legacy support will be removed in a future release. See [Import / Export](/reference/import-export/) for the archive layout.
 
 Click **Import** to upload a previously exported publication file (.vssp format). The system validates the file and creates the publication along with its associated snapshot and response data.
 

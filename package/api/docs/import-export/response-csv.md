@@ -19,7 +19,7 @@ Survey responses can be exported to CSV for external analysis or bulk-edited and
 |--------|-------------|
 | `surveyId` | Survey identifier |
 | `publicationId` | Publication the response belongs to |
-| `snapshotId` | Snapshot used when response was collected |
+| `publishSnapshotId` | Snapshot used when response was collected |
 | `responseId` | Response identifier (blank = new response on import) |
 | `participantId` | Participant identifier |
 | `nameFirst` | Participant first name |
@@ -80,7 +80,7 @@ Response list page → **Export CSV** button. A publication must be selected bef
 POST /api/import-export/export/surveyResponse/{surveyId}/csv
 X-Project-Id: {projectId}
 
-{ "options": { "publicationId": "...", "snapshotId": "..." } }
+{ "options": { "publicationId": "...", "publishSnapshotId": "..." } }
 ```
 
 Response:
@@ -106,7 +106,7 @@ Navigate to `/admin/survey/{id}/response/import`, select a CSV file and publicat
 
 ```
 Step 1: POST /api/import-export/import/url/surveyResponse
-{ "format": "csv", "options": { "surveyId": "...", "publicationId": "...", "snapshotId": "..." } }
+{ "format": "csv", "options": { "surveyId": "...", "publicationId": "...", "publishSnapshotId": "..." } }
 → { "fileId": "...", "uploadUrl": "..." }   (upload URL valid 1 hour)
 
 Step 2: PUT {uploadUrl}   (direct S3 upload, no API involvement)
@@ -115,7 +115,7 @@ Step 3: POST /api/import-export/import/process/{fileId}
 → { "success": true, "entityId": "...", "warnings": [...] }
 ```
 
-All three options (`surveyId`, `publicationId`, `snapshotId`) are required.
+All three options (`surveyId`, `publicationId`, `publishSnapshotId`) are required.
 
 ### Import behaviour for binary AO columns
 

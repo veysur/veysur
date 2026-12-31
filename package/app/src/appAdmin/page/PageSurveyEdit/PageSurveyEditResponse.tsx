@@ -14,7 +14,7 @@ import {
   useSurveyEditorStore,
   SurveyPublicationSelector,
 } from 'appAdmin/component/SurveyEditor'
-import { useSurveySnapshot } from 'appAdmin/component/SurveySnapshot'
+import { usePublishSnapshot } from 'appAdmin/component/PublishSnapshot'
 import { usePublicationList } from 'appAdmin/component/SurveyPublication/hook'
 import {
   useSurveyResponseList,
@@ -78,7 +78,7 @@ export const PageSurveyEditResponse: React.FC = () => {
 
   const snapshotIdForData = filters.getSnapshotIdForData()
 
-  const { snapshotData } = useSurveySnapshot(
+  const { snapshotData } = usePublishSnapshot(
     survey?._id || '',
     snapshotIdForData,
   )
@@ -157,7 +157,7 @@ export const PageSurveyEditResponse: React.FC = () => {
     exportResponses({
       surveyId: survey._id,
       publicationId: filters.selectedPublicationId,
-      snapshotId: snapshotIdForData,
+      publishSnapshotId: snapshotIdForData,
       mergedFilter: filters.mergedFilter,
     })
   }
@@ -312,7 +312,7 @@ export const PageSurveyEditResponse: React.FC = () => {
                   {canShowResponses && (
                     <ResponseMassAction
                       surveyId={survey?._id || ''}
-                      snapshotId={snapshotIdForData}
+                      publishSnapshotId={snapshotIdForData}
                       hasSelection={selection.hasSelection}
                       selectionCount={selection.getSelectionCount()}
                       onDelete={() => setShowDeleteDialog(true)}

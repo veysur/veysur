@@ -51,6 +51,9 @@ const PageSurveyEditParticipantAttributes = lazy(
 const PageSurveyEditPreview = lazy(
   () => import('./page/PageSurveyEdit/PageSurveyEditPreview'),
 )
+const PageSurveyEditHistory = lazy(
+  () => import('./page/PageSurveyEdit/PageSurveyEditHistory'),
+)
 const PageSurveyNew = lazy(() => import('./page/PageSurvey/PageSurveyNew'))
 const PageSurveyImport = lazy(
   () => import('./page/PageSurvey/PageSurveyImport'),
@@ -74,10 +77,10 @@ const PageSurveyEditSetting = lazy(
   () => import('./page/PageSurveyEdit/PageSurveyEditSetting'),
 )
 const PageSurveyEditSnapshot = lazy(
-  () => import('./page/PageSurveyEdit/PageSurveyEditSnapshot'),
+  () => import('./page/PageSurveyEdit/PageSurveyEditPublishSnapshot'),
 )
 const PageSurveyEditSnapshotEdit = lazy(
-  () => import('./page/PageSurveyEdit/PageSurveyEditSnapshotEdit'),
+  () => import('./page/PageSurveyEdit/PageSurveyEditPublishSnapshotEdit'),
 )
 const PageSurveyEditPublication = lazy(
   () => import('./page/PageSurveyEdit/PageSurveyEditPublication'),
@@ -190,17 +193,18 @@ const routes = createRoutesFromElements(
         element={<PageSurveyEditParticipantAttributes />}
       />
       <Route path="preview" element={<PageSurveyEditPreview />} />
+      <Route path="history" element={<PageSurveyEditHistory />} />
       <Route path="response" element={<PageSurveyEditResponse />} />
       <Route
         path="response/import"
         element={<PageSurveyEditResponseImport />}
       />
       <Route
-        path="response/snapshot/:snapshotId"
+        path="response/snapshot/:publishSnapshotId"
         element={<PageSurveyEditResponse />}
       />
       <Route
-        path="response/snapshot/:snapshotId/add"
+        path="response/snapshot/:publishSnapshotId/add"
         element={<PageSurveyEditResponseAdd />}
       />
       <Route
@@ -213,7 +217,7 @@ const routes = createRoutesFromElements(
       />
       <Route path="snapshot" element={<PageSurveyEditSnapshot />} />
       <Route
-        path="snapshot/:snapshotId/edit"
+        path="snapshot/:publishSnapshotId/edit"
         element={<PageSurveyEditSnapshotEdit />}
       />
       <Route path="publication" element={<PageSurveyEditPublication />} />

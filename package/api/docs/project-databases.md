@@ -87,8 +87,8 @@ The following VeySur repos use project-specific databases (configured with `data
 - `surveySection`
 - `surveyParticipant`
 - `surveyResponse`
-- `surveySnapshot`
-- `surveySnapshotData`
+- `publishSnapshot`
+- `publishSnapshotData`
 - `surveyPublication`
 - `settingProject`
 - `settingSurvey`

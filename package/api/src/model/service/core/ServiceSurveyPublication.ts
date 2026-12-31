@@ -27,25 +27,26 @@ import {
   RepoSurvey,
   RepoSettingSurvey,
   RepoSurveyLanguage,
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
   RepoSurveyParticipantAttribute,
   RepoSurveyParticipantAttributeLanguage,
-  RepoSurveyParticipantAttributeSnapshot,
-  RepoSurveyParticipantAttributeLanguageSnapshot,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshotParticipantAttribute,
+  RepoPublishSnapshotParticipantAttributeLanguage,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
   RepoSurveyPublication,
   RepoSurveyResponse,
 } from '../../repo'
 import {
-  SurveyLanguageSnapshot,
+  PublishSnapshotLanguage,
   SurveyPublication,
-  SurveySnapshotPartial,
-  SurveySnapshot,
-  SurveyParticipantAttributeSnapshot,
-  SurveyParticipantAttributeLanguageSnapshot,
+  PublishSnapshot,
+  PublishSnapshotData,
+  PublishSnapshotParticipantAttribute,
+  PublishSnapshotParticipantAttributeLanguage,
 } from '../../constructor'
-import ServiceSurveySnapshot from './ServiceSurveySnapshot'
+import ServicePublishSnapshot from './ServicePublishSnapshot'
+import type { ServiceSurveyVersion } from './ServiceSurveyVersion'
 import { ServiceFileDeletion } from './ServiceFile/ServiceFileDeletion'
 import { AclContext } from 'model/entity/AclContext'
 import type { tagsEndpoint as e } from '@datacapy/server'
@@ -133,28 +134,27 @@ export class ServicePublication extends Service {
     createdById: string,
     context: DataSourceContext,
   ): Promise<{
-    snapshot: SurveySnapshotPartial
-    snapshotData: SurveySnapshot
+    snapshot: PublishSnapshot
+    snapshotData: PublishSnapshotData
   }> {
-    const repoSurveySnapshotPartial = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
+    const repoPublishSnapshot =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
+    const repoPublishSnapshotData = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
     )
-    const repoSurveySnapshot =
-      this.getRepo<RepoSurveySnapshot>('surveySnapshot')
-    const repoSurveyLanguageSnapshot = this.getRepo<RepoSurveyLanguageSnapshot>(
-      'surveyLanguageSnapshot',
-    )
-    const repoSurveyParticipantAttributeSnapshot =
-      this.getRepo<RepoSurveyParticipantAttributeSnapshot>(
-        'surveyParticipantAttributeSnapshot',
+    const repoPublishSnapshotLanguage =
+      this.getRepo<RepoPublishSnapshotLanguage>('publishSnapshotLanguage')
+    const repoPublishSnapshotParticipantAttribute =
+      this.getRepo<RepoPublishSnapshotParticipantAttribute>(
+        'publishSnapshotParticipantAttribute',
       )
-    const repoSurveyParticipantAttributeLanguageSnapshot =
-      this.getRepo<RepoSurveyParticipantAttributeLanguageSnapshot>(
-        'surveyParticipantAttributeLanguageSnapshot',
+    const repoPublishSnapshotParticipantAttributeLanguage =
+      this.getRepo<RepoPublishSnapshotParticipantAttributeLanguage>(
+        'publishSnapshotParticipantAttributeLanguage',
       )
 
     const surveyPartial = survey.getPublishPartial(settingSurvey)
-    const snapshot = new SurveySnapshotPartial({
+    const snapshot = new PublishSnapshot({
       surveyId,
       createdById,
       contentHash,
@@ -163,55 +163,54 @@ export class ServicePublication extends Service {
       surveyPartial,
     })
 
-    // Store structural survey only — no L10n; languages are in SurveyLanguageSnapshot.
+    // Store structural survey only — no L10n; languages are in PublishSnapshotLanguage.
     // publishPrep resolves null settings to project defaults so the snapshot is
     // self-contained and unaffected by later changes to project settings.
-    const snapshotData = new SurveySnapshot({
-      snapshotId: snapshot._id,
+    const snapshotData = new PublishSnapshotData({
+      publishSnapshotId: snapshot._id,
       survey: survey.publishPrep(settingSurvey),
     })
 
-    await repoSurveySnapshotPartial.insertOne(snapshot, { context })
-    await repoSurveySnapshot.insertOne(snapshotData, { context })
+    await repoPublishSnapshot.insertOne(snapshot, { context })
+    await repoPublishSnapshotData.insertOne(snapshotData, { context })
 
-    // Insert one SurveyLanguageSnapshot per language
+    // Insert one PublishSnapshotLanguage per language
     for (let i = 0; i < sortedLanguages.length; i++) {
       const lang = sortedLanguages[i]
-      const languageSnapshot = new SurveyLanguageSnapshot({
-        snapshotId: snapshot._id,
+      const languageSnapshot = new PublishSnapshotLanguage({
+        publishSnapshotId: snapshot._id,
         surveyId,
         languageCode: lang.languageCode,
         contentHash: langHashes[i],
         data: lang.data,
       })
-      await repoSurveyLanguageSnapshot.insertOne(languageSnapshot, {
+      await repoPublishSnapshotLanguage.insertOne(languageSnapshot, {
         context,
       })
     }
     // Insert participant attribute snapshots if attributes exist
     if (surveyParticipantAttributeDoc) {
-      const attrSnapshot = new SurveyParticipantAttributeSnapshot({
-        snapshotId: snapshot._id,
+      const attrSnapshot = new PublishSnapshotParticipantAttribute({
+        publishSnapshotId: snapshot._id,
         surveyId,
         attributes: surveyParticipantAttributeDoc.attributes,
         contentHash: attributeStructureHash,
       })
-      await repoSurveyParticipantAttributeSnapshot.insertOne(attrSnapshot, {
+      await repoPublishSnapshotParticipantAttribute.insertOne(attrSnapshot, {
         context,
       })
 
       for (let i = 0; i < sortedAttrLangs.length; i++) {
         const attrLang = sortedAttrLangs[i]
-        const attrLangSnapshot = new SurveyParticipantAttributeLanguageSnapshot(
-          {
-            snapshotId: snapshot._id,
+        const attrLangSnapshot =
+          new PublishSnapshotParticipantAttributeLanguage({
+            publishSnapshotId: snapshot._id,
             surveyId,
             languageCode: attrLang.languageCode,
             data: attrLang.data,
             contentHash: sortedAttributeLangHashes[i],
-          },
-        )
-        await repoSurveyParticipantAttributeLanguageSnapshot.insertOne(
+          })
+        await repoPublishSnapshotParticipantAttributeLanguage.insertOne(
           attrLangSnapshot,
           { context },
         )
@@ -228,7 +227,7 @@ export class ServicePublication extends Service {
    */
   private async replacePublication(
     surveyId: string,
-    snapshotId: string,
+    publishSnapshotId: string,
     label: string | null,
     notes: string | null,
     publishedById: string,
@@ -251,7 +250,7 @@ export class ServicePublication extends Service {
     )
 
     const publication = new SurveyPublication({
-      snapshotId,
+      publishSnapshotId,
       surveyId,
       publishedById,
       label,
@@ -297,16 +296,15 @@ export class ServicePublication extends Service {
     const repoSettingSurvey = this.getRepo<RepoSettingSurvey>('settingSurvey')
     const repoSurveyLanguage =
       this.getRepo<RepoSurveyLanguage>('surveyLanguage')
-    const repoSurveySnapshotPartial = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    )
+    const repoPublishSnapshot =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
 
     // The body's state is local to it and returned: a deadlock retry re-runs it, and anything
     // left over from the rolled-back attempt would make the retry skip creating the snapshot.
     const { publication, snapshot, snapshotData, wasReused, contentHash } =
-      await repoSurveySnapshotPartial.transaction(context, async (context) => {
-        let snapshot: SurveySnapshotPartial | undefined
-        let snapshotData: SurveySnapshot | undefined
+      await repoPublishSnapshot.transaction(context, async (context) => {
+        let snapshot: PublishSnapshot | undefined
+        let snapshotData: PublishSnapshotData | undefined
         let wasReused = false
 
         let survey = await repoSurvey.findOne(
@@ -410,9 +408,9 @@ export class ServicePublication extends Service {
 
         // 4. LOOKUP EXISTING SNAPSHOT BY HASH (unless forced)
         if (!forceNewSnapshot) {
-          const serviceSurveySnapshot =
-            this.getService<ServiceSurveySnapshot>('surveySnapshot')
-          const existing = await serviceSurveySnapshot.findByContentHash(
+          const servicePublishSnapshotData =
+            this.getService<ServicePublishSnapshot>('publishSnapshot')
+          const existing = await servicePublishSnapshotData.findByContentHash(
             surveyId,
             contentHash,
             projectId,
@@ -459,6 +457,25 @@ export class ServicePublication extends Service {
           context,
         )
 
+        const versionService =
+          this.getService<ServiceSurveyVersion>('surveyVersion')
+        if (
+          versionService &&
+          typeof versionService.captureVersionInTransaction === 'function'
+        ) {
+          await versionService.captureVersionInTransaction({
+            surveyId,
+            projectId,
+            context,
+            aclContext,
+            kind: 'publish',
+            label: snapshot.label ?? null,
+            notes: snapshot.notes ?? null,
+            publishSnapshotId: snapshot._id,
+            closeOpenEditSessions: true,
+          })
+        }
+
         return { publication, snapshot, snapshotData, wasReused, contentHash }
       })
 
@@ -469,7 +486,7 @@ export class ServicePublication extends Service {
       metadata: {
         surveyId,
         publicationId: publication._id,
-        snapshotId: snapshot._id,
+        publishSnapshotId: snapshot._id,
       },
     })
 
@@ -493,7 +510,7 @@ export class ServicePublication extends Service {
    */
   async republish({
     surveyId,
-    snapshotId,
+    publishSnapshotId,
     projectId,
     label,
     notes,
@@ -501,7 +518,7 @@ export class ServicePublication extends Service {
     aclContext,
   }: {
     surveyId: string & e.Param
-    snapshotId: string & e.Body
+    publishSnapshotId: string & e.Body
     projectId: string & e.Header<'X-Project-Id'>
     label?: string & e.Body
     notes?: string & e.Body
@@ -510,18 +527,17 @@ export class ServicePublication extends Service {
   }) {
     const context = contextForProject(projectId)
 
-    const repoSurveySnapshot = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    )
+    const repoPublishSnapshotData =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
 
     let publication: SurveyPublication
-    let snapshot: SurveySnapshotPartial
+    let snapshot: PublishSnapshot
 
-    await repoSurveySnapshot.transaction(context, async (context) => {
+    await repoPublishSnapshotData.transaction(context, async (context) => {
       // Verify snapshot exists
-      snapshot = await repoSurveySnapshot.findOne(
+      snapshot = await repoPublishSnapshotData.findOne(
         {
-          _id: snapshotId,
+          _id: publishSnapshotId,
           surveyId,
         },
         { context },
@@ -533,19 +549,38 @@ export class ServicePublication extends Service {
 
       publication = await this.replacePublication(
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         label || null,
         notes || null,
         aclContext.jwt._id,
         context,
       )
+
+      const versionService =
+        this.getService<ServiceSurveyVersion>('surveyVersion')
+      if (
+        versionService &&
+        typeof versionService.captureVersionInTransaction === 'function'
+      ) {
+        await versionService.captureVersionInTransaction({
+          surveyId,
+          projectId,
+          context,
+          aclContext,
+          kind: 'publish',
+          label: snapshot.label ?? null,
+          notes: snapshot.notes ?? null,
+          publishSnapshotId,
+          closeOpenEditSessions: true,
+        })
+      }
     })
 
     await this.modelManager.services.eventLog.log({
       projectId,
       action: 'survey.republished',
       userId: aclContext.jwt._id,
-      metadata: { surveyId, snapshotId, publicationId: publication._id },
+      metadata: { surveyId, publishSnapshotId, publicationId: publication._id },
     })
 
     await this.modelManager.services.surveyParticipantCache.invalidateSurvey(
@@ -624,11 +659,11 @@ export class ServicePublication extends Service {
     const context = contextForProject(projectId)
     const repoPublication =
       this.getRepo<RepoSurveyPublication>('surveyPublication')
-    const repoSurveySnapshotPartial = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
+    const repoPublishSnapshot =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
+    const repoPublishSnapshotData = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
     )
-    const repoSurveySnapshot =
-      this.getRepo<RepoSurveySnapshot>('surveySnapshot')
 
     const publication = await repoPublication.findOne(
       {
@@ -645,18 +680,18 @@ export class ServicePublication extends Service {
       return { publication: null, snapshot: null, snapshotData: null }
     }
 
-    const snapshot = await repoSurveySnapshotPartial.findOne(
+    const snapshot = await repoPublishSnapshot.findOne(
       {
-        _id: publication.snapshotId,
+        _id: publication.publishSnapshotId,
       },
       { context },
     )
 
     const snapshotData =
       withData && snapshot
-        ? await repoSurveySnapshot.findOne(
+        ? await repoPublishSnapshotData.findOne(
             {
-              snapshotId: snapshot._id,
+              publishSnapshotId: snapshot._id,
             },
             { context },
           )
@@ -685,9 +720,8 @@ export class ServicePublication extends Service {
     const context = contextForProject(projectId)
     const repoPublication =
       this.getRepo<RepoSurveyPublication>('surveyPublication')
-    const repoSurveySnapshotPartial = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    )
+    const repoPublishSnapshot =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
 
     const publication = await repoPublication.findOne(
       {
@@ -704,9 +738,9 @@ export class ServicePublication extends Service {
       return { hasChanges: false }
     }
 
-    const snapshot = await repoSurveySnapshotPartial.findOne(
+    const snapshot = await repoPublishSnapshot.findOne(
       {
-        _id: publication.snapshotId,
+        _id: publication.publishSnapshotId,
       },
       { context },
     )
@@ -928,14 +962,13 @@ export class ServicePublication extends Service {
       this.getRepo<RepoSurveyPublication>('surveyPublication')
     const repoSurveyResponse =
       this.getRepo<RepoSurveyResponse>('surveyResponse')
-    const repoSurveySnapshotPartial = this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
+    const repoPublishSnapshot =
+      this.getRepo<RepoPublishSnapshot>('publishSnapshot')
+    const repoPublishSnapshotData = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
     )
-    const repoSurveySnapshot =
-      this.getRepo<RepoSurveySnapshot>('surveySnapshot')
-    const repoSurveyLanguageSnapshot = this.getRepo<RepoSurveyLanguageSnapshot>(
-      'surveyLanguageSnapshot',
-    )
+    const repoPublishSnapshotLanguage =
+      this.getRepo<RepoPublishSnapshotLanguage>('publishSnapshotLanguage')
 
     let activePublication: SurveyPublication | null = null
     const orphanedSnapshotIds: string[] = []
@@ -966,7 +999,7 @@ export class ServicePublication extends Service {
 
       // Collect affected snapshot IDs (for orphan check later)
       const affectedSnapshotIds = [
-        ...new Set(publications.map((p) => p.snapshotId)),
+        ...new Set(publications.map((p) => p.publishSnapshotId)),
       ]
 
       // Delete responses associated with these publications
@@ -990,42 +1023,45 @@ export class ServicePublication extends Service {
       )
 
       // Check for orphaned snapshots and delete them
-      const repoSurveyParticipantAttributeSnapshotForDelete =
-        this.getRepo<RepoSurveyParticipantAttributeSnapshot>(
-          'surveyParticipantAttributeSnapshot',
+      const repoPublishSnapshotParticipantAttributeForDelete =
+        this.getRepo<RepoPublishSnapshotParticipantAttribute>(
+          'publishSnapshotParticipantAttribute',
         )
-      const repoSurveyParticipantAttributeLanguageSnapshotForDelete =
-        this.getRepo<RepoSurveyParticipantAttributeLanguageSnapshot>(
-          'surveyParticipantAttributeLanguageSnapshot',
+      const repoPublishSnapshotParticipantAttributeLanguageForDelete =
+        this.getRepo<RepoPublishSnapshotParticipantAttributeLanguage>(
+          'publishSnapshotParticipantAttributeLanguage',
         )
 
-      for (const snapshotId of affectedSnapshotIds) {
+      for (const publishSnapshotId of affectedSnapshotIds) {
         // Check if any publications still reference this snapshot
         const remainingPublications = await repoPublication.count(
           {
-            snapshotId,
+            publishSnapshotId,
           },
           { context },
         )
 
         if (remainingPublications === 0) {
-          orphanedSnapshotIds.push(snapshotId)
+          orphanedSnapshotIds.push(publishSnapshotId)
           // Snapshot is orphaned - delete it and its data
-          await repoSurveySnapshot.deleteMany({ snapshotId }, { context })
-          await repoSurveyLanguageSnapshot.deleteMany(
-            { snapshotId },
+          await repoPublishSnapshotData.deleteMany(
+            { publishSnapshotId },
             { context },
           )
-          await repoSurveyParticipantAttributeSnapshotForDelete.deleteMany(
-            { snapshotId },
+          await repoPublishSnapshotLanguage.deleteMany(
+            { publishSnapshotId },
             { context },
           )
-          await repoSurveyParticipantAttributeLanguageSnapshotForDelete.deleteMany(
-            { snapshotId },
+          await repoPublishSnapshotParticipantAttributeForDelete.deleteMany(
+            { publishSnapshotId },
             { context },
           )
-          await repoSurveySnapshotPartial.deleteMany(
-            { _id: snapshotId },
+          await repoPublishSnapshotParticipantAttributeLanguageForDelete.deleteMany(
+            { publishSnapshotId },
+            { context },
+          )
+          await repoPublishSnapshot.deleteMany(
+            { _id: publishSnapshotId },
             { context },
           )
         }
@@ -1067,7 +1103,7 @@ export class ServicePublication extends Service {
       await embedArtefact.removeSnapshots({
         surveyId,
         projectId,
-        snapshotIds: orphanedSnapshotIds,
+        publishSnapshotIds: orphanedSnapshotIds,
       })
     } else if (activePublication) {
       await embedArtefact.refresh({ surveyId, projectId })
@@ -1137,12 +1173,12 @@ export class ServicePublication extends Service {
 
     // Get snapshot service and delegate to snapshot merge with explicit target publication ID
     const snapshotService =
-      this.getService<ServiceSurveySnapshot>('surveySnapshot')
+      this.getService<ServicePublishSnapshot>('publishSnapshot')
 
     return await snapshotService.mergeSnapshots({
       surveyId,
-      targetSnapshotId: targetPublication.snapshotId,
-      sourceSnapshotId: sourcePublication.snapshotId,
+      targetSnapshotId: targetPublication.publishSnapshotId,
+      sourceSnapshotId: sourcePublication.publishSnapshotId,
       targetPublicationId, // Explicit publication ID
       sourcePublicationId,
       projectId,

@@ -3,7 +3,7 @@ import { StatsQueryBuilder } from './StatsQueryBuilder'
 describe('StatsQueryBuilder', () => {
   const baseParams = {
     surveyId: 'survey_1',
-    snapshotId: 'snapshot_1',
+    publishSnapshotId: 'snapshot_1',
     projectId: 'proj_1',
   }
 

@@ -14,9 +14,9 @@ The survey publishing system allows administrators to:
 
 ## Data Model
 
-The publishing system uses three separate but related entities. Note the naming overlap between the last two, `SurveySnapshotPartial` and `SurveySnapshot` are distinct classes:
+The publishing system uses three separate but related entities. Note the naming overlap between the last two, `PublishSnapshot` and `PublishSnapshotData` are distinct classes:
 
-### SurveySnapshotPartial ("the snapshot")
+### PublishSnapshot ("the snapshot")
 The entity referred to as "the snapshot" everywhere else in this document. Immutable metadata + structure capture of a survey at a point in time. Contains:
 - Survey structure: sections, elements (questions and content), answer options and subquestions, with no embedded translations
 - Optional label and notes
@@ -24,23 +24,23 @@ The entity referred to as "the snapshot" everywhere else in this document. Immut
 - **contentHash** - SHA-256 composite hash of structural content + all language hashes, for deduplication
 - A populated `publications` array, every `SurveyPublication` that currently references this snapshot
 
-### SurveySnapshot (full survey data)
-A second, differently-scoped entity holding the complete denormalized survey document (`survey: Survey`) for a given snapshot, keyed by the `SurveySnapshotPartial._id` as `snapshotId`. This is the "diff-free" copy used to render the survey exactly as published; it is not what administrators see when browsing "snapshots" in the UI.
+### PublishSnapshotData (full survey data)
+A second, differently-scoped entity holding the complete denormalized survey document (`survey: Survey`) for a given snapshot, keyed by the `PublishSnapshot._id` as `publishSnapshotId`. This is the "diff-free" copy used to render the survey exactly as published; it is not what administrators see when browsing "snapshots" in the UI.
 
 ### Survey Language Snapshots
 Immutable captures of language translation content, frozen at publication time alongside the structural snapshot. One record is created per configured language per snapshot. Each record contains:
 - All translated text for that language (title, section names and descriptions, welcome and thank-you text, question text, content text, answer options, etc.)
 - **Content hash** - SHA-256 hash of the language text, for per-language deduplication
 
-Changes to live language content after publishing do not affect existing `SurveyLanguageSnapshot` records.
+Changes to live language content after publishing do not affect existing `PublishSnapshotLanguage` records.
 
 ### SurveyPublication
 Records the event of publishing a snapshot, i.e. when a survey was made available (or stopped) to participants. Each `SurveyPublication` contains:
-- **snapshotId** - Reference to the `SurveySnapshotPartial` being published
+- **publishSnapshotId** - Reference to the `PublishSnapshot` being published
 - **published** - Timestamp when the publication was created (survey made available)
 - **stopped** - Timestamp when the publication was stopped (null if currently active)
 
-**Key distinction**: One Publication references exactly one Snapshot (`snapshotId`), but one Snapshot may be referenced by many Publications. A snapshot can also be created without publishing. This separation allows:
+**Key distinction**: One Publication references exactly one Snapshot (`publishSnapshotId`), but one Snapshot may be referenced by many Publications. A snapshot can also be created without publishing. This separation allows:
 - Creating draft snapshots for testing
 - Publishing → unpublishing → republishing the same content with audit trail
 - Tracking publish history independently of content versions
@@ -268,7 +268,7 @@ const {
 **useComparisonSnapshot** - Determines which snapshot to compare against
 ```typescript
 const {
-  snapshotId,                 // ID of snapshot to compare with
+  publishSnapshotId,                 // ID of snapshot to compare with
   isComparingWithPublished,   // True if using published snapshot
   isLoading,                  // Loading recent snapshot
 } = useComparisonSnapshot({
@@ -287,8 +287,8 @@ const {
   error,         // Error details
 } = useCompareWithSnapshot({
   surveyId,
-  snapshotId,
-  enabled: showModal && !!snapshotId,
+  publishSnapshotId,
+  enabled: showModal && !!publishSnapshotId,
 })
 ```
 
@@ -307,13 +307,13 @@ const {
 
 #### Survey Snapshot Endpoints
 
-**Endpoint**: `GET /survey-snapshot/:surveyId/compare-with-current/:snapshotId`
+**Endpoint**: `GET /publish-snapshot/:surveyId/compare-with-current/:publishSnapshotId`
 
-**Location**: `package/api/src/endpoint/core/survey-snapshot.ts`
+**Location**: `package/api/src/endpoint/core/publish-snapshot.ts`
 
-**Service**: `ServiceSurveySnapshot.compareWithCurrent()`
+**Service**: `ServicePublishSnapshot.compareWithCurrent()`
 
-**Location**: `package/api/src/model/service/core/ServiceSurveySnapshot.ts`
+**Location**: `package/api/src/model/service/core/ServicePublishSnapshot.ts`
 
 **Returns**:
 ```typescript
@@ -354,7 +354,7 @@ To ensure fresh data after mutations:
 
 **After every autosave** (`onPersistSuccess` in `useSurveyPatchableState.ts`):
 ```typescript
-queryClient.invalidateQueries({ queryKey: ['surveySnapshot', 'compare', surveyId] })
+queryClient.invalidateQueries({ queryKey: ['publishSnapshotData', 'compare', surveyId] })
 queryClient.invalidateQueries({ queryKey: [KEY_STATE_PUBLICATION_HAS_CHANGES, surveyId] })
 ```
 This is what makes the "changes pending" badge correct after a reorder-and-revert: the second
@@ -362,16 +362,16 @@ autosave's invalidation triggers a refetch that (correctly) reports no changes.
 
 **After Publish**:
 ```typescript
-queryClient.invalidateQueries({ queryKey: ['surveySnapshot', 'compare'] })
-queryClient.invalidateQueries({ queryKey: ['surveySnapshot', 'recent'] })
+queryClient.invalidateQueries({ queryKey: ['publishSnapshotData', 'compare'] })
+queryClient.invalidateQueries({ queryKey: ['publishSnapshotData', 'recent'] })
 queryClient.invalidateQueries({ queryKey: [KEY_STATE_PUBLICATION_HAS_CHANGES, surveyId] })
 ```
 
 **After Unpublish**:
 ```typescript
 queryClient.setQueryData([KEY_STATE_SURVEY_SNAPSHOT_PUBLISHED], null)
-queryClient.invalidateQueries({ queryKey: ['surveySnapshot', 'compare'] })
-queryClient.invalidateQueries({ queryKey: ['surveySnapshot', 'recent'] })
+queryClient.invalidateQueries({ queryKey: ['publishSnapshotData', 'compare'] })
+queryClient.invalidateQueries({ queryKey: ['publishSnapshotData', 'recent'] })
 queryClient.invalidateQueries({ queryKey: [KEY_STATE_PUBLICATION_HAS_CHANGES, surveyId] })
 ```
 
@@ -554,5 +554,5 @@ The separation between snapshots (content) and Publications (availability) allow
 - [Survey Comparison](../package/common/docs/survey-comparison.md) - Detailed comparison logic documentation
 - [SurveyCompare Service](../package/common/src/model/service/SurveyCompare/index.ts) - Backend comparison logic
 - [SurveyEditorPublish Component](../package/app/src/appAdmin/component/SurveyEditorPublish/) - Frontend implementation
-- [Survey Snapshot API](../package/api/src/endpoint/core/survey-snapshot.ts) - API endpoints
+- [Survey Snapshot API](../package/api/src/endpoint/core/publish-snapshot.ts) - API endpoints
 - [Hash Generation Utility](../package/common/src/util/generateSurveyHash.ts) - Content hash algorithm

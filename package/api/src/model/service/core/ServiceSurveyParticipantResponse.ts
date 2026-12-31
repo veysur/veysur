@@ -7,7 +7,7 @@ import {
 import {
   SurveyResponse,
   SurveyResponseValidator,
-  SurveySnapshot,
+  PublishSnapshotData,
   anonymisedTimestamp,
   isSurveyQuestion,
   isGroupSection,
@@ -15,7 +15,7 @@ import {
 
 import {
   RepoSurveyResponse,
-  RepoSurveySnapshot,
+  RepoPublishSnapshotData,
   ServiceSurveyCompletionEmail,
 } from 'model'
 import { truncateIp } from 'model/common'
@@ -32,7 +32,7 @@ const SNAPSHOT_CACHE_MAX_ENTRIES = 50
 
 /** @endpoints surveyParticipantResponse */
 export class ServiceSurveyParticipantResponse extends Service {
-  private snapshotCache?: Promise<RedisTwoTierCache<SurveySnapshot>>
+  private snapshotCache?: Promise<RedisTwoTierCache<PublishSnapshotData>>
 
   constructor() {
     super({
@@ -66,7 +66,7 @@ export class ServiceSurveyParticipantResponse extends Service {
     surveyId?: string & e.Param
     aclContext: AclContext & e.AclContext
   }) {
-    const { surveyId, snapshotId, projectId } = aclContext
+    const { surveyId, publishSnapshotId, projectId } = aclContext
 
     const context = contextForProject(projectId)
     const repo = this.getRepo<RepoSurveyResponse>('surveyResponse')
@@ -76,7 +76,7 @@ export class ServiceSurveyParticipantResponse extends Service {
     const response = await repo.findOne(
       {
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         ...idData,
       },
       { context },
@@ -106,7 +106,7 @@ export class ServiceSurveyParticipantResponse extends Service {
   }) {
     const {
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       publicationId,
       projectId,
       participantId,
@@ -122,7 +122,7 @@ export class ServiceSurveyParticipantResponse extends Service {
 
     const query = {
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       ...idData,
     }
 
@@ -137,13 +137,15 @@ export class ServiceSurveyParticipantResponse extends Service {
       await this.onResponseFirstAnswerGuard(projectId)
     }
 
-    const repoSnapshotData = this.getRepo<RepoSurveySnapshot>('surveySnapshot')
+    const repoSnapshotData = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
+    )
     // Needed on every save: its settings (anonymous, ip, referrerUrl,
     // timestamp) gate what may be written to the response.
     const snapshotData = await (
       await this.getSnapshotCache()
-    ).getOrLoad(`${projectId}:${snapshotId}`, () =>
-      repoSnapshotData.findOne({ snapshotId }, { context }),
+    ).getOrLoad(`${projectId}:${publishSnapshotId}`, () =>
+      repoSnapshotData.findOne({ publishSnapshotId }, { context }),
     )
     const anonymous = !!snapshotData?.survey?.access?.anonymous
 
@@ -187,7 +189,7 @@ export class ServiceSurveyParticipantResponse extends Service {
 
       delete response.sessionId
       delete response.participantId
-      delete response.snapshotId
+      delete response.publishSnapshotId
       delete response.surveyId
 
       // Refresh publicationId to whatever the current JWT carries — an
@@ -237,7 +239,7 @@ export class ServiceSurveyParticipantResponse extends Service {
       // sessionId is the only identifier stored on the response.
       response.sessionId = sessionId
       response.participantId = anonymous ? null : participantId
-      response.snapshotId = snapshotId
+      response.publishSnapshotId = publishSnapshotId
       response.publicationId = publicationId
       response.surveyId = surveyId
 
@@ -276,7 +278,7 @@ export class ServiceSurveyParticipantResponse extends Service {
         projectId,
         action: 'response.submitted',
         userId: aclContext.participantId,
-        metadata: { surveyId, publicationId, snapshotId },
+        metadata: { surveyId, publicationId, publishSnapshotId },
       })
 
       try {
@@ -285,7 +287,7 @@ export class ServiceSurveyParticipantResponse extends Service {
         await serviceSurveyCompletionEmail.sendCompletionEmails({
           projectId,
           surveyId,
-          snapshotId,
+          publishSnapshotId,
           participantId,
           sessionId,
           response,
@@ -315,13 +317,13 @@ export class ServiceSurveyParticipantResponse extends Service {
   private createSnapshotCache() {
     const redis =
       (this.modelManager?.dataSources?.['cacheDb'] as DataSourceRedis) ?? null
-    return createRedisTwoTierCache<SurveySnapshot>(
+    return createRedisTwoTierCache<PublishSnapshotData>(
       {
-        collectionName: 'surveySnapshotCache',
+        collectionName: 'publishSnapshotCache',
         l1TtlMs: SNAPSHOT_CACHE_TTL_MS,
         l2TtlSeconds: SNAPSHOT_CACHE_TTL_SECONDS,
         maxEntries: SNAPSHOT_CACHE_MAX_ENTRIES,
-        invalidationChannel: 'surveySnapshotCache:invalidate',
+        invalidationChannel: 'publishSnapshotCache:invalidate',
       },
       redis,
       this.logger,

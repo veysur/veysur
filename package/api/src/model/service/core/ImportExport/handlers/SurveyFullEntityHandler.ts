@@ -7,18 +7,20 @@ import {
   RepoFile,
   RepoSurvey,
   RepoSurveyLanguage,
-  RepoSurveyLanguageSnapshot,
+  RepoPublishSnapshotLanguage,
   RepoSurveyParticipant,
   RepoSurveyParticipantAttribute,
   RepoSurveyParticipantAttributeLanguage,
-  RepoSurveyParticipantAttributeSnapshot,
-  RepoSurveyParticipantAttributeLanguageSnapshot,
+  RepoPublishSnapshotParticipantAttribute,
+  RepoPublishSnapshotParticipantAttributeLanguage,
   RepoSurveyPublication,
   RepoSurveyElement,
   RepoSurveySection,
   RepoSurveyResponse,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
+  RepoSurveyVersion,
+  RepoSurveyVersionData,
 } from 'model'
 import { StorageConfig } from 'model/service/core/ServiceFile/FileS3Config'
 
@@ -97,20 +99,22 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
     repoSurvey: RepoSurvey,
     repoSurveyResponse: RepoSurveyResponse,
     repoSurveyPublication: RepoSurveyPublication,
-    repoSurveySnapshot: RepoSurveySnapshot,
-    repoSurveySnapshotPartial: RepoSurveySnapshotPartial,
+    repoPublishSnapshotData: RepoPublishSnapshotData,
+    repoPublishSnapshot: RepoPublishSnapshot,
     repoSurveyParticipant: RepoSurveyParticipant,
     repoSurveyElement: RepoSurveyElement,
     repoSurveySection: RepoSurveySection,
     repoSurveyLanguage?: RepoSurveyLanguage,
-    repoSurveyLanguageSnapshot?: RepoSurveyLanguageSnapshot,
+    repoPublishSnapshotLanguage?: RepoPublishSnapshotLanguage,
     repoFile?: RepoFile,
     storageConfig?: StorageConfig,
     repoSurveyParticipantAttribute?: RepoSurveyParticipantAttribute,
     repoSurveyParticipantAttributeLanguage?: RepoSurveyParticipantAttributeLanguage,
-    repoSurveyParticipantAttributeSnapshot?: RepoSurveyParticipantAttributeSnapshot,
-    repoSurveyParticipantAttributeLanguageSnapshot?: RepoSurveyParticipantAttributeLanguageSnapshot,
+    repoPublishSnapshotParticipantAttribute?: RepoPublishSnapshotParticipantAttribute,
+    repoPublishSnapshotParticipantAttributeLanguage?: RepoPublishSnapshotParticipantAttributeLanguage,
     repoEmailTemplate?: RepoEmailTemplate,
+    repoSurveyVersion?: RepoSurveyVersion,
+    repoSurveyVersionData?: RepoSurveyVersionData,
   ) {
     this.surveyHandler = new SurveyEntityHandler(
       repoSurvey,
@@ -120,21 +124,23 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
       repoSurveyParticipantAttribute,
       repoSurveyParticipantAttributeLanguage,
       repoEmailTemplate,
+      repoSurveyVersion,
+      repoSurveyVersionData,
     )
     this.pubHandler = new SurveyPublicationEntityHandler(
       repoSurveyResponse,
       repoSurveyPublication,
-      repoSurveySnapshot,
-      repoSurveySnapshotPartial,
+      repoPublishSnapshotData,
+      repoPublishSnapshot,
       repoSurvey,
       repoSurveyParticipant,
       repoSurveyElement,
       repoSurveySection,
-      repoSurveyLanguageSnapshot,
+      repoPublishSnapshotLanguage,
       repoFile,
       storageConfig,
-      repoSurveyParticipantAttributeSnapshot,
-      repoSurveyParticipantAttributeLanguageSnapshot,
+      repoPublishSnapshotParticipantAttribute,
+      repoPublishSnapshotParticipantAttributeLanguage,
     )
     this.collector = new VssaExportCollector(
       repoSurveyPublication,
@@ -156,7 +162,7 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
   async prepareExportData(
     data: unknown,
     formatHandler: FormatHandlerInterface,
-    _options?: ExportOptions,
+    options?: ExportOptions,
   ): Promise<Readable> {
     const { surveyId, context } = data as {
       surveyId: string
@@ -165,6 +171,7 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
     const { entries, cleanup: innerCleanup } = await this.collector.collect(
       surveyId,
       context,
+      options,
     )
     const stream = formatHandler.serialize(entries)
     stream.on('end', () => innerCleanup())
@@ -195,6 +202,7 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
       emailTemplates,
       embeddedFileEntries,
       responseFileEntries,
+      versions,
       parsedData,
     } = data
 
@@ -210,6 +218,7 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
         emailTemplates: emailTemplates ?? [],
       } as VsstParsedBundle['surveyData'],
       embeddedFileEntries,
+      versions,
       parsedData,
     }
 
@@ -276,7 +285,7 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
 
       // Resolve and persist each publication linked to the newly created survey
       for (const pub of publications) {
-        const snapshotBundle = snapshotBundles.get(pub.snapshotId) ?? {
+        const snapshotBundle = snapshotBundles.get(pub.publishSnapshotId) ?? {
           snapshot: null,
           snapshotData: null,
         }
@@ -286,8 +295,8 @@ export class SurveyFullEntityHandler implements EntityHandlerInterface {
           publication: pub.publication,
           snapshot: snapshotBundle.snapshot,
           snapshotData: snapshotBundle.snapshotData,
-          surveyLanguageSnapshots:
-            snapshotLanguagesMap?.get(pub.snapshotId) ?? [],
+          publishSnapshotLanguages:
+            snapshotLanguagesMap?.get(pub.publishSnapshotId) ?? [],
           responseBatchKeys: pub.responseBatchKeys,
           embeddedFileEntries,
           responseFileEntries,

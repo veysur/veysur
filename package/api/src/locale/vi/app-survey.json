@@ -29,7 +29,7 @@
   "error.invalidToken": "Mã không hợp lệ",
   "error.invalidCredentials": "Thông tin xác thực không hợp lệ",
   "error.registrationNotOpen": "Đăng ký chưa mở cho khảo sát này",
-  "error.surveySnapshotNotFound": "Không tìm thấy ảnh chụp nhanh khảo sát",
+  "error.publishSnapshotNotFound": "Không tìm thấy ảnh chụp nhanh khảo sát",
   "error.registrationSuccessful": "Đăng ký thành công. Kiểm tra email để lấy liên kết khảo sát.",
   "error.authenticationFailed": "Xác thực không thành công",
   "error.loadAnswersFailed": "Không thể tải các câu trả lời trước đó của bạn",

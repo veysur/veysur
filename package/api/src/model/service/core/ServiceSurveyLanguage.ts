@@ -2,14 +2,14 @@ import { Service, ServerErrorBadRequest } from '@datacapy/server'
 import {
   Survey,
   SurveyLanguage,
-  SurveyLanguageSnapshot,
+  PublishSnapshotLanguage,
   SurveyLanguageData,
   SurveyAnswerOptionImageValue,
   mergeSurveyLanguageIntoSurvey,
 } from 'veysur-common'
 import { genUniqueId } from '@datacapy/id'
 
-import { RepoSurveyLanguage, RepoSurveyLanguageSnapshot } from 'model'
+import { RepoSurveyLanguage, RepoPublishSnapshotLanguage } from 'model'
 import { contextForProject } from 'common'
 
 export class ServiceSurveyLanguage extends Service {
@@ -46,17 +46,17 @@ export class ServiceSurveyLanguage extends Service {
   }
 
   async getSnapshotLanguages(
-    snapshotId: string,
+    publishSnapshotId: string,
     projectId: string,
     languageCodes: string[],
-  ): Promise<SurveyLanguageSnapshot[]> {
+  ): Promise<PublishSnapshotLanguage[]> {
     const context = contextForProject(projectId)
-    const repo = this.getRepo<RepoSurveyLanguageSnapshot>(
-      'surveyLanguageSnapshot',
+    const repo = this.getRepo<RepoPublishSnapshotLanguage>(
+      'publishSnapshotLanguage',
     )
     if (!languageCodes.length) return []
     return repo.find(
-      { snapshotId, languageCode: { $in: languageCodes } },
+      { publishSnapshotId, languageCode: { $in: languageCodes } },
       { context },
     )
   }

@@ -29,7 +29,7 @@
   "error.invalidToken": "অবৈধ টোকেন",
   "error.invalidCredentials": "অবৈধ পরিচয়পত্র",
   "error.registrationNotOpen": "এই সমীক্ষার জন্য নিবন্ধন খোলা নেই",
-  "error.surveySnapshotNotFound": "সমীক্ষার স্ন্যাপশট পাওয়া যায়নি",
+  "error.publishSnapshotNotFound": "সমীক্ষার স্ন্যাপশট পাওয়া যায়নি",
   "error.registrationSuccessful": "নিবন্ধন সফল হয়েছে। সমীক্ষার লিঙ্কের জন্য আপনার ইমেল দেখুন।",
   "error.authenticationFailed": "প্রমাণীকরণ ব্যর্থ হয়েছে",
   "error.loadAnswersFailed": "আপনার পূর্ববর্তী উত্তরগুলি লোড করতে ব্যর্থ হয়েছে",

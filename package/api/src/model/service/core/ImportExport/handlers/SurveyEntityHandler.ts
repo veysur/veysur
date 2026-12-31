@@ -9,6 +9,8 @@ import {
   RepoSurveyLanguage,
   RepoSurveyParticipantAttribute,
   RepoSurveyParticipantAttributeLanguage,
+  RepoSurveyVersion,
+  RepoSurveyVersionData,
 } from 'model'
 import { AclContext } from 'model/entity/AclContext'
 import { StorageConfig } from 'model/service/core/ServiceFile/FileS3Config'
@@ -32,8 +34,10 @@ import { exportSurveyToMarkdown } from './SurveyEntityHandler/MarkdownSurveyExpo
 import { parseMarkdownSurvey } from './SurveyEntityHandler/MarkdownSurveyParser'
 import { MarkdownImportResolver } from './SurveyEntityHandler/MarkdownImportResolver'
 import { MarkdownImportPersister } from './SurveyEntityHandler/MarkdownImportPersister'
+import { buildSurveyVersionArchiveFiles } from './util/surveyVersionArchive'
 import {
   EmailTemplateEntry,
+  SurveyVersionArchiveRecord,
   VsstParticipantAttribute,
   VsstParsedBundle,
   VsstResolvedContext,
@@ -71,6 +75,8 @@ export class SurveyEntityHandler implements EntityHandlerInterface {
     repoSurveyParticipantAttribute?: RepoSurveyParticipantAttribute,
     repoSurveyParticipantAttributeLanguage?: RepoSurveyParticipantAttributeLanguage,
     repoEmailTemplate?: RepoEmailTemplate,
+    repoSurveyVersion?: RepoSurveyVersion,
+    repoSurveyVersionData?: RepoSurveyVersionData,
   ) {
     this.collector = new VsstExportCollector(
       repoSurvey,
@@ -80,6 +86,8 @@ export class SurveyEntityHandler implements EntityHandlerInterface {
       repoSurveyParticipantAttribute,
       repoSurveyParticipantAttributeLanguage,
       repoEmailTemplate,
+      repoSurveyVersion,
+      repoSurveyVersionData,
     )
     this.parser = new VsstImportParser()
     this.resolver = new VsstImportResolver(repoSurvey, repoFile)
@@ -91,6 +99,8 @@ export class SurveyEntityHandler implements EntityHandlerInterface {
       repoSurveyParticipantAttribute,
       repoSurveyParticipantAttributeLanguage,
       repoEmailTemplate,
+      repoSurveyVersion,
+      repoSurveyVersionData,
     )
     this.markdownResolver = new MarkdownImportResolver(repoSurvey)
     this.markdownPersister = new MarkdownImportPersister(repoSurvey)
@@ -141,12 +151,14 @@ export class SurveyEntityHandler implements EntityHandlerInterface {
       embeddedFileEntries,
       participantAttributes = [],
       emailTemplates = [],
+      versions = [],
     } = data as {
       survey: Survey
       surveyLanguages: SurveyLanguage[]
       embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
       participantAttributes: VsstParticipantAttribute[]
       emailTemplates: EmailTemplateEntry[]
+      versions: SurveyVersionArchiveRecord[]
     }
 
     const surveyJson = buildStructuralSurveyJson(survey)
@@ -181,6 +193,10 @@ export class SurveyEntityHandler implements EntityHandlerInterface {
         filename: `templates/${template.type}-${template.lang}.json`,
         content: JSON.stringify(template, null, 2),
       })
+    }
+
+    for (const versionFile of buildSurveyVersionArchiveFiles(versions)) {
+      files.push(versionFile)
     }
 
     if (embeddedFileEntries?.length > 0) {

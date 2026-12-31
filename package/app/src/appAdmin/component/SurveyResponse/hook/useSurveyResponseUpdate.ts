@@ -9,7 +9,7 @@ import { surveyResponseQueryKeys } from './surveyResponseQueryKeys'
 
 export function useSurveyResponseUpdate(
   surveyId: string,
-  snapshotId: string,
+  publishSnapshotId: string,
   publicationId?: string,
 ) {
   const project = useProjectDomain()
@@ -36,7 +36,7 @@ export function useSurveyResponseUpdate(
     invalidateKeys: (_data, variables) =>
       surveyResponseQueryKeys({
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         publicationId,
         responseId: variables.responseId,
       }),

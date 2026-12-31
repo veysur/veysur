@@ -6,14 +6,14 @@ import { surveyResponseQueryKeys } from './surveyResponseQueryKeys'
 
 export function useSurveyResponseDeleteMany(
   surveyId: string,
-  snapshotId: string,
+  publishSnapshotId: string,
   publicationId?: string,
 ) {
   const project = useProjectDomain()
 
   const mutation = useInvalidatingMutation({
     mutationFn: async (ids: string[]) => {
-      if (!project?._id || !surveyId || !snapshotId) {
+      if (!project?._id || !surveyId || !publishSnapshotId) {
         throw new Error('Project, survey, or snapshot not found')
       }
       if (!ids.length) {
@@ -25,7 +25,7 @@ export function useSurveyResponseDeleteMany(
     },
     invalidateKeys: surveyResponseQueryKeys({
       surveyId,
-      snapshotId,
+      publishSnapshotId,
       publicationId,
     }),
   })

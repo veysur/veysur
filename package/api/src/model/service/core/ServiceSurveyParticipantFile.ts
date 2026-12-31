@@ -11,7 +11,7 @@ import {
   FileUploadOptions,
 } from 'veysur-common'
 
-import { RepoSurveyResponse, RepoSurveySnapshot, RepoFile } from 'model'
+import { RepoSurveyResponse, RepoPublishSnapshotData, RepoFile } from 'model'
 import { AclContext } from 'model/entity/AclContext'
 import { contextForProject } from 'common'
 import {
@@ -28,7 +28,7 @@ import type { tagsEndpoint as e } from '@datacapy/server'
 /**
  * Participant-facing file upload for `fileUpload` question answers.
  *
- * Every scoping identifier (surveyId, snapshotId, participantId/sessionId,
+ * Every scoping identifier (surveyId, publishSnapshotId, participantId/sessionId,
  * projectId) is taken from `aclContext`, which the participant ACL role
  * assessor populates from the verified participant JWT — never from the
  * request body — mirroring `ServiceSurveyParticipantResponse`. A file can
@@ -108,17 +108,22 @@ export class ServiceSurveyParticipantFile extends Service {
     requestProto?: string & e.Header<'X-Forwarded-Proto'>
     aclContext: AclContext & Record<string, unknown> & e.AclContext
   }): Promise<GenerateUploadUrlResult> {
-    const { surveyId, snapshotId, projectId } = aclContext as {
+    const { surveyId, publishSnapshotId, projectId } = aclContext as {
       surveyId: string
-      snapshotId: string
+      publishSnapshotId: string
       projectId: string
     }
     assertBotVerified(aclContext.jwt as ParticipantBotClaims | undefined)
     const idData = this.getIdData(aclContext)
     const context = contextForProject(projectId)
 
-    const repoSnapshot = this.getRepo<RepoSurveySnapshot>('surveySnapshot')
-    const snapshot = await repoSnapshot.findOne({ snapshotId }, { context })
+    const repoSnapshot = this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
+    )
+    const snapshot = await repoSnapshot.findOne(
+      { publishSnapshotId },
+      { context },
+    )
     if (!snapshot) {
       throw new ServerErrorNotFound('Survey snapshot not found')
     }
@@ -137,7 +142,7 @@ export class ServiceSurveyParticipantFile extends Service {
 
     const repoResponse = this.getRepo<RepoSurveyResponse>('surveyResponse')
     const response = await repoResponse.findOne(
-      { surveyId, snapshotId, ...idData },
+      { surveyId, publishSnapshotId, ...idData },
       { context },
     )
     if (!response) {

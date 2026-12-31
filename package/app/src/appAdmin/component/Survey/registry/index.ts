@@ -1,8 +1,12 @@
+export {
+  getSurveyVersionApi,
+  createSurveyVersionApi,
+} from './getSurveyVersionApi'
 export * from './getSurveyApi'
 export {
-  getSurveySnapshotApi,
-  createSurveySnapshotApi,
-} from './getSurveySnapshotApi'
+  getPublishSnapshotApi,
+  createPublishSnapshotApi,
+} from './getPublishSnapshotApi'
 export {
   getPublicationApi,
   createPublicationApi,

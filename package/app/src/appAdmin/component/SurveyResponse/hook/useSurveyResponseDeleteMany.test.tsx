@@ -26,7 +26,7 @@ const createWrapper = (queryClient: QueryClient) => {
 
 describe('useSurveyResponseDeleteMany', () => {
   const surveyId = 'survey-1'
-  const snapshotId = 'snapshot-1'
+  const publishSnapshotId = 'snapshot-1'
   const mockDelete = jest.fn()
 
   beforeEach(() => {
@@ -42,7 +42,7 @@ describe('useSurveyResponseDeleteMany', () => {
     const invalidateQueriesSpy = jest.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(
-      () => useSurveyResponseDeleteMany(surveyId, snapshotId),
+      () => useSurveyResponseDeleteMany(surveyId, publishSnapshotId),
       { wrapper: createWrapper(queryClient) },
     )
 
@@ -59,7 +59,7 @@ describe('useSurveyResponseDeleteMany', () => {
       queryKey: [
         KEY_STATE_SURVEY_RESPONSE_LIST,
         surveyId,
-        snapshotId,
+        publishSnapshotId,
         undefined,
       ],
     })

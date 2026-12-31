@@ -2,17 +2,17 @@ import { genUniqueId } from '@datacapy/id'
 
 import { SurveyParticipant } from './SurveyParticipant'
 import { SurveyPublication } from './SurveyPublication'
-import { SurveySnapshotPartial } from './SurveySnapshotPartial'
+import { PublishSnapshot } from './PublishSnapshot'
 
 export class SurveyResponse {
   _id: string
   surveyId: string
-  snapshotId: string // For compatibility checking
+  publishSnapshotId: string // For compatibility checking
   publicationId: string // For audit trail
   participantId: string | null
   participant: SurveyParticipant | null
   publication: SurveyPublication | null // Populated relation
-  snapshot: SurveySnapshotPartial | null // Populated relation
+  snapshot: PublishSnapshot | null // Populated relation
   sessionId: string | null
   language: string | null
   answers: object
@@ -33,7 +33,7 @@ export class SurveyResponse {
   constructor(data) {
     this._id = data?._id || genUniqueId()
     this.surveyId = data?.surveyId
-    this.snapshotId = data?.snapshotId
+    this.publishSnapshotId = data?.publishSnapshotId
     this.publicationId = data?.publicationId
     this.participantId = data?.participantId || null
     this.participant =
@@ -41,7 +41,7 @@ export class SurveyResponse {
     this.publication =
       (data?.publication && new SurveyPublication(data?.publication)) || null
     this.snapshot =
-      (data?.snapshot && new SurveySnapshotPartial(data?.snapshot)) || null
+      (data?.snapshot && new PublishSnapshot(data?.snapshot)) || null
     this.sessionId = data?.sessionId || null
     this.language = data?.language || null
     this.answers = data?.answers || {}

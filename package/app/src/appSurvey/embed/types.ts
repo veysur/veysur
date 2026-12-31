@@ -5,7 +5,7 @@ import type { SettingProjectGated, SettingSurvey, Survey } from 'veysur-common'
 export interface SurveyEmbedPointer {
   version: number
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
   publicationId: string
   languages: string[]
   defaultLanguage: string | null

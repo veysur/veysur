@@ -1,11 +1,11 @@
 import React from 'react'
-import { SurveySnapshotPartial } from 'veysur-common'
+import { PublishSnapshot } from 'veysur-common'
 
 import { formatDateTimeLong } from 'common'
 import { useDisplayTimezone } from 'appAdmin/hook'
 
 type Props = {
-  snapshot: SurveySnapshotPartial | null
+  snapshot: PublishSnapshot | null
 }
 
 export const SnapshotViewSettings: React.FC<Props> = ({ snapshot }) => {

@@ -18,7 +18,7 @@ export function buildResponseEnvelope(
       _id: r._id,
       participantId: r.participantId,
       participant: r.participant ?? null,
-      snapshotId: r.snapshotId,
+      publishSnapshotId: r.publishSnapshotId,
       publicationId: r.publicationId,
       sessionId: r.sessionId,
       ip: r.ip,

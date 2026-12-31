@@ -29,7 +29,7 @@
   "error.invalidToken": "Недействительный токен",
   "error.invalidCredentials": "Неверные учётные данные",
   "error.registrationNotOpen": "Регистрация на этот опрос закрыта",
-  "error.surveySnapshotNotFound": "Снимок опроса не найден",
+  "error.publishSnapshotNotFound": "Снимок опроса не найден",
   "error.registrationSuccessful": "Регистрация прошла успешно. Проверьте почту, чтобы получить ссылку на опрос.",
   "error.authenticationFailed": "Ошибка аутентификации",
   "error.loadAnswersFailed": "Не удалось загрузить ваши предыдущие ответы",

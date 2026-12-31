@@ -99,7 +99,7 @@ export interface QuestionStats {
 
 export interface SurveyStatsResponse {
   surveyId: string
-  snapshotId: string
+  publishSnapshotId: string
   totalResponses: number
   filter: {
     publicationId?: string
@@ -114,7 +114,7 @@ export interface SurveyStatsResponse {
 export class SurveyStatsApi extends Api {
   async getStats(
     surveyId: string,
-    snapshotId: string,
+    publishSnapshotId: string,
     publicationId?: string,
     completed: CompletionStatusFilter = 'all',
     startDate?: string | null,
@@ -153,7 +153,7 @@ export class SurveyStatsApi extends Api {
       }
 
       return await this.getClient().get<SurveyStatsResponse>(
-        `/survey-stats/${surveyId}/${snapshotId}`,
+        `/survey-stats/${surveyId}/${publishSnapshotId}`,
         { params },
       )
     } catch (error) {

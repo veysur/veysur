@@ -40,13 +40,13 @@ export class ServiceSurveyParticipantCache extends Service {
 
   getView<T>(
     projectId: string,
-    snapshotId: string,
+    publishSnapshotId: string,
     lang: string | null,
     load: () => Promise<T | null | undefined>,
   ) {
     return this.getOrLoad(
       'view',
-      `${projectId}:${snapshotId}:${lang ?? ''}`,
+      `${projectId}:${publishSnapshotId}:${lang ?? ''}`,
       load,
     )
   }

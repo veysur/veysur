@@ -29,7 +29,7 @@
   "error.invalidToken": "Alama mara inganci",
   "error.invalidCredentials": "Bayanan shiga mara inganci",
   "error.registrationNotOpen": "Rijista ba ta buɗe ba don wannan bincike",
-  "error.surveySnapshotNotFound": "Ba a sami hoton binciken ba",
+  "error.publishSnapshotNotFound": "Ba a sami hoton binciken ba",
   "error.registrationSuccessful": "An yi rijista cikin nasara. Duba imel ɗinka don hanyar shiga bincike.",
   "error.authenticationFailed": "Tabbatarwa ta kasa",
   "error.loadAnswersFailed": "An kasa loda amsoshinka na baya",

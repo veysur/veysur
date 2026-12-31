@@ -9,6 +9,7 @@ import {
 } from '../../EntityHandlerInterface'
 import { FormatHandlerInterface } from '../../format/FormatHandlerInterface'
 import { ArchiveReader } from '../../format/ArchiveReader'
+import { normalizePublishSnapshotFields } from '../SurveyPublicationEntityHandler/legacySnapshotFields'
 import {
   RawJson,
   ResponseFileManifestEntry,
@@ -16,8 +17,10 @@ import {
 } from '../SurveyPublicationEntityHandler/types'
 import {
   EmailTemplateEntry,
+  ImportedSurveyVersion,
   VsstParticipantAttribute,
 } from '../SurveyEntityHandler/types'
+import { readSurveyVersions } from '../util/surveyVersionArchive'
 
 export type VssaSnapshotBundle = {
   snapshot: RawJson | null
@@ -27,7 +30,7 @@ export type VssaSnapshotBundle = {
 export type VssaPublicationBundle = {
   publicationId: string
   publication: RawJson
-  snapshotId: string
+  publishSnapshotId: string
   responseBatchKeys: string[]
 }
 
@@ -46,6 +49,7 @@ export type VssaParsedData = {
   publications: VssaPublicationBundle[]
   embeddedFileEntries: EntityEmbeddedFileManifestEntry[]
   responseFileEntries: ResponseFileManifestEntry[]
+  versions: ImportedSurveyVersion[]
   parsedData: EntityParsedData
   cleanup: () => Promise<void>
 }
@@ -118,20 +122,35 @@ export class VssaImportParser {
 
     for (const name of reader.listEntries()) {
       if (name.startsWith('snapshots/') && name.endsWith('.json')) {
-        const snapshotId = name.slice('snapshots/'.length, -'.json'.length)
+        const publishSnapshotId = name.slice(
+          'snapshots/'.length,
+          -'.json'.length,
+        )
         const data = reader.getJson<RawJson>(name)
-        if (data) snapshots.set(snapshotId, data)
+        if (data)
+          snapshots.set(publishSnapshotId, normalizePublishSnapshotFields(data))
       } else if (name.startsWith('snapshotData/') && name.endsWith('.json')) {
-        const snapshotId = name.slice('snapshotData/'.length, -'.json'.length)
+        const publishSnapshotId = name.slice(
+          'snapshotData/'.length,
+          -'.json'.length,
+        )
         const data = reader.getJson<RawJson>(name)
-        if (data) snapshotDataMap.set(snapshotId, data)
+        if (data)
+          snapshotDataMap.set(
+            publishSnapshotId,
+            normalizePublishSnapshotFields(data),
+          )
       } else if (name.startsWith('publications/') && name.endsWith('.json')) {
         const publicationId = name.slice(
           'publications/'.length,
           -'.json'.length,
         )
         const data = reader.getJson<RawJson>(name)
-        if (data) publicationMap.set(publicationId, data)
+        if (data)
+          publicationMap.set(
+            publicationId,
+            normalizePublishSnapshotFields(data),
+          )
       } else if (name.startsWith('responses/') && name.endsWith('.json')) {
         const parts = name
           .slice('responses/'.length, -'.json'.length)
@@ -160,47 +179,53 @@ export class VssaImportParser {
         const data = reader.getJson<EmailTemplateEntry>(name)
         if (data) emailTemplates.push(data)
       } else if (
-        name.startsWith('surveyLanguageSnapshots/') &&
+        (name.startsWith('publishSnapshotLanguages/') ||
+          name.startsWith('surveyLanguageSnapshots/')) &&
         name.endsWith('.json')
       ) {
-        const parts = name
-          .slice('surveyLanguageSnapshots/'.length, -'.json'.length)
-          .split('/')
+        // LEGACY READ PATH: old .vssa archives stored this under
+        // surveyLanguageSnapshots/. Remove in a future release.
+        const prefix = name.startsWith('publishSnapshotLanguages/')
+          ? 'publishSnapshotLanguages/'
+          : 'surveyLanguageSnapshots/'
+        const parts = name.slice(prefix.length, -'.json'.length).split('/')
         if (parts.length === 2) {
-          const [snapshotId] = parts
+          const [publishSnapshotId] = parts
           const data = reader.getJson<RawJson>(name)
           if (data) {
-            if (!snapshotLanguagesMap.has(snapshotId))
-              snapshotLanguagesMap.set(snapshotId, [])
-            snapshotLanguagesMap.get(snapshotId).push(data)
+            if (!snapshotLanguagesMap.has(publishSnapshotId))
+              snapshotLanguagesMap.set(publishSnapshotId, [])
+            snapshotLanguagesMap
+              .get(publishSnapshotId)
+              .push(normalizePublishSnapshotFields(data))
           }
         }
       }
     }
 
     const snapshotBundles = new Map<string, VssaSnapshotBundle>()
-    for (const [snapshotId, snapshot] of snapshots) {
-      snapshotBundles.set(snapshotId, {
+    for (const [publishSnapshotId, snapshot] of snapshots) {
+      snapshotBundles.set(publishSnapshotId, {
         snapshot,
-        snapshotData: snapshotDataMap.get(snapshotId) ?? null,
+        snapshotData: snapshotDataMap.get(publishSnapshotId) ?? null,
       })
     }
-    for (const [snapshotId, snapshotData] of snapshotDataMap) {
-      if (!snapshotBundles.has(snapshotId)) {
-        snapshotBundles.set(snapshotId, { snapshot: null, snapshotData })
+    for (const [publishSnapshotId, snapshotData] of snapshotDataMap) {
+      if (!snapshotBundles.has(publishSnapshotId)) {
+        snapshotBundles.set(publishSnapshotId, { snapshot: null, snapshotData })
       }
     }
 
     const publications: VssaPublicationBundle[] = []
     for (const [publicationId, publication] of publicationMap) {
-      const snapshotId = publication.snapshotId?.toString() ?? ''
+      const publishSnapshotId = publication.publishSnapshotId?.toString() ?? ''
       const responseBatchKeys = (
         responseBatchKeysMap.get(publicationId) ?? []
       ).sort()
       publications.push({
         publicationId,
         publication,
-        snapshotId,
+        publishSnapshotId,
         responseBatchKeys,
       })
     }
@@ -215,6 +240,7 @@ export class VssaImportParser {
       publications,
       embeddedFileEntries,
       responseFileEntries,
+      versions: readSurveyVersions(reader),
       parsedData: reader,
       cleanup: () => reader.cleanup(),
     }

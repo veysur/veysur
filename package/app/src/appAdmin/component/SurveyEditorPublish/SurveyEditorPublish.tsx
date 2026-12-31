@@ -73,7 +73,7 @@ export const SurveyEditorPublish: React.FC<Props> = ({ patchMutation }) => {
 
   // Determine which snapshot to compare against
   const {
-    snapshotId: comparisonSnapshotId,
+    publishSnapshotId: comparisonSnapshotId,
     isComparingWithPublished,
     isLoading: isLoadingSnapshotSelection,
   } = useComparisonSnapshot({
@@ -86,7 +86,7 @@ export const SurveyEditorPublish: React.FC<Props> = ({ patchMutation }) => {
   const { comparison, isLoading: isLoadingComparison } = useCompareWithSnapshot(
     {
       surveyId,
-      snapshotId: comparisonSnapshotId,
+      publishSnapshotId: comparisonSnapshotId,
       enabled: showModal && !!comparisonSnapshotId,
     },
   )

@@ -22,14 +22,14 @@ export function useComparisonSnapshot({
     })
 
   // Use published snapshot if available, otherwise use most recent
-  const snapshotId = hasSurveyPublication
-    ? publication.snapshotId
+  const publishSnapshotId = hasSurveyPublication
+    ? publication.publishSnapshotId
     : recentSnapshot?._id
 
   const isComparingWithPublished = hasSurveyPublication
 
   return {
-    snapshotId,
+    publishSnapshotId,
     isComparingWithPublished,
     isLoading: isLoadingRecent,
   }

@@ -3,14 +3,14 @@ import { DataSourceContext } from '@datacapy/om'
 import { Survey, resolveBotProtection, resolveMapConfig } from 'veysur-common'
 
 import {
-  RepoSurveyLanguageSnapshot,
-  RepoSurveySnapshotPartial,
-  RepoSurveySnapshot,
+  RepoPublishSnapshotLanguage,
+  RepoPublishSnapshot,
+  RepoPublishSnapshotData,
   RepoSurveyPublication,
   RepoSettingProject,
   RepoSettingSurvey,
 } from 'model'
-import { mergeSurveyLanguageSnapshots } from 'model/common'
+import { mergePublishSnapshotLanguages } from 'model/common'
 import { contextForProject } from 'common'
 import type { ServiceSurveyParticipantCache } from './ServiceSurveyParticipantCache'
 import { AclContext } from 'model/entity/AclContext'
@@ -44,7 +44,7 @@ export class ServiceSurveyParticipantSnapshot extends Service {
       projectId,
       lang,
       withData: true,
-      resumeSnapshotId: aclContext?.snapshotId,
+      resumeSnapshotId: aclContext?.publishSnapshotId,
     })
   }
 
@@ -91,12 +91,16 @@ export class ServiceSurveyParticipantSnapshot extends Service {
     // response is tagged against (see ServiceAuthParticipant.auth()) rather
     // than whatever is currently live — otherwise the questions they answer
     // don't match the snapshot their save() records them against.
-    const snapshotId =
+    const publishSnapshotId =
       resumeSnapshotId ??
-      (await this.getLive(surveyId, projectId, context)).publication.snapshotId
+      (await this.getLive(surveyId, projectId, context)).publication
+        .publishSnapshotId
 
-    return this.getParticipantCache().getView(projectId, snapshotId, lang, () =>
-      this.loadView(snapshotId, projectId, lang, context),
+    return this.getParticipantCache().getView(
+      projectId,
+      publishSnapshotId,
+      lang,
+      () => this.loadView(publishSnapshotId, projectId, lang, context),
     )
   }
 
@@ -120,9 +124,9 @@ export class ServiceSurveyParticipantSnapshot extends Service {
         throw new ServerErrorNotFound('Survey not published')
       }
 
-      const snapshot = await this.getRepo<RepoSurveySnapshotPartial>(
-        'surveySnapshotPartial',
-      ).findOne({ _id: publication.snapshotId }, { context })
+      const snapshot = await this.getRepo<RepoPublishSnapshot>(
+        'publishSnapshot',
+      ).findOne({ _id: publication.publishSnapshotId }, { context })
 
       if (!snapshot) {
         throw new ServerErrorNotFound('Snapshot not found')
@@ -133,22 +137,22 @@ export class ServiceSurveyParticipantSnapshot extends Service {
   }
 
   private async loadView(
-    snapshotId: string,
+    publishSnapshotId: string,
     projectId: string,
     lang: string | null,
     context: DataSourceContext,
   ) {
-    const snapshot = await this.getRepo<RepoSurveySnapshotPartial>(
-      'surveySnapshotPartial',
-    ).findOne({ _id: snapshotId }, { context })
+    const snapshot = await this.getRepo<RepoPublishSnapshot>(
+      'publishSnapshot',
+    ).findOne({ _id: publishSnapshotId }, { context })
 
     if (!snapshot) {
       throw new ServerErrorNotFound('Snapshot not found')
     }
 
-    const snapshotData = await this.getRepo<RepoSurveySnapshot>(
-      'surveySnapshot',
-    ).findOne({ snapshotId: snapshot._id }, { context })
+    const snapshotData = await this.getRepo<RepoPublishSnapshotData>(
+      'publishSnapshotData',
+    ).findOne({ publishSnapshotId: snapshot._id }, { context })
 
     if (!snapshotData) {
       throw new ServerErrorNotFound('Snapshot data not found')
@@ -160,8 +164,8 @@ export class ServiceSurveyParticipantSnapshot extends Service {
       new Set([lang, defaultLang].filter(Boolean) as string[]),
     )
     const survey = await this.getGatedSurveyPresentation(
-      await mergeSurveyLanguageSnapshots(
-        this.getRepo<RepoSurveyLanguageSnapshot>('surveyLanguageSnapshot'),
+      await mergePublishSnapshotLanguages(
+        this.getRepo<RepoPublishSnapshotLanguage>('publishSnapshotLanguage'),
         snapshotData.survey,
         snapshot._id,
         langCodes,

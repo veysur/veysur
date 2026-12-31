@@ -158,7 +158,7 @@ exports[`SchemaFile validates as recorded and rejects unknown keys 1`] = `
           "$nullable": true,
           "$type": "$fn:String",
         },
-        "snapshotId": {
+        "publishSnapshotId": {
           "$nullable": true,
           "$type": "$fn:String",
         },
