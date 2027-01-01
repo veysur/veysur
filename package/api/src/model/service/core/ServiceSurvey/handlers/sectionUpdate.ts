@@ -54,9 +54,15 @@ export async function handleSectionUpdate(
       ctx.surveyId,
       ctx.projectId,
       l10nFields,
+      ctx.context,
     )
     if (clearedFields.length > 0) {
-      await svc.removeEntityFields(ctx.surveyId, ctx.projectId, clearedFields)
+      await svc.removeEntityFields(
+        ctx.surveyId,
+        ctx.projectId,
+        clearedFields,
+        ctx.context,
+      )
     }
     if (Object.keys(structuralData).length > 0) {
       await updateHandler(
@@ -78,12 +84,16 @@ export async function handleSectionUpdate(
     ctx.surveyId,
     ctx.projectId,
     l10nFields,
+    ctx.context,
   )
 
   if (desc === null) {
-    await svc.removeEntityFields(ctx.surveyId, ctx.projectId, [
-      `sections.${groupId}.desc`,
-    ])
+    await svc.removeEntityFields(
+      ctx.surveyId,
+      ctx.projectId,
+      [`sections.${groupId}.desc`],
+      ctx.context,
+    )
   }
 
   if (Object.keys(structuralData).length > 0) {

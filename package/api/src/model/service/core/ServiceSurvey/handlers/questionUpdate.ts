@@ -91,7 +91,12 @@ export async function handleQuestionUpdate(
         .filter((id) => id && !newAoIds.has(id))
         .map((id) => `answerOptions.${id}`)
       if (removedAoKeys.length) {
-        await svc.removeEntityFields(surveyId, projectId, removedAoKeys)
+        await svc.removeEntityFields(
+          surveyId,
+          projectId,
+          removedAoKeys,
+          context,
+        )
       }
     }
   }
@@ -134,6 +139,7 @@ export async function handleQuestionUpdate(
           _lang,
           ao._id,
           ao.image[_lang] as SurveyAnswerOptionImageValue,
+          context,
         )
       }
     }
@@ -177,10 +183,21 @@ export async function handleQuestionUpdate(
   }
 
   if (clearedEntityFields.length) {
-    await svc.removeEntityFields(surveyId, projectId, clearedEntityFields)
+    await svc.removeEntityFields(
+      surveyId,
+      projectId,
+      clearedEntityFields,
+      context,
+    )
   }
 
-  await persistSurveyLanguageFields(svc, surveyId, projectId, l10nFields)
+  await persistSurveyLanguageFields(
+    svc,
+    surveyId,
+    projectId,
+    l10nFields,
+    context,
+  )
 
   await updateHandler(
     repos.repoSurveyElement,

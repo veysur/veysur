@@ -14,9 +14,12 @@ export async function handleContentDelete(
   )
 
   if (element) {
-    await svc.removeEntityFields(surveyId, projectId, [
-      `elements.${element._id}`,
-    ])
+    await svc.removeEntityFields(
+      surveyId,
+      projectId,
+      [`elements.${element._id}`],
+      context,
+    )
   }
 
   await deleteHandler(repos.repoSurveyElement, patch, ctx)

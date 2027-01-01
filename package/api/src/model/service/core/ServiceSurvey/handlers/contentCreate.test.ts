@@ -56,9 +56,15 @@ describe('handleContentCreate', () => {
 
     await handleContentCreate(patch, ctx)
 
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      'elements.c1.text': '<p>Intro</p>',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        'elements.c1.text': '<p>Intro</p>',
+      },
+      ctx.context,
+    )
   })
 
   it('rejects a code that duplicates an existing element', async () => {

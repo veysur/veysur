@@ -78,14 +78,40 @@ package/api/
         └── migrate.ts            # Migration CLI runner
 ```
 
+### Self-hosted single database
+
+Self-hosted has one MySQL database but still has both logical datasource roles, `account` and `project`. The composed model binds `defaultDataSource` to `account` and aliases the `project` role to `account` (`dataSourceAliases`), so every core repo runs against that one datasource with no context needed.
+
+`pnpm migrate` runs both logical patch streams against the resolved account target. They share `migrationMeta`, distinguished by each record's `stream` field (`account` or `project`); uniqueness and current-version reads are scoped to `(stream, version)`. `script/migrate.ts` derives this from the model bindings: when the `project` role resolves to a static datasource, both streams run against that target. Cloud leaves `project` dynamic and keeps its `--datasource project` run per project with `projectId` context.
+
+Upgrading from the old separate `migrationMetaProject` table preserves project history: on first use its rows are imported into `migrationMeta` as `stream: 'project'` records, after which the old table is no longer written. Records written before streams existed are claimed by the stream named after the physical datasource (`account` for the shared self-hosted table).
+
+When adding a migration:
+
+- Tag survey/content changes (survey, response, file, snapshot and version repos) with `dataSourceName = 'project'`. It runs on self-hosted and on each cloud project database, with no companion `account` migration.
+- Tag account/user/task changes with `dataSourceName = 'account'`. It runs on the account database in both editions.
+- Keep patches idempotent and guard tables that may not exist yet, because the project stream replays its history on fresh and upgraded self-hosted databases.
+
+`2027-01-01_1000_init-self-hosted-project-repos.ts` runs in the account stream on self-hosted only and creates the tables and indexes for every core project repo before the project stream runs. Add a new core project repo to `package/api/src/migrate/coreProjectRepos.ts`; a test asserts that list matches the core repo classes. Cloud creates project tables when a project is created, and `2027-01-01_1100_init-project-schema.ts` repairs any missing ones.
+
 ### DataSources
 
-VeySur has two datasources:
+VeySur has two logical datasource roles:
 
-| DataSource | Description | Usage | Context Required |
-|------------|-------------|-------|------------------|
-| `account` | Account-level database (veysurAccount) | User accounts, global data | No |
-| `project` | Project-specific databases (veysurProject_*) | Survey data, project-specific content | Yes (`projectId`) |
+| Role | Data | Cloud binding | Self-hosted binding (default composition) |
+|------|------|---------------|-------------------------------------------|
+| `account` | Users, tasks, account and platform settings | Account database | The single `account` database |
+| `project` | Surveys, responses, files, snapshots and versions | Dynamic datasource: one database per project, resolved with `projectId` context | Alias to `account`, the single database, no context needed |
+
+A patch class's `dataSourceName` is a logical role label (`'account'` or `'project'`), not a connection name. Each migration run targets one physical datasource and runs one or more logical streams against it:
+
+| Setting | Meaning |
+|---------|---------|
+| `patch.dataSourceName` (on each patch class) | The logical role label on that patch. This is all a patch author sets. |
+| runner `dataSourceName` | The physical datasource to connect to and store the meta table in. |
+| runner `streams` | Logical streams (`{ name, patchDataSourceNames?, legacyMetaTableName? }`) run against that target, each with its own history in the shared meta table. `patchDataSourceNames` on a stream selects patch role labels, defaulting to `[name]`. |
+
+So selecting patches labelled `'project'` and applying them to the account database is a stream `{ name: 'project' }` against `dataSourceName: 'account'`. Cloud runs only the `project` stream per project with `--context` / `--context-lookup`. Self-hosted runs the `account` then `project` streams automatically against the account database.
 
 **Account Database Migrations:**
 
@@ -120,13 +146,16 @@ export default class ProjectMigration implements DatabasePatchInterface {
 }
 ```
 
-**Running with Context (locally):**
+**Running Migrations:**
 
 ```bash
-# Account database - no context needed
+# Self-hosted: runs account then project patches against the single database
+docker compose --profile tools run --rm migrate
+
+# Cloud/local account database - no context needed
 pnpm run migrate -- --datasource account
 
-# Project database - requires projectId context
+# Cloud project database - requires projectId context
 pnpm run migrate -- --datasource project --context projectId=abc123
 ```
 
@@ -152,7 +181,7 @@ async update(modelManager: ModelManager): Promise<void> {
 |----------|-------------|---------|
 | `version` | Unique identifier (YYYY-MM-DD_HHMM) | `'2026-02-05_1430'` |
 | `description` | Human-readable description | `'Add user roles'` |
-| `dataSourceName` | Target datasource | `'account'` or `'project'` |
+| `dataSourceName` | Logical datasource role | `'account'` or `'project'` |
 | `update()` | Migration logic | `async update(modelManager) { ... }` |
 
 ## Example Migrations
@@ -278,13 +307,16 @@ manually before retrying.
 Every `pnpm run migrate` invocation (single-database or batch) writes to a `migrationLog`
 table in the account database, one row per target database (account or project) it
 touches, keyed by `runId` + `contextKey` (`'account'` for the static datasource, the
-`projectId` for a project database). This is a **run/job ledger**, separate from
+`projectId` for a project database). On self-hosted the single `account` row carries the
+combined account and project patch results. This is a **run/job ledger**, separate from
 `migrationMeta`:
 
 | Table | Lives in | Answers |
 |-------|----------|---------|
-| `migrationMeta` | Each target database | "Has this patch been applied to *this* database?", the canonical version state |
+| `migrationMeta` | Each target database | "Has this patch been applied to *this* stream and database?", scoped by the record's `stream` field (`account` / `project`). Self-hosted keeps both streams in this one table |
 | `migrationLog` | Account database | "What happened to *this database* in *this run*?", status, per-patch detail, timing, error |
+
+The legacy self-hosted `migrationMetaProject` table is read only during the upgrade import into `migrationMeta`; it is never written after that.
 
 Each `migrationLog` row records `status` (`pending`/`running`/`success`/`failed`),
 `previousVersion`/`currentVersion`, `totalPatches`/`successCount`/`failedCount`/`skippedCount`,

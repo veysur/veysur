@@ -40,7 +40,11 @@ export async function handleContentCreate(
     ctx,
   )
 
-  await persistSurveyLanguageFields(svc, ctx.surveyId, ctx.projectId, [
-    { l10n: text, fieldPath: `elements.${elementId}.text` },
-  ])
+  await persistSurveyLanguageFields(
+    svc,
+    ctx.surveyId,
+    ctx.projectId,
+    [{ l10n: text, fieldPath: `elements.${elementId}.text` }],
+    ctx.context,
+  )
 }

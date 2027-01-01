@@ -5,7 +5,7 @@ export class RepoEmailTemplate extends Repo<EmailTemplate> {
   constructor() {
     super({
       name: 'emailTemplate',
-      dataSource: 'project', // Use project-specific dynamic datasource
+      dataSource: 'project', // Logical role: account in self-hosted, dynamic per project in cloud
       autoIndex: false,
       relations: {},
       indexes: {

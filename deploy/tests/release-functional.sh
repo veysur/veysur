@@ -62,7 +62,7 @@ survey_journey() {
   api GET "/survey-publication/$SURVEY_ID/published"
   expect_status 200 "published survey read"
   local snapshot_id publication_id
-  snapshot_id=$(jq -r '(.publication // .).snapshotId' "$WORK/body")
+  snapshot_id=$(jq -r '(.publication // .).publishSnapshotId // (.publication // .).snapshotId' "$WORK/body")
   publication_id=$(jq -r '(.publication // .)._id' "$WORK/body")
   [ "$snapshot_id" != null ] && [ "$publication_id" != null ] || fail "published survey has no snapshot or publication id"
 

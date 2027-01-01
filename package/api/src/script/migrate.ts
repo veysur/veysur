@@ -1,7 +1,12 @@
 #!/usr/bin/env tsx
 
 import * as path from 'path'
-import { MigrationManager, MigrationResult } from '@datacapy/migrate'
+import {
+  MigrationConfig,
+  MigrationManager,
+  MigrationResult,
+  MigrationStreamConfig,
+} from '@datacapy/migrate'
 import { genUniqueId } from '@datacapy/id'
 
 import { composition, modelManager } from 'model-manager'
@@ -26,6 +31,14 @@ interface CliArgs {
 interface ContextJob {
   contextKey: string
   context?: Record<string, string>
+}
+
+/**
+ * One physical target database with the logical patch streams bound to it.
+ */
+interface TargetGroup {
+  dataSourceName: string
+  streams: MigrationStreamConfig[]
 }
 
 /**
@@ -275,32 +288,97 @@ function mergeResults(
   }
 }
 
+interface BindingResolver {
+  resolveDataSourceName(role?: string): string
+  getDataSource(name: string): { isDynamic?: () => boolean } | undefined
+}
+
+/**
+ * Resolve logical patch streams to the physical datasource(s) their roles bind
+ * to. When the project role binds to a static datasource (self-hosted's single
+ * database), account runs both streams against that target; cloud keeps the
+ * project role as its dynamic per-project datasource run one project at a time.
+ */
+export function resolveTargetGroups(
+  cliArgs: Pick<CliArgs, 'datasource'>,
+  manager: BindingResolver = modelManager,
+): TargetGroup[] {
+  const roles = [cliArgs.datasource]
+  if (cliArgs.datasource === 'account') {
+    try {
+      const projectTarget = manager.resolveDataSourceName('project')
+      const projectDataSource = manager.getDataSource(projectTarget)
+      if (projectDataSource && !projectDataSource.isDynamic?.()) {
+        roles.push('project')
+      }
+    } catch {
+      // No project role binding: account-only run.
+    }
+  }
+
+  const byTarget = new Map<string, MigrationStreamConfig[]>()
+  for (const role of roles) {
+    const target = manager.resolveDataSourceName(role)
+    const targetDataSource = manager.getDataSource(target)
+    const isDynamic = targetDataSource?.isDynamic?.() === true
+    const stream: MigrationStreamConfig = {
+      name: role,
+      ...(role === 'project' && !isDynamic
+        ? { legacyMetaTableName: 'migrationMetaProject' }
+        : {}),
+    }
+    byTarget.set(target, [...(byTarget.get(target) ?? []), stream])
+  }
+
+  return Array.from(byTarget, ([dataSourceName, streams]) => ({
+    dataSourceName,
+    streams,
+  }))
+}
+
 /**
  * Run one database's migration against the given base MigrationManager config.
  *
- * When a composition module is configured, a second pass runs over whatever
- * patch directory and meta table the resolved `composition.migrate` names (see
- * `model-manager.ts`) — those patches cover data owned by the extension, whose
- * repos and `task:` services are absent from a self-hosted deployment. `--datasource project` never
- * carries platform migrations, so the second pass is account-only.
+ * When a composition module is configured, an extension pass runs over its
+ * patch directory and meta table (see `model-manager.ts`), covering data owned
+ * by the extension whose repos and `task:` services are absent from a
+ * self-hosted deployment. `--datasource project` never carries platform
+ * migrations, so the extension pass is account-only.
  */
 async function runOne(
-  baseConfig: ConstructorParameters<typeof MigrationManager>[0],
+  baseConfig: Omit<MigrationConfig, 'dataSourceName'>,
   job: ContextJob,
+  targetGroups: TargetGroup[],
+  runPlatform: boolean,
 ): Promise<MigrationResult> {
-  const manager = new MigrationManager({ ...baseConfig, context: job.context })
-  const result = await manager.migrate()
+  let result: MigrationResult | undefined
+  for (const group of targetGroups) {
+    const manager = new MigrationManager({
+      ...baseConfig,
+      dataSourceName: group.dataSourceName,
+      streams: group.streams,
+      context: job.context,
+    })
+    const groupResult = await manager.migrate()
+    result = result ? mergeResults(result, groupResult) : groupResult
+  }
 
-  const runPlatform = !!composition.migrate && baseConfig.dataSourceName === 'account'
-  if (!runPlatform) return result
+  if (runPlatform && composition.migrate) {
+    const accountGroup =
+      targetGroups.find((group) =>
+        group.streams.some((stream) => stream.name === 'account'),
+      ) ?? targetGroups[0]
+    const platformManager = new MigrationManager({
+      ...baseConfig,
+      dataSourceName: accountGroup.dataSourceName,
+      context: job.context,
+      patchDirectory: composition.migrate.patchDirectory,
+      metaTableName: composition.migrate.metaTableName,
+    })
+    return mergeResults(result, await platformManager.migrate())
+  }
 
-  const platformManager = new MigrationManager({
-    ...baseConfig,
-    context: job.context,
-    patchDirectory: composition.migrate.patchDirectory,
-    metaTableName: composition.migrate.metaTableName,
-  })
-  return mergeResults(result, await platformManager.migrate())
+  return result
 }
 
 /**
@@ -330,10 +408,13 @@ async function main(): Promise<void> {
     console.log(`Target version:   ${cliArgs.targetVersion || 'latest'}`)
     console.log('')
 
+    const targetGroups = resolveTargetGroups(cliArgs)
+    const runPlatform =
+      !!composition.migrate && cliArgs.datasource === 'account'
+
     const baseConfig = {
       modelManager,
       patchDirectory,
-      dataSourceName: cliArgs.datasource,
       metaTableName: 'migrationMeta',
       targetVersion: cliArgs.targetVersion || 'latest',
       dryRun: cliArgs.dryRun,
@@ -355,7 +436,7 @@ async function main(): Promise<void> {
     // Dry runs are a preview only — never touch migrationLog
     if (cliArgs.dryRun) {
       for (const job of contexts) {
-        const result = await runOne(baseConfig, job)
+        const result = await runOne(baseConfig, job, targetGroups, runPlatform)
         printSummary(result)
       }
       await modelManager.shutdown()
@@ -391,7 +472,12 @@ async function main(): Promise<void> {
           await repoMigrationLog.markRunning(runId, job.contextKey)
 
           try {
-            const result = await runOne(baseConfig, job)
+            const result = await runOne(
+              baseConfig,
+              job,
+              targetGroups,
+              runPlatform,
+            )
             await repoMigrationLog.markComplete(runId, job.contextKey, result)
 
             totalSuccess += result.successCount
@@ -458,4 +544,6 @@ async function main(): Promise<void> {
 }
 
 // Run migration
-main()
+if (require.main === module) {
+  main()
+}

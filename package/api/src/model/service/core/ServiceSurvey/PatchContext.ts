@@ -167,6 +167,7 @@ export async function persistSurveyLanguageFields(
   surveyId: string,
   projectId: string,
   fields: L10nFieldEntry[],
+  context: DataSourceContext,
 ): Promise<void> {
   const byLang = new Map<string, Record<string, string | null>>()
   for (const { l10n, fieldPath } of fields) {
@@ -182,7 +183,7 @@ export async function persistSurveyLanguageFields(
     }
   }
   for (const [lang, fieldValues] of byLang) {
-    await service.upsertFields(surveyId, projectId, lang, fieldValues)
+    await service.upsertFields(surveyId, projectId, lang, fieldValues, context)
   }
 }
 

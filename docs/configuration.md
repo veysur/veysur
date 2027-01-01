@@ -35,7 +35,7 @@ Required secrets fail at `docker compose config` if empty. Anything not listed h
 | `API_BRAND_NAME` | Product name in non-legal contexts, default `VeySur` |
 | `API_MAPS_PROVIDER_DEFAULT`, `API_MAPS_GOOGLE_API_KEY` | Map question provider, `osm` (default, no key) or `google`, and the Google Maps browser key. Participants receive the key, so restrict it by HTTP referrer. A project key set in project settings overrides it. Changing the key reaches already published embedded surveys only after the survey is republished or a project setting is saved |
 | `API_PROJECT_OWNER_ID` | Written by `admin-account-bootstrap.sh`; do not edit |
-| `MYSQL_DATABASE`, `MYSQL_DATABASE_IP_LOCATION`, `MYSQL_USER` | Database names and user. The IP-location database is created but not used by the self-hosted edition |
+| `MYSQL_DATABASE`, `MYSQL_USER` | Single application database and user. Keep the default `veysurAccount` so existing volumes are not orphaned |
 | `MYSQL_MEMORY_LIMIT_MB`, `MYSQL_BUFFER_POOL_MB` | MySQL container memory limit / InnoDB buffer pool, in MB. Blank lets `config-generate.sh` size these from detected host RAM (floor 1250/512) |
 | `API_MAIL_HOST`, `_PORT`, `_TRANSPORT_TYPE`, `_SECURE`, `_AUTH_USER`, `_AUTH_PASS`, `_CANARY_TO` | Outbound SMTP relay. Left blank, mail fails loudly. See [email.md](./email.md) |
 | `API_MAIL_ADDRESS_FROM`, `_FROM_NAME`, `_ADDRESS_CONTACT`, `API_COMPANY_NAME` | Sender identity. Blank uses `no-reply@<API_WEB_DOMAIN>` and `API_BRAND_NAME` |

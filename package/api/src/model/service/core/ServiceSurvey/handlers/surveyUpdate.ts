@@ -71,6 +71,12 @@ export async function handleSurveyUpdate(
     if (!updateData.legalNotice) delete updateData.legalNotice
   }
 
-  await persistSurveyLanguageFields(svc, surveyId, projectId, l10nFields)
+  await persistSurveyLanguageFields(
+    svc,
+    surveyId,
+    projectId,
+    l10nFields,
+    ctx.context,
+  )
   await updateHandler(repos.repoSurvey, { ...patch, data: updateData }, ctx)
 }

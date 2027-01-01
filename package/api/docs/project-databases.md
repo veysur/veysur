@@ -1,5 +1,15 @@
 # Per-Project Databases
 
+> **Cloud / dynamic-datasource behaviour.** This document describes the
+> database-per-project topology. Repos declare logical roles (`account`,
+> `project`) that each deployment binds to physical datasources: the core
+> self-hosted composition binds `defaultDataSource` to `account` and aliases
+> `project` to `account`, so both roles use the single MySQL database, while
+> cloud overrides the single-project repos and provides the dynamic `project`
+> datasource described here. See
+> [database-migrations.md](./database-migrations.md) for how the same binding
+> applies to migrations.
+
 ## Dynamic DataSource Documentation
 
 This document covers VeySur's specific implementation of project databases. For detailed information about the dynamic datasource system:
@@ -22,7 +32,7 @@ Each project in VeySur has its own isolated database. When a project is created,
 ### Project Databases
 - **Databases**: `veysurProject_{projectId}` (dynamically created)
 - **Purpose**: Store project-specific data (surveys, responses, files)
-- **Repos**: All repos with `dataSource: 'project'`
+- **Repos**: All repos declaring the logical `project` role, which cloud binds to this dynamic datasource
 
 ## How It Works
 

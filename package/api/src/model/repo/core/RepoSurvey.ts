@@ -7,7 +7,7 @@ export class RepoSurvey extends Repo<Survey> {
   constructor() {
     super({
       name: 'survey',
-      dataSource: 'project', // Use project-specific dynamic datasource
+      dataSource: 'project', // Logical role: account in self-hosted, dynamic per project in cloud
       autoIndex: false,
       relations: {
         elements: relb.hasMany('surveyElement').key('surveyId'),

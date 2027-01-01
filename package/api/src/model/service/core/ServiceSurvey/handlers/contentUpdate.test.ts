@@ -51,9 +51,15 @@ describe('handleContentUpdate', () => {
     await handleContentUpdate(patch, ctx)
 
     expect(updateOne).not.toHaveBeenCalled()
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      'elements.c1.text': 'A',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        'elements.c1.text': 'A',
+      },
+      ctx.context,
+    )
   })
 
   it('rejects a code that duplicates a sibling element', async () => {

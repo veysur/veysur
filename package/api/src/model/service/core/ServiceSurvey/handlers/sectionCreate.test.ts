@@ -85,9 +85,15 @@ describe('handleSectionCreate', () => {
       .calls[0][0]
     expect(inserted).toMatchObject({ _id: 'w1', kind: 'welcome' })
     expect(inserted).not.toHaveProperty('desc')
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      welcomeSectionDesc: '<p>Hi</p>',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        welcomeSectionDesc: '<p>Hi</p>',
+      },
+      ctx.context,
+    )
   })
 
   it('routes thank-you link url/text to the flat SurveyLanguage keys', async () => {
@@ -115,10 +121,16 @@ describe('handleSectionCreate', () => {
     const inserted = (ctx.repos.repoSurveySection.insertOne as jest.Mock).mock
       .calls[0][0]
     expect(inserted.config).toBeUndefined()
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      thankYouSectionLinkUrl: 'https://example.com',
-      thankYouSectionLinkText: 'Visit us',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        thankYouSectionLinkUrl: 'https://example.com',
+        thankYouSectionLinkText: 'Visit us',
+      },
+      ctx.context,
+    )
   })
 
   it('prepends http:// to a thank-you link url missing a protocol', async () => {
@@ -143,6 +155,7 @@ describe('handleSectionCreate', () => {
       'project-1',
       'en',
       expect.objectContaining({ thankYouSectionLinkUrl: 'http://example.com' }),
+      ctx.context,
     )
   })
 })

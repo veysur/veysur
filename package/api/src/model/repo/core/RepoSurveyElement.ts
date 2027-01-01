@@ -10,7 +10,7 @@ export class RepoSurveyElement extends Repo<SurveyElementBase> {
   constructor() {
     super({
       name: 'surveyElement',
-      dataSource: 'project', // Use dynamic datasource routing
+      dataSource: 'project', // Logical role bound by deployment
       autoIndex: false,
       relations: {},
       indexes: {

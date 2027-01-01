@@ -37,9 +37,15 @@ describe('handleQuestionUpdate', () => {
 
     await handleQuestionUpdate(patch, ctx)
 
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      'subquestions.sq1.text': 'New Text',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        'subquestions.sq1.text': 'New Text',
+      },
+      ctx.context,
+    )
   })
 
   it('clears stale subquestion text when a subquestion is swapped to an empty label', async () => {
@@ -58,9 +64,12 @@ describe('handleQuestionUpdate', () => {
 
     await handleQuestionUpdate(patch, ctx)
 
-    expect(removeEntityFields).toHaveBeenCalledWith('survey-1', 'project-1', [
-      'subquestions.sq1.text',
-    ])
+    expect(removeEntityFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      ['subquestions.sq1.text'],
+      ctx.context,
+    )
     expect(upsertFields).not.toHaveBeenCalled()
   })
 
@@ -85,9 +94,15 @@ describe('handleQuestionUpdate', () => {
 
     await handleQuestionUpdate(patch, ctx)
 
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      'answerOptions.ao1.label': 'New Label',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        'answerOptions.ao1.label': 'New Label',
+      },
+      ctx.context,
+    )
   })
 
   it('clears stale answer option label when an answer option is swapped to an empty label', async () => {
@@ -112,9 +127,12 @@ describe('handleQuestionUpdate', () => {
 
     await handleQuestionUpdate(patch, ctx)
 
-    expect(removeEntityFields).toHaveBeenCalledWith('survey-1', 'project-1', [
-      'answerOptions.ao1.label',
-    ])
+    expect(removeEntityFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      ['answerOptions.ao1.label'],
+      ctx.context,
+    )
     expect(upsertFields).not.toHaveBeenCalled()
   })
 

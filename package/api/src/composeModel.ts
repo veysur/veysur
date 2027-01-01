@@ -60,11 +60,17 @@ export interface ModelComposition {
   /** Extension role assessors appended to core's ACL set. */
   extraRoleAssessors?: ServerAclRoleAssessor[]
   /**
-   * Extra dataSource entries appended after core's base list (e.g. an
-   * `ipLocation` mysql datasource and a `project` dynamic datasource — see
-   * `config/default.ts`'s WS6 comment for why self-hosted has neither).
+   * Extra dataSource entries appended after core's base list (e.g. cloud's
+   * `ipLocation` mysql datasource and dynamic `project` datasource).
    */
   extraDataSources?: ModelConfig['dataSources']
+  /** Overrides core's default datasource for repos that declare no `dataSource`. */
+  defaultDataSource?: string
+  /**
+   * Overrides core's logical role aliases. Cloud passes `{}` so its own dynamic
+   * `project` datasource is not shadowed by core's self-hosted `project` alias.
+   */
+  dataSourceAliases?: Record<string, string>
   /**
    * Dynamic (per-project) datasource registry config. Absent in self-hosted,
    * which has no dynamic datasources at all to register.
@@ -74,8 +80,9 @@ export interface ModelComposition {
     registry: { maxSize: number; idleTimeout: number }
   }
   /**
-   * Second migration pass — an extension's patch directory and context
-   * resolver, run against its own meta table (see `script/migrate.ts`).
+   * Extension migration pass: an extension's patch directory and context
+   * resolver, run against its own meta table for account migrations (see
+   * `script/migrate.ts`).
    */
   migrate?: {
     patchDirectory: string
@@ -129,6 +136,12 @@ export function composeModel(c: ModelComposition = {}): ComposedModel {
       ...(configDefault.model.dataSources ?? []),
       ...(c.extraDataSources ?? []),
     ],
+    ...(c.defaultDataSource !== undefined
+      ? { defaultDataSource: c.defaultDataSource }
+      : {}),
+    ...(c.dataSourceAliases !== undefined
+      ? { dataSourceAliases: c.dataSourceAliases }
+      : {}),
     ...(c.dynamicDataSource ? { dynamicDataSource: c.dynamicDataSource } : {}),
     ...(encryptionService ? { encryptionService } : {}),
   })

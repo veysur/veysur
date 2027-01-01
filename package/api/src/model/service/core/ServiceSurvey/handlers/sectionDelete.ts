@@ -45,5 +45,5 @@ export async function handleSectionDelete(
     { context },
   )
   await deleteHandler(repos.repoSurveySection, patch, ctx)
-  await svc.removeEntityFields(surveyId, projectId, dataKeys)
+  await svc.removeEntityFields(surveyId, projectId, dataKeys, context)
 }

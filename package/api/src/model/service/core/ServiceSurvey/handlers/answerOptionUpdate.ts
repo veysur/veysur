@@ -17,9 +17,13 @@ export async function handleAnswerOptionUpdate(
   const { label } = patchDataRecord(patch) as AnswerOptionUpdatePayload
   const answerId = assertPatchIdString(patch.id)
 
-  await persistSurveyLanguageFields(svc, surveyId, projectId, [
-    { l10n: label, fieldPath: `answerOptions.${answerId}.label` },
-  ])
+  await persistSurveyLanguageFields(
+    svc,
+    surveyId,
+    projectId,
+    [{ l10n: label, fieldPath: `answerOptions.${answerId}.label` }],
+    context,
+  )
 
   await repos.repoSurvey.updateOne(
     { _id: surveyId },

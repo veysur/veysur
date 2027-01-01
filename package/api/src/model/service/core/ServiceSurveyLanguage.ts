@@ -1,4 +1,5 @@
 import { Service, ServerErrorBadRequest } from '@datacapy/server'
+import { DataSourceContext } from '@datacapy/om'
 import {
   Survey,
   SurveyLanguage,
@@ -67,10 +68,14 @@ export class ServiceSurveyLanguage extends Service {
     languageCode: string,
     answerId: string,
     image: SurveyAnswerOptionImageValue | null,
+    context?: DataSourceContext,
   ): Promise<void> {
-    const context = contextForProject(projectId)
+    const writeContext = context ?? contextForProject(projectId)
     const repo = this.getRepo<RepoSurveyLanguage>('surveyLanguage')
-    const existing = await repo.findOne({ surveyId, languageCode }, { context })
+    const existing = await repo.findOne(
+      { surveyId, languageCode },
+      { context: writeContext },
+    )
     if (existing) {
       const { path: setPath, value: setValue } = resolveMinimalSetPath(
         existing.data ?? {},
@@ -80,7 +85,7 @@ export class ServiceSurveyLanguage extends Service {
       await repo.updateOne(
         { _id: existing._id },
         { $set: { [setPath]: setValue, updatedAt: new Date() } },
-        { context },
+        { context: writeContext },
       )
     } else {
       await repo.insertOne(
@@ -90,7 +95,7 @@ export class ServiceSurveyLanguage extends Service {
           languageCode,
           data: { answerOptions: { [answerId]: { image } } },
         }),
-        { context },
+        { context: writeContext },
       )
     }
   }
@@ -110,11 +115,15 @@ export class ServiceSurveyLanguage extends Service {
     languageCode: string,
     fieldPath: string,
     value: string,
+    context?: DataSourceContext,
   ): Promise<void> {
-    const context = contextForProject(projectId)
+    const writeContext = context ?? contextForProject(projectId)
     const repo = this.getRepo<RepoSurveyLanguage>('surveyLanguage')
 
-    const existing = await repo.findOne({ surveyId, languageCode }, { context })
+    const existing = await repo.findOne(
+      { surveyId, languageCode },
+      { context: writeContext },
+    )
 
     if (existing) {
       const { path: setPath, value: setValue } = resolveMinimalSetPath(
@@ -125,7 +134,7 @@ export class ServiceSurveyLanguage extends Service {
       await repo.updateOne(
         { surveyId, languageCode },
         { $set: { [setPath]: setValue, updatedAt: new Date() } },
-        { context },
+        { context: writeContext },
       )
     } else {
       const textPatch = buildNestedDataPatch(fieldPath, value)
@@ -135,7 +144,7 @@ export class ServiceSurveyLanguage extends Service {
         languageCode,
         data: textPatch,
       })
-      await repo.insertOne(surveyLanguage, { context })
+      await repo.insertOne(surveyLanguage, { context: writeContext })
     }
   }
 
@@ -144,8 +153,9 @@ export class ServiceSurveyLanguage extends Service {
     projectId: string,
     languageCode: string,
     fieldPath: string,
+    context?: DataSourceContext,
   ): Promise<void> {
-    const context = contextForProject(projectId)
+    const writeContext = context ?? contextForProject(projectId)
     const repo = this.getRepo<RepoSurveyLanguage>('surveyLanguage')
     await repo.updateOne(
       { surveyId, languageCode },
@@ -153,7 +163,7 @@ export class ServiceSurveyLanguage extends Service {
         $unset: { [`data.${fieldPath}`]: '' },
         $set: { updatedAt: new Date() },
       },
-      { context },
+      { context: writeContext },
     )
   }
 
@@ -162,11 +172,12 @@ export class ServiceSurveyLanguage extends Service {
     projectId: string,
     languageCode: string,
     fieldValues: Record<string, string | null>,
+    context?: DataSourceContext,
   ): Promise<void> {
     const entries = Object.entries(fieldValues)
     if (!entries.length) return
 
-    const context = contextForProject(projectId)
+    const writeContext = context ?? contextForProject(projectId)
     const repo = this.getRepo<RepoSurveyLanguage>('surveyLanguage')
 
     const toSet: Record<string, string> = {}
@@ -176,7 +187,10 @@ export class ServiceSurveyLanguage extends Service {
       else if (value === null) toUnset.push(fieldPath)
     }
 
-    const existing = await repo.findOne({ surveyId, languageCode }, { context })
+    const existing = await repo.findOne(
+      { surveyId, languageCode },
+      { context: writeContext },
+    )
 
     if (existing) {
       const setFields: JsonRecord = {}
@@ -201,7 +215,9 @@ export class ServiceSurveyLanguage extends Service {
         $unset?: Record<string, ''>
       } = { $set: { ...setFields, updatedAt: new Date() } }
       if (Object.keys(unsetFields).length) update.$unset = unsetFields
-      await repo.updateOne({ surveyId, languageCode }, update, { context })
+      await repo.updateOne({ surveyId, languageCode }, update, {
+        context: writeContext,
+      })
     } else {
       if (!Object.keys(toSet).length) return
       const data: SurveyLanguageData = {}
@@ -218,7 +234,7 @@ export class ServiceSurveyLanguage extends Service {
           languageCode,
           data,
         }),
-        { context },
+        { context: writeContext },
       )
     }
   }
@@ -227,9 +243,10 @@ export class ServiceSurveyLanguage extends Service {
     surveyId: string,
     projectId: string,
     dataKeys: string[],
+    context?: DataSourceContext,
   ): Promise<void> {
     if (!dataKeys.length) return
-    const context = contextForProject(projectId)
+    const writeContext = context ?? contextForProject(projectId)
     const repo = this.getRepo<RepoSurveyLanguage>('surveyLanguage')
     const unsetFields: Record<string, ''> = {}
     for (const key of dataKeys) {
@@ -238,7 +255,7 @@ export class ServiceSurveyLanguage extends Service {
     await repo.updateMany(
       { surveyId },
       { $unset: unsetFields, $set: { updatedAt: new Date() } },
-      { context },
+      { context: writeContext },
     )
   }
 }

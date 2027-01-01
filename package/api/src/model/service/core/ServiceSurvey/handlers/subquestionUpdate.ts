@@ -35,9 +35,20 @@ export async function handleSubquestionUpdate(
       fieldPath: `subquestions.${subquestionId}.detail`,
     })
   if (clearedEntityFields.length) {
-    await svc.removeEntityFields(surveyId, projectId, clearedEntityFields)
+    await svc.removeEntityFields(
+      surveyId,
+      projectId,
+      clearedEntityFields,
+      context,
+    )
   }
-  await persistSurveyLanguageFields(svc, surveyId, projectId, l10nFields)
+  await persistSurveyLanguageFields(
+    svc,
+    surveyId,
+    projectId,
+    l10nFields,
+    context,
+  )
 
   await repos.repoSurvey.updateOne(
     { _id: surveyId },

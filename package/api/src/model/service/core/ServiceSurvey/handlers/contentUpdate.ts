@@ -43,6 +43,7 @@ export async function handleContentUpdate(
     ctx.surveyId,
     ctx.projectId,
     l10nFields,
+    ctx.context,
   )
 
   if (Object.keys(structuralData).length > 0) {

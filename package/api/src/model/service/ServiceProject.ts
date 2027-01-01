@@ -77,9 +77,9 @@ export class ServiceProject extends Service {
   /**
    * Attaches the project onto a populated user (`projectOwn` /
    * `projectAdmin[].project`) for callers that build a JWT or account listing
-   * from it. Self-hosted has no `RepoProject` relation to join against, so this
-   * does it by hand from the cached single project. An extension whose repos
-   * populate those relations already overrides this as a no-op.
+   * from it. Core's single-project repos have no such relation to join against,
+   * so this does it by hand from the cached single project. An extension whose
+   * repos populate those relations already overrides this as a no-op.
    */
   async attachOwnership(user: User): Promise<User> {
     return attachProjectOwn(user, await this.getById(DEFAULT_PROJECT_ID))

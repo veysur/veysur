@@ -5,7 +5,7 @@ export class RepoPublishSnapshotData extends Repo<PublishSnapshotData> {
   constructor() {
     super({
       name: 'publishSnapshotData',
-      dataSource: 'project', // Use dynamic datasource routing
+      dataSource: 'project', // Logical role bound by deployment
       autoIndex: false,
       relations: {},
       indexes: {

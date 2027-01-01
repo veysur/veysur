@@ -157,6 +157,10 @@ export interface ModelConfig {
     type?: string
     config?: Record<string, unknown>
   }>
+  /** Configured datasource for repos that declare no `dataSource`. */
+  defaultDataSource?: string
+  /** One-hop logical role to configured datasource name, e.g. `{ project: 'account' }`. */
+  dataSourceAliases?: Record<string, string>
   /** Dynamic (per-project) datasource registry — absent in self-hosted. */
   dynamicDataSource?: {
     enable: boolean

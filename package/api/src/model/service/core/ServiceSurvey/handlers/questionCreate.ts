@@ -86,7 +86,13 @@ export async function handleQuestionCreate(
       }
     }
   }
-  await persistSurveyLanguageFields(svc, surveyId, projectId, l10nFields)
+  await persistSurveyLanguageFields(
+    svc,
+    surveyId,
+    projectId,
+    l10nFields,
+    ctx.context,
+  )
 
   if (answerOptions) {
     for (const ao of answerOptions) {
@@ -103,6 +109,7 @@ export async function handleQuestionCreate(
           _lang,
           ao._id,
           ao.image[_lang],
+          ctx.context,
         )
       }
     }

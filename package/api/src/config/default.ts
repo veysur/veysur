@@ -29,7 +29,7 @@ const {
   API_SERVER_PORT,
   // HTTP framework: `express` (default) or `hono`
   API_HTTP_ADAPTOR,
-  // Static, config-sourced Project (self-hosted is single-project — see
+  // Static, config-sourced Project (core is single-project, see
   // model/service/ServiceProject.ts)
   API_PROJECT_NAME,
   API_PROJECT_TIMEZONE,
@@ -496,15 +496,13 @@ const cacheDbDataSource =
     : []
 
 /**
- * WS6 — the self-hosted deployment is one database, initialised at install time by
- * `pnpm migrate`. There is no `'project'` datasource at all — self-hosted has no
- * `RepoProject` (the single project is a static config value, see
- * `model/service/ServiceProject.ts`), no `type: 'dynamic'` entry, no
- * `dynamicDataSource` registry, and no `ipLocation` datasource. An extension can add all
- * of these back (database-per-project) via `composeModel()`'s
- * `extraDataSources`/`dynamicDataSource` composition fields (see `composeModel.ts`),
- * alongside the `extraRepos`/`extraInit` that register its own `RepoProject` plus
- * the lookup + ip-lookup steps.
+ * Self-hosted stores account and project data in one MySQL database, initialised
+ * at install time by `pnpm migrate`. Repos keep their logical roles: unset roles
+ * bind to `defaultDataSource`, and `project` aliases `account` in this default
+ * composition. Core `RepoProject`/`ServiceProject` are the single-project
+ * implementation; cloud overrides them with multi-project ones and adds its own
+ * dynamic `project` datasource, `ipLocation` database and `dynamicDataSource`
+ * registry via `composeModel()`'s composition fields.
  */
 const dataSources = [
   { name: 'account', type: 'mysql', config: mysqlAccountConfig },
@@ -517,6 +515,8 @@ export const server: ServerConfig = {
   adaptor: API_HTTP_ADAPTOR === 'hono' ? 'hono' : 'express',
   model: {
     dataSources,
+    defaultDataSource: 'account',
+    dataSourceAliases: { project: 'account' },
     app,
   },
 }

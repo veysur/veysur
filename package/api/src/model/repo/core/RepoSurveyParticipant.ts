@@ -5,7 +5,7 @@ export class RepoSurveyParticipant extends Repo<SurveyParticipant> {
   constructor() {
     super({
       name: 'surveyParticipant',
-      dataSource: 'project', // Use dynamic datasource routing
+      dataSource: 'project', // Logical role bound by deployment
       autoIndex: false,
       relations: {
         surveyResponse: relb

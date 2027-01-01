@@ -55,6 +55,7 @@ export async function handleSectionCreate(
       ctx.surveyId,
       ctx.projectId,
       l10nFields,
+      ctx.context,
     )
     return
   }
@@ -64,8 +65,14 @@ export async function handleSectionCreate(
     { ...patch, data: structuralData },
     ctx,
   )
-  await persistSurveyLanguageFields(svc, ctx.surveyId, ctx.projectId, [
-    { l10n: name, fieldPath: `sections.${groupId}.name` },
-    { l10n: desc, fieldPath: `sections.${groupId}.desc` },
-  ])
+  await persistSurveyLanguageFields(
+    svc,
+    ctx.surveyId,
+    ctx.projectId,
+    [
+      { l10n: name, fieldPath: `sections.${groupId}.name` },
+      { l10n: desc, fieldPath: `sections.${groupId}.desc` },
+    ],
+    ctx.context,
+  )
 }

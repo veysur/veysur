@@ -17,7 +17,6 @@ x-api-environment: &api-environment
 
   MYSQL_HOST: mysql
   MYSQL_DATABASE: ${MYSQL_DATABASE:-veysurAccount}
-  MYSQL_DATABASE_IP_LOCATION: ${MYSQL_DATABASE_IP_LOCATION:-veysurIpLocation}
   MYSQL_USER: ${MYSQL_USER:-veysur}
   MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
   # MySQL stays on the private Compose network. After a MySQL restart its auth cache is
@@ -205,7 +204,6 @@ services:
     command: ["--innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_MB:-512}M"]
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-veysurAccount}
-      MYSQL_DATABASE_IP_LOCATION: ${MYSQL_DATABASE_IP_LOCATION:-veysurIpLocation}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_USER: ${MYSQL_USER:-veysur}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
@@ -213,7 +211,6 @@ services:
       - veysur-mysql-data:/var/lib/mysql
       - veysur-mysql-logs:/var/log/mysql
       - ./mysql/custom.cnf:/etc/mysql/conf.d/custom.cnf:ro
-      - ./mysql/init-database.sh:/docker-entrypoint-initdb.d/init-database.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s

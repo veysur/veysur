@@ -12,7 +12,7 @@ export class RepoFile extends Repo<File> {
   constructor() {
     super({
       name: 'file',
-      dataSource: 'project', // Use project-specific dynamic datasource
+      dataSource: 'project', // Logical role: account in self-hosted, dynamic per project in cloud
       autoIndex: false,
       relations: {},
       indexes: {

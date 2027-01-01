@@ -63,9 +63,15 @@ describe('handleSectionUpdate', () => {
 
     await handleSectionUpdate(patch, ctx)
 
-    expect(upsertFields).toHaveBeenCalledWith('survey-1', 'project-1', 'en', {
-      welcomeSectionDesc: '<p>Hello</p>',
-    })
+    expect(upsertFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      'en',
+      {
+        welcomeSectionDesc: '<p>Hello</p>',
+      },
+      ctx.context,
+    )
     expect(ctx.repos.repoSurveySection.updateOne).not.toHaveBeenCalled()
   })
 
@@ -81,9 +87,12 @@ describe('handleSectionUpdate', () => {
 
     await handleSectionUpdate(patch, ctx)
 
-    expect(removeEntityFields).toHaveBeenCalledWith('survey-1', 'project-1', [
-      'welcomeSectionDesc',
-    ])
+    expect(removeEntityFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      ['welcomeSectionDesc'],
+      ctx.context,
+    )
   })
 
   const linkPatch = (url: string): Patch => ({

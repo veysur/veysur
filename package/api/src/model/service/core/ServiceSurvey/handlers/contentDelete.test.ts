@@ -33,9 +33,12 @@ describe('handleContentDelete', () => {
 
     await handleContentDelete(patch, ctx)
 
-    expect(removeEntityFields).toHaveBeenCalledWith('survey-1', 'project-1', [
-      'elements.c1',
-    ])
+    expect(removeEntityFields).toHaveBeenCalledWith(
+      'survey-1',
+      'project-1',
+      ['elements.c1'],
+      ctx.context,
+    )
     expect(deleteOne).toHaveBeenCalledWith(
       { _id: 'c1', surveyId: 'survey-1' },
       { context: {} },

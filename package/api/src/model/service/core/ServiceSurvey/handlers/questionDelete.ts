@@ -33,6 +33,7 @@ export async function handleQuestionDelete(
       surveyId,
       projectId,
       buildQuestionSurveyLanguageKeys(question),
+      context,
     )
   }
 

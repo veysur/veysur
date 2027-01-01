@@ -42,7 +42,7 @@ describe('composeModel', () => {
     addedSchemas.length = 0
   })
 
-  it('passes only the self-hosted base dataSources when composition is empty', () => {
+  it('passes only the self-hosted base dataSources and role bindings when composition is empty', () => {
     composeModel({})
 
     const config = modelManagerConfigs[0]
@@ -51,7 +51,21 @@ describe('composeModel', () => {
     expect(names).toContain('account')
     expect(names).not.toContain('ipLocation')
     expect(names).not.toContain('project')
+    expect(config.defaultDataSource).toBe('account')
+    expect(config.dataSourceAliases).toEqual({ project: 'account' })
     expect(config.dynamicDataSource).toBeUndefined()
+  })
+
+  it('lets a composition replace the datasource aliases explicitly', () => {
+    composeModel({
+      defaultDataSource: 'account',
+      dataSourceAliases: {},
+      extraDataSources: [{ name: 'project', type: 'dynamic', config: {} }],
+    })
+
+    const config = modelManagerConfigs[0]
+    expect(config.defaultDataSource).toBe('account')
+    expect(config.dataSourceAliases).toEqual({})
   })
 
   it('merges extraDataSources and dynamicDataSource from the composition', () => {

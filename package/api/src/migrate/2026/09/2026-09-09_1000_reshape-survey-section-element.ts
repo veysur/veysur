@@ -151,6 +151,7 @@ export default class ReshapeSurveySectionElement implements DatabasePatchInterfa
   }
 
   private async transformElements(exec: Exec): Promise<number> {
+    if (!(await this.tableExists(exec, 'surveyElement'))) return 0
     const rows = rowsOf(
       await exec(`SELECT \`${PK}\`, \`${JDOC}\` FROM \`surveyElement\``),
     )
@@ -178,6 +179,7 @@ export default class ReshapeSurveySectionElement implements DatabasePatchInterfa
   }
 
   private async transformSections(exec: Exec): Promise<number> {
+    if (!(await this.tableExists(exec, 'surveySection'))) return 0
     const rows = rowsOf(
       await exec(`SELECT \`${PK}\`, \`${JDOC}\` FROM \`surveySection\``),
     )
@@ -203,6 +205,9 @@ export default class ReshapeSurveySectionElement implements DatabasePatchInterfa
   private async transformSurveys(
     exec: Exec,
   ): Promise<{ surveys: number; foldedSections: number }> {
+    if (!(await this.tableExists(exec, 'survey'))) {
+      return { surveys: 0, foldedSections: 0 }
+    }
     const rows = rowsOf(
       await exec(`SELECT \`${PK}\`, \`${JDOC}\` FROM \`survey\``),
     )
@@ -259,6 +264,7 @@ export default class ReshapeSurveySectionElement implements DatabasePatchInterfa
       ['surveySnapshotPartial', 'surveyPartial'],
     ]
     for (const [table, field] of targets) {
+      if (!(await this.tableExists(exec, table))) continue
       const rows = rowsOf(
         await exec(`SELECT \`${PK}\`, \`${JDOC}\` FROM \`${table}\``),
       )
@@ -281,6 +287,7 @@ export default class ReshapeSurveySectionElement implements DatabasePatchInterfa
   private async transformLanguages(exec: Exec): Promise<number> {
     let changed = 0
     for (const table of ['surveyLanguage', 'surveyLanguageSnapshot']) {
+      if (!(await this.tableExists(exec, table))) continue
       const rows = rowsOf(
         await exec(`SELECT \`${PK}\`, \`${JDOC}\` FROM \`${table}\``),
       )

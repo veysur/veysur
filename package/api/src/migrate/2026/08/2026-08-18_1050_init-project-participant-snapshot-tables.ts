@@ -3,32 +3,25 @@ import { ModelManager, DataSourceContext } from '@datacapy/om'
 
 export default class InitProjectParticipantSnapshotTables implements DatabasePatchInterface {
   version = '2026-08-18_1050'
-  description =
-    'Create surveyParticipantAttributeSnapshot and surveyParticipantAttributeLanguageSnapshot tables'
+  description = 'Create the participant snapshot tables and their indexes'
   dataSourceName = 'project'
 
   async update(
     modelManager: ModelManager,
     context: DataSourceContext,
   ): Promise<void> {
-    console.log('\nCreating participant attribute snapshot tables...')
+    console.log('\nCreating participant snapshot tables...')
 
-    console.log(
-      '  Creating surveyParticipantAttributeSnapshot table and indexes...',
-    )
-    await modelManager
-      .getRepo('surveyParticipantAttributeSnapshot')
-      .createIndexes(context)
-    console.log('  ✓ surveyParticipantAttributeSnapshot ready')
+    for (const repoName of [
+      'publishSnapshotParticipantAttribute',
+      'publishSnapshotParticipantAttributeLanguage',
+    ]) {
+      console.log(`  Creating ${repoName} table and indexes...`)
+      const repo = modelManager.getRepo(repoName)
+      if (repo) await repo.createIndexes(context)
+      console.log(`  ✓ ${repoName} ready`)
+    }
 
-    console.log(
-      '  Creating surveyParticipantAttributeLanguageSnapshot table and indexes...',
-    )
-    await modelManager
-      .getRepo('surveyParticipantAttributeLanguageSnapshot')
-      .createIndexes(context)
-    console.log('  ✓ surveyParticipantAttributeLanguageSnapshot ready')
-
-    console.log('✓ Participant attribute snapshot tables created\n')
+    console.log('✓ Participant snapshot tables ready\n')
   }
 }
