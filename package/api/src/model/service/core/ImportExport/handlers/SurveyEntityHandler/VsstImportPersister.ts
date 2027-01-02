@@ -20,9 +20,9 @@ import {
 import {
   generateParticipantAttributeLanguageHash,
   generateParticipantAttributeStructureHash,
-  generateSnapshotContentHash,
-  generateSurveyHash,
+  generateSurveyContentHash,
   generateSurveyLanguageHash,
+  generateSurveyStateHash,
 } from 'veysur-common/util/generateSurveyHash'
 import { genUniqueId } from '@datacapy/id'
 
@@ -351,6 +351,7 @@ export class VsstImportPersister {
       idMap.set(version._id, genUniqueId())
     }
     const settingSurvey = new SettingSurvey()
+    const payloadsByStateHash = new Map<string, SurveyVersionData>()
 
     for (const version of versions) {
       const newVersionId = idMap.get(version._id)!
@@ -377,16 +378,20 @@ export class VsstImportPersister {
           >,
         ),
       }))
-      const survey = new Survey(version.data.survey)
-      const contentHash = generateSnapshotContentHash(
-        generateSurveyHash(survey, settingSurvey),
-        languages.map((language) => language.contentHash),
-        participantAttribute?.contentHash,
-        participantAttribute
-          ? participantAttributeLanguages.map(
-              (language) => language.contentHash,
-            )
-          : undefined,
+      const stateHash = generateSurveyStateHash({
+        survey: version.data.survey,
+        languages,
+        participantAttribute,
+        participantAttributeLanguages,
+      })
+      const contentHash = generateSurveyContentHash(
+        {
+          survey: version.data.survey,
+          languages,
+          participantAttribute,
+          participantAttributeLanguages,
+        },
+        settingSurvey,
       )
       const provenance: SurveyVersionProvenance | null = version.provenance
         ? {
@@ -409,6 +414,7 @@ export class VsstImportPersister {
         label: version.label ?? null,
         notes: version.notes ?? null,
         contentHash,
+        stateHash,
         sourceVersionId: version.sourceVersionId
           ? (idMap.get(version.sourceVersionId) ?? null)
           : null,
@@ -420,20 +426,21 @@ export class VsstImportPersister {
         closedAt,
       })
       await this.repoSurveyVersion.insertOne(record, { context })
-      await this.repoSurveyVersionData.insertOne(
-        new SurveyVersionData({
+      if (!payloadsByStateHash.has(stateHash)) {
+        const payload = new SurveyVersionData({
           _id: genUniqueId(),
           surveyId,
-          versionId: newVersionId,
+          stateHash,
           survey: version.data.survey,
           languages,
           participantAttribute,
           participantAttributeLanguages,
           createdAt,
           updatedAt,
-        }),
-        { context },
-      )
+        })
+        await this.repoSurveyVersionData.insertOne(payload, { context })
+        payloadsByStateHash.set(stateHash, payload)
+      }
 
       if (this.repoFile) {
         const fileIds = new Set<string>()

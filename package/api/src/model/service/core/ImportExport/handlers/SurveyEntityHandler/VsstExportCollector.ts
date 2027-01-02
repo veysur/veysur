@@ -117,11 +117,20 @@ export class VsstExportCollector {
       { context: dsContext, sort: { createdAt: 1 } },
     )
     const records: SurveyVersionArchiveRecord[] = []
+    const dataByHash = new Map<
+      string,
+      Awaited<ReturnType<RepoSurveyVersionData['findOne']>>
+    >()
     for (const version of versions) {
-      const data = await this.repoSurveyVersionData.findOne(
-        { versionId: version._id },
-        { context: dsContext },
-      )
+      if (!version.stateHash) continue
+      let data = dataByHash.get(version.stateHash)
+      if (data === undefined) {
+        data = await this.repoSurveyVersionData.findOne(
+          { surveyId, stateHash: version.stateHash },
+          { context: dsContext },
+        )
+        dataByHash.set(version.stateHash, data)
+      }
       if (!data) continue
       records.push(serializeSurveyVersionRecord(version, data))
     }

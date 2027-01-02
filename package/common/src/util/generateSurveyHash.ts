@@ -7,6 +7,30 @@ import { isSurveyContent } from '../model/constructor/Survey/SurveyContent'
 import { isSurveyQuestion } from '../model/constructor/Survey/SurveyQuestion'
 import { SurveySectionCollection } from '../model/constructor/Survey/SurveySectionCollection'
 
+export interface SurveyStateHashLanguage {
+  languageCode?: string | null
+  data?: unknown
+}
+
+export interface SurveyStateHashInput {
+  survey: Survey | Record<string, unknown>
+  languages?: SurveyStateHashLanguage[]
+  participantAttribute?: { attributes?: unknown[] } | null
+  participantAttributeLanguages?: SurveyStateHashLanguage[]
+}
+
+interface CanonicalSurveyState {
+  survey: unknown
+  languages: Array<{ languageCode: string; data: unknown }>
+  participantAttribute: { attributes: unknown[] } | null
+  participantAttributeLanguages: Array<{
+    languageCode: string
+    data: unknown
+  }>
+}
+
+const VOLATILE_STATE_FIELDS = new Set(['createdAt', 'updatedAt', 'createdById'])
+
 /**
  * Generate deterministic structural hash for a survey — excludes all L10n text.
  *
@@ -21,13 +45,49 @@ export function generateSurveyStructuralHash(
   survey: Survey,
   settingSurvey: SettingSurvey,
 ): string {
-  const normalized = survey.publishPrep(settingSurvey)
-  const canonical = createStructuralCanonicalRepresentation(normalized)
-  return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex')
+  return hashCanonical(createPublishCanonicalSurvey(survey, settingSurvey))
 }
 
 /** @deprecated Use generateSurveyStructuralHash */
 export const generateSurveyHash = generateSurveyStructuralHash
+
+/**
+ * Hash the complete stored draft state: the survey document, languages and
+ * participant attribute records. Volatile timestamp and actor fields are
+ * excluded; every other stored draft field (including `name`) is included.
+ */
+export function generateSurveyStateHash(input: SurveyStateHashInput): string {
+  return hashCanonical(createCanonicalSurveyState(input, 'full'))
+}
+
+/**
+ * Compute the publish content hash for a draft state using the same
+ * canonicalisation and composition as publish snapshots.
+ */
+export function generateSurveyContentHash(
+  input: SurveyStateHashInput,
+  settingSurvey: SettingSurvey,
+): string {
+  const canonical = createCanonicalSurveyState(input, 'publish', settingSurvey)
+  const structuralHash = hashCanonical(canonical.survey)
+  const languageHashes = canonical.languages.map((language) =>
+    hashCanonical(language.data),
+  )
+  const attributeHash = canonical.participantAttribute
+    ? hashCanonical(canonical.participantAttribute.attributes)
+    : undefined
+  const attributeLanguageHashes = canonical.participantAttribute
+    ? canonical.participantAttributeLanguages.map((language) =>
+        hashCanonical(language.data),
+      )
+    : undefined
+  return generateSnapshotContentHash(
+    structuralHash,
+    languageHashes,
+    attributeHash,
+    attributeLanguageHashes,
+  )
+}
 
 /**
  * Generate deterministic hash for a single SurveyLanguage record.
@@ -38,11 +98,7 @@ export const generateSurveyHash = generateSurveyStructuralHash
 export function generateSurveyLanguageHash(surveyLanguage: {
   data?: SurveyLanguage['data']
 }): string {
-  const canonical = sortKeysDeep(surveyLanguage.data)
-  return crypto
-    .createHash('sha256')
-    .update(JSON.stringify(canonical), 'utf8')
-    .digest('hex')
+  return hashCanonical(surveyLanguage.data)
 }
 
 /**
@@ -77,25 +133,94 @@ export function generateParticipantAttributeStructureHash(
     example: string | null
   }>,
 ): string {
-  const canonical = sortKeysDeep(attributes)
-  return crypto
-    .createHash('sha256')
-    .update(JSON.stringify(canonical), 'utf8')
-    .digest('hex')
+  return hashCanonical(attributes)
 }
 
 export function generateParticipantAttributeLanguageHash(
   data: Record<string, { label?: string; description?: string }>,
 ): string {
-  const canonical = sortKeysDeep(data)
+  return hashCanonical(data)
+}
+
+function hashCanonical(value: unknown): string {
   return crypto
     .createHash('sha256')
-    .update(JSON.stringify(canonical), 'utf8')
+    .update(JSON.stringify(sortKeysDeep(value)), 'utf8')
     .digest('hex')
 }
 
-function createStructuralCanonicalRepresentation(survey: Survey): string {
-  const hashableContent = {
+function createCanonicalSurveyState(
+  input: SurveyStateHashInput,
+  projection: 'full' | 'publish',
+  settingSurvey?: SettingSurvey,
+): CanonicalSurveyState {
+  const languages = canonicalLanguageRecords(input.languages)
+  const participantAttribute = input.participantAttribute
+    ? { attributes: input.participantAttribute.attributes ?? [] }
+    : null
+  const participantAttributeLanguages = canonicalLanguageRecords(
+    input.participantAttributeLanguages,
+  )
+
+  const survey =
+    projection === 'full'
+      ? stripVolatileStateFields(toPlainSurvey(input.survey))
+      : createPublishCanonicalSurvey(
+          input.survey instanceof Survey
+            ? input.survey
+            : new Survey(
+                JSON.parse(JSON.stringify(input.survey)) as Record<
+                  string,
+                  unknown
+                >,
+              ),
+          settingSurvey,
+        )
+
+  return {
+    survey,
+    languages,
+    participantAttribute,
+    participantAttributeLanguages,
+  }
+}
+
+function canonicalLanguageRecords(
+  records: SurveyStateHashLanguage[] | undefined,
+): Array<{ languageCode: string; data: unknown }> {
+  return [...(records ?? [])]
+    .map((record) => ({
+      languageCode: record.languageCode ?? '',
+      data: record.data,
+    }))
+    .sort((a, b) => a.languageCode.localeCompare(b.languageCode))
+}
+
+function toPlainSurvey(survey: Survey | Record<string, unknown>): unknown {
+  return JSON.parse(JSON.stringify(survey))
+}
+
+function stripVolatileStateFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripVolatileStateFields)
+  if (!value || typeof value !== 'object') return value
+  const result: Record<string, unknown> = {}
+  for (const [key, entry] of Object.entries(value)) {
+    if (VOLATILE_STATE_FIELDS.has(key)) continue
+    result[key] = stripVolatileStateFields(entry)
+  }
+  return result
+}
+
+function createPublishCanonicalSurvey(
+  survey: Survey,
+  settingSurvey: SettingSurvey,
+): unknown {
+  const normalized = survey.publishPrep(settingSurvey)
+  return createStructuralCanonicalRepresentation(normalized)
+}
+
+function createStructuralCanonicalRepresentation(survey: Survey): unknown {
+  return {
     // Survey structure (no L10n text fields)
     // reads the raw element / section stores (all `kind`s) — content elements
     // and welcome/thank-you sections are first-class in the structural hash.
@@ -115,8 +240,6 @@ function createStructuralCanonicalRepresentation(survey: Survey): string {
     legalNotice: stripL10nFromNestedText(survey.legalNotice),
     schedule: survey.schedule,
   }
-
-  return JSON.stringify(sortKeysDeep(hashableContent))
 }
 
 function stripL10nFromElements(elements: SurveyElementCollection): unknown[] {

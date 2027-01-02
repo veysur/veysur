@@ -15,6 +15,7 @@ describe('ServiceSurveyVersion', () => {
       label: null,
       notes: null,
       contentHash: 'a'.repeat(64),
+      stateHash: 'b'.repeat(64),
       sourceVersionId: null,
       publishSnapshotId: null,
       sessionKey: null,

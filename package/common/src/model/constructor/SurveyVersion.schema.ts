@@ -30,6 +30,7 @@ export class SchemaSurveyVersion extends Schema.from(
       label: sb.string().default(null).maxLength(255),
       notes: sb.string().default(null).maxLength(4000),
       contentHash: sb.string().required().minLength(64).maxLength(64),
+      stateHash: sb.string().required().minLength(64).maxLength(64),
       sourceVersionId: sb.string().default(null).maxLength(17),
       publishSnapshotId: sb.string().default(null).maxLength(17),
       sessionKey: sb.string().default(null).maxLength(128),

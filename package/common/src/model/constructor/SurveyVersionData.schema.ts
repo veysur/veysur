@@ -13,7 +13,7 @@ export class SchemaSurveyVersionData extends Schema.from(
     .shape({
       _id: sb.string().required().init(initialisers.genUniqueId).maxLength(17),
       surveyId: sb.string().required().maxLength(17),
-      versionId: sb.string().required().maxLength(17),
+      stateHash: sb.string().required().minLength(64).maxLength(64),
       survey: sb
         .object()
         .as<NonNullable<SurveyVersionDataFields['survey']>>()

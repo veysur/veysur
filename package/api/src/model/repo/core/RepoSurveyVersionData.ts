@@ -9,7 +9,7 @@ export class RepoSurveyVersionData extends Repo<SurveyVersionData> {
       autoIndex: false,
       relations: {},
       indexes: {
-        versionId: repib.asc('versionId').unique(),
+        surveyStateHash: repib.asc('surveyId').asc('stateHash').unique(),
         surveyId: repib.asc('surveyId'),
       },
     })

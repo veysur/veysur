@@ -18,6 +18,7 @@ describe('surveyVersionArchive', () => {
     label: 'Agent edit',
     notes: 'note',
     contentHash: 'a'.repeat(64),
+    stateHash: 'b'.repeat(64),
     sessionKey: 'secret-client',
     provenance: {
       source: 'agent',
@@ -32,7 +33,7 @@ describe('surveyVersionArchive', () => {
   const data = new SurveyVersionData({
     _id: 'data-1',
     surveyId: 'survey-1',
-    versionId: 'ver-1',
+    stateHash: 'b'.repeat(64),
     survey: { _id: 'survey-1' },
     languages: [],
     participantAttribute: null,

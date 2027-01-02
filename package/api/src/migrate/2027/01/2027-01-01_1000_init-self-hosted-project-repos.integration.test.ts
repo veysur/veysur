@@ -3,6 +3,7 @@ import { DataSourceMysql } from '@datacapy/server'
 
 import InitSelfHostedProjectRepos from './2027-01-01_1000_init-self-hosted-project-repos'
 import InitProjectSchema from './2027-01-01_1100_init-project-schema'
+import DedupSurveyVersionData from './2027-01-01_1200_dedup-survey-version-data'
 import { CORE_PROJECT_REPOS } from '../../coreProjectRepos'
 import InitProjectParticipantSnapshotTables from '../../2026/08/2026-08-18_1050_init-project-participant-snapshot-tables'
 import InitProjectSurveyResponseIndexes from '../../2026/08/2026-08-18_1100_init-project-survey-response-indexes'
@@ -35,6 +36,7 @@ const PROJECT_PATCHES = [
   RenamePublishSnapshotTables,
   BackfillSurveyVersionPinned,
   InitProjectSchema,
+  DedupSurveyVersionData,
 ]
 
 const LEGACY_TABLES = [

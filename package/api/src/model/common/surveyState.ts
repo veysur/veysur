@@ -13,9 +13,9 @@ import {
 import {
   generateParticipantAttributeLanguageHash,
   generateParticipantAttributeStructureHash,
-  generateSnapshotContentHash,
-  generateSurveyHash,
+  generateSurveyContentHash,
   generateSurveyLanguageHash,
+  generateSurveyStateHash,
 } from 'veysur-common/util/generateSurveyHash'
 import type { ParticipantAttributeLanguageDoc } from 'veysur-common'
 import type {
@@ -36,6 +36,7 @@ export interface SurveyState {
   participantAttribute: SurveyVersionParticipantAttributeRecord | null
   participantAttributeLanguages: SurveyVersionParticipantAttributeLanguageRecord[]
   contentHash: string
+  stateHash: string
 }
 
 export interface ComparableSurveyState {
@@ -199,22 +200,33 @@ function buildSurveyState({
       data: language.data as SurveyVersionParticipantAttributeLanguageRecord['data'],
     }))
 
-  const structuralHash = generateSurveyHash(survey, settingSurvey)
-  const contentHash = generateSnapshotContentHash(
-    structuralHash,
-    languageRecords.map((l) => l.contentHash),
-    participantAttributeRecord?.contentHash,
-    participantAttributeRecord
-      ? attributeLanguageRecords.map((l) => l.contentHash)
-      : undefined,
+  const surveyRecord = JSON.parse(JSON.stringify(survey)) as Record<
+    string,
+    unknown
+  >
+  const contentHash = generateSurveyContentHash(
+    {
+      survey,
+      languages: languageRecords,
+      participantAttribute: participantAttributeRecord,
+      participantAttributeLanguages: attributeLanguageRecords,
+    },
+    settingSurvey,
   )
+  const stateHash = generateSurveyStateHash({
+    survey: surveyRecord,
+    languages: languageRecords,
+    participantAttribute: participantAttributeRecord,
+    participantAttributeLanguages: attributeLanguageRecords,
+  })
 
   return {
-    survey: JSON.parse(JSON.stringify(survey)),
+    survey: surveyRecord,
     languages: languageRecords,
     participantAttribute: participantAttributeRecord,
     participantAttributeLanguages: attributeLanguageRecords,
     contentHash,
+    stateHash,
   }
 }
 

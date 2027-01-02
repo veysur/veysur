@@ -7,6 +7,7 @@ import type { SurveyParticipantAttributeLanguageData } from './SurveyParticipant
 import { SchemaSurveyVersionData } from './SurveyVersionData.schema'
 
 type InternalId = string & t.MaxLength<17>
+type Hash = string & t.MinLength<64> & t.MaxLength<64>
 
 export interface SurveyVersionLanguageRecord {
   languageCode: string
@@ -29,7 +30,7 @@ export interface SurveyVersionParticipantAttributeLanguageRecord {
 export interface SurveyVersionDataFields {
   _id: InternalId & t.Required & t.InitFn<'genUniqueId'>
   surveyId: InternalId & t.Required
-  versionId: InternalId & t.Required
+  stateHash: Hash & t.Required
   survey: Record<string, unknown> & t.Required & t.NonStrict & t.Opaque
   languages: SurveyVersionLanguageRecord[] & t.Default<t.EmptyArray> & t.Opaque
   participantAttribute:

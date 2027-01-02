@@ -289,8 +289,8 @@ const InlineRename: React.FC<{
 const PinControl: React.FC<{
   surveyId?: string
   version: SurveyVersionWithMeta
-  size?: 'sm' | 'default'
-}> = ({ surveyId, version, size = 'sm' }) => {
+  size?: 'icon-sm' | 'icon'
+}> = ({ surveyId, version, size = 'icon' }) => {
   const reason: SurveyVersionPinnedReason =
     version.pinnedReason ?? surveyVersionPinnedReason(version)
   const pinned = isSurveyVersionPinned(version)
@@ -310,9 +310,10 @@ const PinControl: React.FC<{
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size={size}
       disabled={isLoading}
+      tooltip={pinned ? 'Unpin version' : 'Pin version'}
       onClick={(event) => {
         event.stopPropagation()
         void updateVersion({ pinned: !pinned })
@@ -320,7 +321,6 @@ const PinControl: React.FC<{
       aria-label={pinned ? 'Unpin version' : 'Pin version'}
     >
       {pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-      {pinned ? 'Unpin' : 'Pin'}
     </Button>
   )
 }
@@ -498,22 +498,24 @@ const VersionDetail: React.FC<{
             )}
             {!pinnedReason && (
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="icon-sm"
+                tooltip="Pin version"
+                aria-label="Pin version"
                 onClick={() => void handlePinToggle()}
               >
                 <Pin className="h-4 w-4" />
-                Pin
               </Button>
             )}
             {pinnedReason === 'manual' && (
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="icon-sm"
+                tooltip="Unpin version"
+                aria-label="Unpin version"
                 onClick={() => void handlePinToggle()}
               >
                 <PinOff className="h-4 w-4" />
-                Unpin
               </Button>
             )}
             {pinnedReason === 'kind' && (
@@ -842,14 +844,14 @@ const FilterBar: React.FC<{
             Search labels and notes
           </Label>
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="version-search"
               type="search"
               value={searchInput}
               onChange={(event) => onSearchInput(event.target.value)}
               placeholder="Search versions"
-              className="pl-8"
+              className="[&_input]:pl-9"
             />
           </div>
         </div>
@@ -901,7 +903,7 @@ const FilterBar: React.FC<{
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2 pb-2">
+        <div className="flex h-9 items-center gap-2">
           <Switch
             id="version-pinned-only"
             checked={filters.pinnedOnly}

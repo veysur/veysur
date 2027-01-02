@@ -1,5 +1,5 @@
 import { Service, ServerErrorNotFound } from '@datacapy/server'
-import { DataSourceContext } from '@datacapy/om'
+import { DataSourceContext, DuplicateKeyError } from '@datacapy/om'
 import { genUniqueId } from '@datacapy/id'
 import {
   DEFAULT_PROJECT_ID,
@@ -88,6 +88,192 @@ export class ServiceSurveyVersion extends Service {
     return this.getRepo<RepoSurveyVersionData>('surveyVersionData')
   }
 
+  private async getVersionDataFor(
+    surveyId: string,
+    stateHash: string,
+    context: DataSourceContext,
+  ): Promise<SurveyVersionData | null> {
+    if (!stateHash) return null
+    return this.versionData().findOne({ surveyId, stateHash }, { context })
+  }
+
+  private stateFromData(
+    data: SurveyVersionData,
+    contentHash: string,
+    stateHash?: string,
+  ): SurveyState {
+    return {
+      survey: data.survey,
+      languages: data.languages ?? [],
+      participantAttribute: data.participantAttribute ?? null,
+      participantAttributeLanguages: data.participantAttributeLanguages ?? [],
+      contentHash,
+      stateHash: data.stateHash ?? stateHash ?? '',
+    }
+  }
+
+  private async ensureVersionData(
+    surveyId: string,
+    state: SurveyState,
+    context: DataSourceContext,
+  ): Promise<SurveyVersionData> {
+    const repo = this.versionData()
+    const existing = await repo.findOne(
+      { surveyId, stateHash: state.stateHash },
+      { context },
+    )
+    if (existing) return existing
+    const now = new Date()
+    const data = new SurveyVersionData({
+      _id: genUniqueId(),
+      surveyId,
+      stateHash: state.stateHash,
+      survey: state.survey,
+      languages: state.languages,
+      participantAttribute: state.participantAttribute,
+      participantAttributeLanguages: state.participantAttributeLanguages,
+      createdAt: now,
+      updatedAt: now,
+    })
+    try {
+      await repo.insertOne(data, { context })
+      return data
+    } catch (error) {
+      const conflict =
+        error instanceof DuplicateKeyError ||
+        (error as { code?: string })?.code === 'ER_DUP_ENTRY' ||
+        (error as { errno?: number })?.errno === 1062
+      if (conflict) {
+        const raced = await repo.findOne(
+          { surveyId, stateHash: state.stateHash },
+          { context },
+        )
+        if (raced) return raced
+      }
+      throw error
+    }
+  }
+
+  private async deleteVersionDataIfUnused(
+    surveyId: string,
+    stateHash: string,
+    context: DataSourceContext,
+  ): Promise<void> {
+    if (!stateHash) return
+    const references = await this.versions().count(
+      { surveyId, stateHash },
+      { context },
+    )
+    if (references === 0) {
+      await this.versionData().deleteOne({ surveyId, stateHash }, { context })
+    }
+  }
+
+  private async removeVersionFileReferences(
+    versionId: string,
+    state: SurveyState,
+    context: DataSourceContext,
+  ): Promise<void> {
+    const repoFile = this.getRepo<RepoFile>('file')
+    if (!repoFile) return
+    const fileIds = this.collectStateFileIds(state)
+    for (const fileId of fileIds) {
+      try {
+        await FileReference.removeFileReference(
+          repoFile,
+          fileId,
+          'surveyVersion',
+          versionId,
+          context,
+        )
+      } catch (error) {
+        this.logger.warn(
+          `Failed to remove version file reference for ${fileId}: ${error.message}`,
+        )
+      }
+    }
+  }
+
+  private async deleteVersionRecord(
+    version: SurveyVersion,
+    context: DataSourceContext,
+  ): Promise<void> {
+    const data = version.stateHash
+      ? await this.getVersionDataFor(
+          version.surveyId,
+          version.stateHash,
+          context,
+        )
+      : null
+    if (data) {
+      await this.removeVersionFileReferences(
+        version._id,
+        this.stateFromData(data, version.contentHash, version.stateHash),
+        context,
+      )
+    }
+    await this.versions().deleteOne({ _id: version._id }, { context })
+    if (version.stateHash) {
+      await this.deleteVersionDataIfUnused(
+        version.surveyId,
+        version.stateHash,
+        context,
+      )
+    }
+  }
+
+  private async findVersionPreceding(
+    session: SurveyVersion,
+    context: DataSourceContext,
+  ): Promise<SurveyVersion | null> {
+    return this.versions().findOne(
+      {
+        surveyId: session.surveyId,
+        _id: { $ne: session._id },
+        createdAt: { $lte: session.createdAt },
+      },
+      { context, sort: { createdAt: -1 } },
+    )
+  }
+
+  /** Returns true when a net-zero edit session was removed rather than closed. */
+  private async closeEditSession(
+    session: SurveyVersion,
+    closedAt: Date,
+    context: DataSourceContext,
+  ): Promise<boolean> {
+    if (session.kind === 'editSession' && session.stateHash) {
+      const preceding = await this.findVersionPreceding(session, context)
+      if (preceding && preceding.stateHash === session.stateHash) {
+        await this.deleteVersionRecord(session, context)
+        return true
+      }
+    }
+    await this.versions().updateOne(
+      { _id: session._id },
+      { $set: { closedAt } },
+      { context },
+    )
+    return false
+  }
+
+  /** Latest version for a survey: an open edit session first, otherwise the most recent closed version. */
+  async findLatestVersion(
+    surveyId: string,
+    context: DataSourceContext,
+  ): Promise<SurveyVersion | null> {
+    const repo = this.versions()
+    const open = await repo.findOne(
+      { surveyId, kind: 'editSession', closedAt: null },
+      { context, sort: { updatedAt: -1 } },
+    )
+    if (open) return open
+    return repo.findOne(
+      { surveyId, closedAt: { $ne: null } },
+      { context, sort: { createdAt: -1 } },
+    )
+  }
+
   private async createVersionRecords(
     options: CaptureOptions,
     state: SurveyState,
@@ -96,31 +282,36 @@ export class ServiceSurveyVersion extends Service {
   ): Promise<SurveyVersion> {
     const now = new Date()
     const repoVersion = this.versions()
-    const repoVersionData = this.versionData()
     const version = new SurveyVersion({
       _id: existingVersion?._id ?? genUniqueId(),
       surveyId: options.surveyId,
-      createdById: options.aclContext.jwt._id,
+      createdById: existingVersion?.createdById ?? options.aclContext.jwt._id,
       kind: options.kind,
       pinned: existingVersion?.pinned ?? false,
       label: options.label ?? existingVersion?.label ?? null,
       notes: options.notes ?? existingVersion?.notes ?? null,
       contentHash: state.contentHash,
-      sourceVersionId: options.sourceVersionId ?? null,
-      publishSnapshotId: options.publishSnapshotId ?? null,
-      sessionKey: options.sessionKey ?? null,
-      provenance: options.provenance ?? null,
+      stateHash: state.stateHash,
+      sourceVersionId:
+        options.sourceVersionId ?? existingVersion?.sourceVersionId ?? null,
+      publishSnapshotId:
+        options.publishSnapshotId ?? existingVersion?.publishSnapshotId ?? null,
+      sessionKey: options.sessionKey ?? existingVersion?.sessionKey ?? null,
+      provenance: options.provenance ?? existingVersion?.provenance ?? null,
       createdAt: existingVersion?.createdAt ?? now,
       updatedAt: now,
       closedAt,
     })
 
     const existingData = existingVersion
-      ? await repoVersionData.findOne(
-          { versionId: existingVersion._id },
-          { context: options.context },
+      ? await this.getVersionDataFor(
+          options.surveyId,
+          existingVersion.stateHash,
+          options.context,
         )
       : null
+
+    await this.ensureVersionData(options.surveyId, state, options.context)
 
     if (existingVersion) {
       await repoVersion.updateOne(
@@ -128,73 +319,36 @@ export class ServiceSurveyVersion extends Service {
         {
           $set: {
             contentHash: version.contentHash,
+            stateHash: version.stateHash,
             updatedAt: version.updatedAt,
             closedAt: version.closedAt,
           },
         },
         { context: options.context },
       )
-      if (existingData) {
-        await repoVersionData.updateOne(
-          { versionId: existingVersion._id },
-          {
-            $set: {
-              survey: state.survey,
-              languages: state.languages,
-              participantAttribute: state.participantAttribute,
-              participantAttributeLanguages:
-                state.participantAttributeLanguages,
-              updatedAt: now,
-            },
-          },
-          { context: options.context },
-        )
-      } else {
-        await repoVersionData.insertOne(
-          new SurveyVersionData({
-            _id: genUniqueId(),
-            surveyId: options.surveyId,
-            versionId: version._id,
-            survey: state.survey,
-            languages: state.languages,
-            participantAttribute: state.participantAttribute,
-            participantAttributeLanguages: state.participantAttributeLanguages,
-            createdAt: now,
-            updatedAt: now,
-          }),
-          { context: options.context },
+      if (
+        existingVersion.stateHash &&
+        existingVersion.stateHash !== state.stateHash
+      ) {
+        await this.deleteVersionDataIfUnused(
+          options.surveyId,
+          existingVersion.stateHash,
+          options.context,
         )
       }
     } else {
       await repoVersion.insertOne(version, { context: options.context })
-      await repoVersionData.insertOne(
-        new SurveyVersionData({
-          _id: genUniqueId(),
-          surveyId: options.surveyId,
-          versionId: version._id,
-          survey: state.survey,
-          languages: state.languages,
-          participantAttribute: state.participantAttribute,
-          participantAttributeLanguages: state.participantAttributeLanguages,
-          createdAt: now,
-          updatedAt: now,
-        }),
-        { context: options.context },
-      )
     }
 
     await this.syncFileReferences({
       versionId: version._id,
       newState: state,
       oldState: existingData
-        ? {
-            survey: existingData.survey,
-            languages: existingData.languages ?? [],
-            participantAttribute: existingData.participantAttribute ?? null,
-            participantAttributeLanguages:
-              existingData.participantAttributeLanguages ?? [],
-            contentHash: '',
-          }
+        ? this.stateFromData(
+            existingData,
+            existingVersion.contentHash,
+            existingVersion.stateHash,
+          )
         : null,
       context: options.context,
     })
@@ -223,6 +377,26 @@ export class ServiceSurveyVersion extends Service {
       })
     }
     const state = await loadSurveyState(this, options.surveyId, options.context)
+    const latest = await this.findLatestVersion(
+      options.surveyId,
+      options.context,
+    )
+    if (
+      options.kind === 'agentTurn' &&
+      latest &&
+      latest.stateHash === state.stateHash
+    ) {
+      return latest
+    }
+    if (
+      options.kind === 'publish' &&
+      latest &&
+      latest.kind === 'publish' &&
+      latest.stateHash === state.stateHash &&
+      (latest.publishSnapshotId ?? null) === (options.publishSnapshotId ?? null)
+    ) {
+      return latest
+    }
     const closedAt = options.kind === 'editSession' ? null : new Date()
     return this.createVersionRecords(options, state, closedAt)
   }
@@ -258,16 +432,25 @@ export class ServiceSurveyVersion extends Service {
       open &&
       now.getTime() - open.updatedAt.getTime() > EDIT_SESSION_IDLE_MS
     ) {
-      await repoVersion.updateOne(
-        { _id: open._id },
-        { $set: { closedAt: open.updatedAt } },
-        { context },
-      )
+      await this.closeEditSession(open, open.updatedAt, context)
       open = null
     }
 
     const state = await loadSurveyState(this, surveyId, context)
-    const version = await this.createVersionRecords(
+    const latest = await this.findLatestVersion(surveyId, context)
+    if (latest && latest.stateHash === state.stateHash) {
+      if (open) {
+        await repoVersion.updateOne(
+          { _id: open._id },
+          { $set: { updatedAt: now } },
+          { context },
+        )
+        return new SurveyVersion({ ...open, updatedAt: now })
+      }
+      return latest
+    }
+
+    return this.createVersionRecords(
       {
         surveyId,
         projectId,
@@ -280,14 +463,6 @@ export class ServiceSurveyVersion extends Service {
       null,
       open ?? undefined,
     )
-    if (open) {
-      await repoVersion.updateOne(
-        { _id: open._id },
-        { $set: { updatedAt: now } },
-        { context },
-      )
-    }
-    return version
   }
 
   async closeOpenEditSessionsInTransaction({
@@ -297,14 +472,15 @@ export class ServiceSurveyVersion extends Service {
     surveyId: string
     context: DataSourceContext
   }): Promise<number> {
-    const result = await this.versions().updateMany(
+    const sessions = await this.versions().find(
       { surveyId, kind: 'editSession', closedAt: null },
-      { $set: { closedAt: new Date() } },
       { context },
     )
-    const updated =
-      (result as { affectedRows?: number; modifiedCount?: number }) ?? {}
-    return updated.affectedRows ?? updated.modifiedCount ?? 0
+    const closedAt = new Date()
+    for (const session of sessions) {
+      await this.closeEditSession(session, closedAt, context)
+    }
+    return sessions.length
   }
 
   /**
@@ -394,9 +570,10 @@ export class ServiceSurveyVersion extends Service {
       { context, populate: { createdBy: true } },
     )
     if (!version) throw new ServerErrorNotFound('Survey version not found')
-    const versionData = await this.versionData().findOne(
-      { versionId },
-      { context },
+    const versionData = await this.getVersionDataFor(
+      surveyId,
+      version.stateHash,
+      context,
     )
     return { version: withRetentionFields(version), versionData }
   }
@@ -596,40 +773,12 @@ export class ServiceSurveyVersion extends Service {
     aclConditions?: AclConditions & e.AclConditions
   }) {
     const context = contextForProject(projectId)
-    const repoVersion = this.versions()
-    const version = await repoVersion.findOne(
+    const version = await this.versions().findOne(
       { _id: versionId, surveyId },
       { context },
     )
     if (!version) throw new ServerErrorNotFound('Survey version not found')
-    const data = await this.versionData().findOne({ versionId }, { context })
-    if (data) {
-      const fileIds = this.collectStateFileIds({
-        survey: data.survey,
-        languages: data.languages ?? [],
-        participantAttribute: data.participantAttribute ?? null,
-        participantAttributeLanguages: data.participantAttributeLanguages ?? [],
-        contentHash: version.contentHash,
-      })
-      const repoFile = this.getRepo<RepoFile>('file')
-      for (const fileId of fileIds) {
-        try {
-          await FileReference.removeFileReference(
-            repoFile,
-            fileId,
-            'surveyVersion',
-            versionId,
-            context,
-          )
-        } catch (error) {
-          this.logger.warn(
-            `Failed to remove version file reference for ${fileId}: ${error.message}`,
-          )
-        }
-      }
-      await this.versionData().deleteOne({ versionId }, { context })
-    }
-    await repoVersion.deleteOne({ _id: versionId }, { context })
+    await this.deleteVersionRecord(version, context)
     return { success: true }
   }
 
@@ -657,10 +806,7 @@ export class ServiceSurveyVersion extends Service {
     let previousVersionId: string | null = null
 
     await repoSurvey.transaction(context, async (txContext) => {
-      const previous = await this.versions().findOne(
-        { surveyId },
-        { context: txContext, sort: { createdAt: -1 } },
-      )
+      const previous = await this.findLatestVersion(surveyId, txContext)
       previousVersionId = previous?._id ?? null
       const source = await this.getVersionState(surveyId, versionId, txContext)
       await this.closeOpenEditSessionsInTransaction({
@@ -721,17 +867,15 @@ export class ServiceSurveyVersion extends Service {
       { context },
     )
     if (!version) throw new ServerErrorNotFound('Survey version not found')
-    const data = await this.versionData().findOne({ versionId }, { context })
+    const data = await this.getVersionDataFor(
+      surveyId,
+      version.stateHash,
+      context,
+    )
     if (!data) throw new ServerErrorNotFound('Survey version data not found')
     return {
       version,
-      state: {
-        survey: data.survey,
-        languages: data.languages ?? [],
-        participantAttribute: data.participantAttribute ?? null,
-        participantAttributeLanguages: data.participantAttributeLanguages ?? [],
-        contentHash: version.contentHash,
-      },
+      state: this.stateFromData(data, version.contentHash, version.stateHash),
     }
   }
 
@@ -941,8 +1085,6 @@ export class ServiceSurveyVersion extends Service {
     retentionDays: number
   }): Promise<{ closed: number; deleted: number }> {
     const repoVersion = this.versions()
-    const repoVersionData = this.versionData()
-    const repoFile = this.getRepo<RepoFile>('file')
     const now = new Date()
     const versions = await repoVersion.find(
       {},
@@ -950,6 +1092,7 @@ export class ServiceSurveyVersion extends Service {
     )
     let closed = 0
     let deleted = 0
+    const removedNetZero = new Set<string>()
 
     for (const version of versions) {
       if (
@@ -957,17 +1100,24 @@ export class ServiceSurveyVersion extends Service {
         version.closedAt === null &&
         now.getTime() - version.updatedAt.getTime() > idleMs
       ) {
-        await repoVersion.updateOne(
-          { _id: version._id },
-          { $set: { closedAt: version.updatedAt } },
-          { context },
+        const removed = await this.closeEditSession(
+          version,
+          version.updatedAt,
+          context,
         )
         closed++
+        if (removed) {
+          removedNetZero.add(version._id)
+          deleted++
+        }
       }
     }
 
+    const remainingVersions = versions.filter(
+      (version) => !removedNetZero.has(version._id),
+    )
     const bySurvey = new Map<string, SurveyVersion[]>()
-    for (const version of versions) {
+    for (const version of remainingVersions) {
       const list = bySurvey.get(version.surveyId) ?? []
       list.push(version)
       bySurvey.set(version.surveyId, list)
@@ -997,41 +1147,7 @@ export class ServiceSurveyVersion extends Service {
         ) {
           continue
         }
-        const data = await repoVersionData.findOne(
-          { versionId: version._id },
-          { context },
-        )
-        if (data) {
-          const state: SurveyState = {
-            survey: data.survey,
-            languages: data.languages ?? [],
-            participantAttribute: data.participantAttribute ?? null,
-            participantAttributeLanguages:
-              data.participantAttributeLanguages ?? [],
-            contentHash: version.contentHash,
-          }
-          const fileIds = this.collectStateFileIds(state)
-          for (const fileId of fileIds) {
-            try {
-              await FileReference.removeFileReference(
-                repoFile,
-                fileId,
-                'surveyVersion',
-                version._id,
-                context,
-              )
-            } catch (error) {
-              this.logger.warn(
-                `Failed to remove version file reference for ${fileId}: ${error.message}`,
-              )
-            }
-          }
-          await repoVersionData.deleteOne(
-            { versionId: version._id },
-            { context },
-          )
-        }
-        await repoVersion.deleteOne({ _id: version._id }, { context })
+        await this.deleteVersionRecord(version, context)
         deleted++
       }
     }

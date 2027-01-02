@@ -26,6 +26,7 @@ export interface SurveyVersionFields {
   label: (string & t.Default<null> & t.MaxLength<255>) | null
   notes: (string & t.Default<null> & t.MaxLength<4000>) | null
   contentHash: Hash & t.Required
+  stateHash: Hash & t.Required
   sourceVersionId: (InternalId & t.Default<null>) | null
   publishSnapshotId: (InternalId & t.Default<null>) | null
   sessionKey: (string & t.Default<null> & t.MaxLength<128>) | null

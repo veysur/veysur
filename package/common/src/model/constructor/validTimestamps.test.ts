@@ -15,7 +15,12 @@ const constructors: Array<[string, (data: object) => { updatedAt: Date }]> = [
   ['SurveyVersion', (data) => new SurveyVersion(data)],
   [
     'SurveyVersionData',
-    (data) => new SurveyVersionData({ ...data, versionId: 'v1', survey: {} }),
+    (data) =>
+      new SurveyVersionData({
+        ...data,
+        stateHash: 'a'.repeat(64),
+        survey: {},
+      }),
   ],
   [
     'SurveyWriteRequest',

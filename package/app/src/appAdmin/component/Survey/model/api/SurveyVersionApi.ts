@@ -38,7 +38,7 @@ export interface SurveyVersionApiResponse {
   versionData?: {
     _id: string
     surveyId: string
-    versionId: string
+    stateHash: string
     survey: Record<string, unknown>
     languages: SurveyVersionLanguageRecord[]
     participantAttribute?: SurveyVersionParticipantAttributeRecord | null

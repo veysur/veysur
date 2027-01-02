@@ -18,6 +18,7 @@ import { FileResolution } from '../SurveyPublicationEntityHandler/types'
 export type SurveyVersionArchiveRecord = {
   _id: string
   kind: SurveyVersionKind
+  stateHash?: string
   pinned?: boolean
   label: string | null
   notes: string | null

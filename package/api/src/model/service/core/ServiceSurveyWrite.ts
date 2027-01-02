@@ -84,6 +84,14 @@ export class ServiceSurveyWrite extends Service {
     surveyId: string,
     context: DataSourceContext,
   ): Promise<SurveyVersion | null> {
+    const versionService =
+      this.getService<ServiceSurveyVersion>('surveyVersion')
+    if (
+      versionService &&
+      typeof versionService.findLatestVersion === 'function'
+    ) {
+      return versionService.findLatestVersion(surveyId, context)
+    }
     const repo = this.getRepo<RepoSurveyVersion>('surveyVersion')
     const open = await repo.findOne(
       { surveyId, kind: 'editSession', closedAt: null },

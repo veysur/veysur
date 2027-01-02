@@ -35,6 +35,7 @@ export function serializeSurveyVersionRecord(
   return {
     _id: version._id,
     kind: version.kind,
+    stateHash: version.stateHash,
     pinned: version.pinned ?? false,
     label: version.label ?? null,
     notes: version.notes ?? null,
@@ -154,6 +155,7 @@ export function readSurveyVersions(
     entries.push({
       _id: record._id,
       kind: record.kind as SurveyVersionKind,
+      stateHash: record.stateHash,
       pinned: record.pinned ?? false,
       label: record.label ?? null,
       notes: record.notes ?? null,

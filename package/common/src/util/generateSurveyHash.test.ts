@@ -1,9 +1,11 @@
 // cspell:disable
 import {
+  generateSurveyContentHash,
   generateSurveyHash,
-  generateSurveyStructuralHash,
   generateSurveyLanguageHash,
   generateSnapshotContentHash,
+  generateSurveyStateHash,
+  generateSurveyStructuralHash,
 } from './generateSurveyHash'
 import { Survey } from '../model/constructor/Survey'
 import { SettingSurvey } from '../model/constructor/SettingSurvey'
@@ -140,6 +142,164 @@ describe('generateSurveyStructuralHash (alias generateSurveyHash)', () => {
     const h3 = generateSurveyHash(survey, settingSurvey)
     expect(h1).toBe(h2)
     expect(h2).toBe(h3)
+  })
+})
+
+describe('generateSurveyStateHash', () => {
+  const settingSurvey = new SettingSurvey({
+    language: { default: 'en', options: ['en'] },
+  })
+  const baseState = () => ({
+    survey: {
+      _id: 'survey-1',
+      name: 'Survey A',
+      title: { en: 'Title' },
+      createdById: 'user-1',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      language: { default: 'en', options: ['en'] },
+      elements: [
+        {
+          _id: 'q1',
+          type: 'text',
+          code: 'Q1',
+          sectionId: 's1',
+          createdById: 'user-1',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      sections: [
+        {
+          _id: 's1',
+          code: 'S1',
+          kind: 'group',
+          createdById: 'user-1',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      elementIds: ['q1'],
+      sectionIds: ['s1'],
+    },
+    languages: [
+      { languageCode: 'en', data: { title: 'Title', elements: {} } },
+      { languageCode: 'fr', data: { title: 'Titre', elements: {} } },
+    ],
+    participantAttribute: {
+      attributes: [
+        { name: 'dept', required: false, internal: false, example: null },
+      ],
+    },
+    participantAttributeLanguages: [
+      { languageCode: 'en', data: { dept: { label: 'Department' } } },
+    ],
+  })
+
+  test('is deterministic regardless of object key order', () => {
+    const state = baseState()
+    const reordered = {
+      participantAttributeLanguages: state.participantAttributeLanguages,
+      participantAttribute: state.participantAttribute,
+      languages: state.languages,
+      survey: Object.fromEntries(Object.entries(state.survey).reverse()),
+    }
+    expect(generateSurveyStateHash(state)).toBe(
+      generateSurveyStateHash(reordered),
+    )
+  })
+
+  test('includes name, settings, languages and participant attributes', () => {
+    const state = baseState()
+    const base = generateSurveyStateHash(state)
+    expect(
+      generateSurveyStateHash({
+        ...state,
+        survey: { ...state.survey, name: 'Survey B' },
+      }),
+    ).not.toBe(base)
+    expect(
+      generateSurveyStateHash({
+        ...state,
+        survey: {
+          ...state.survey,
+          language: { default: 'fr', options: ['en'] },
+        },
+      }),
+    ).not.toBe(base)
+    expect(
+      generateSurveyStateHash({
+        ...state,
+        languages: [{ languageCode: 'en', data: { title: 'Changed' } }],
+      }),
+    ).not.toBe(base)
+    expect(
+      generateSurveyStateHash({
+        ...state,
+        participantAttributeLanguages: [],
+      }),
+    ).not.toBe(base)
+  })
+
+  test('ignores volatile timestamps and actor metadata, including nested entities', () => {
+    const state = baseState()
+    const updated = {
+      ...state,
+      survey: {
+        ...state.survey,
+        createdAt: '2027-01-01T00:00:00.000Z',
+        updatedAt: '2027-01-01T00:00:00.000Z',
+        createdById: 'user-2',
+        elements: state.survey.elements.map((element) => ({
+          ...element,
+          createdAt: '2027-01-01T00:00:00.000Z',
+          updatedAt: '2027-01-01T00:00:00.000Z',
+          createdById: 'user-2',
+        })),
+        sections: state.survey.sections.map((section) => ({
+          ...section,
+          createdAt: '2027-01-01T00:00:00.000Z',
+          updatedAt: '2027-01-01T00:00:00.000Z',
+          createdById: 'user-2',
+        })),
+      },
+    }
+    expect(generateSurveyStateHash(updated)).toBe(
+      generateSurveyStateHash(state),
+    )
+  })
+
+  test('publish content hash omits fields the state hash includes', () => {
+    const state = baseState()
+    const renamed = {
+      ...state,
+      survey: { ...state.survey, name: 'Survey B' },
+    }
+    expect(generateSurveyStateHash(renamed)).not.toBe(
+      generateSurveyStateHash(state),
+    )
+    expect(generateSurveyContentHash(renamed, settingSurvey)).toBe(
+      generateSurveyContentHash(state, settingSurvey),
+    )
+  })
+
+  test('publish content hash matches the structural hash pipeline', () => {
+    const survey = new Survey({
+      _id: 'survey-1',
+      name: 'Survey A',
+      language: { default: 'en', options: ['en'] },
+    })
+    expect(
+      generateSurveyContentHash(
+        { survey, languages: [], participantAttribute: null },
+        settingSurvey,
+      ),
+    ).toBe(
+      generateSnapshotContentHash(
+        generateSurveyHash(survey, settingSurvey),
+        [],
+      ),
+    )
   })
 })
 
